@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+class Transaction extends Model implements HasMedia
+{
+    use InteractsWithMedia;
+
+    protected $fillable = [
+        'bank_id',
+        'amount',
+        'transaction_type',
+        'transaction_id',
+        'remark',
+        'payment_date'
+    ];
+
+    protected $hidden = ['media'];
+
+    protected $appends = ['screen_shot'];
+
+    public function payments()
+    {
+        return $this->belongsToMany(Order::class, 'order_transaction', 'transaction_id', 'payment_id');
+    }
+
+    protected function getScreenShotAttribute()
+    {
+        $media = $this->getFirstMedia('p_screenshots');
+
+        if ($media) {
+            return [
+                'file_type' => $media->mime_type,
+                'name' => $media->name,
+                'file_name' => $media->file_name,
+                'url' => $media->getUrl(),
+            ];
+        }
+
+        return $media;
+    }
+
+    protected function getInvoiceAttribute()
+    {
+        $media = $this->getFirstMedia('invoices');
+
+        if ($media) {
+            return [
+                'file_type' => $media->mime_type,
+                'name' => $media->name,
+                'file_name' => $media->file_name,
+                'url' => $media->getUrl(),
+            ];
+        }
+
+        return $media;
+    }
+}

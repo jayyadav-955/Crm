@@ -1,0 +1,72 @@
+<?php
+
+use App\Http\Controllers\BankController;
+use App\Http\Controllers\BusinesstypeController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\HelperController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PlatformUrlController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', function () {
+        return Inertia::render('dashboard');
+    })->name('dashboard');
+
+    $extendedResource = function ($prefix, $controller, $except = []) {
+        Route::group(['prefix' => $prefix], static function () use ($controller, $prefix) {
+            Route::get('/fetch', [$controller, 'fetch'])->name("{$prefix}.fetch");
+            Route::post('/{id}/update', [$controller, 'update'])->name("{$prefix}.postupdate");
+        });
+        Route::resource($prefix, $controller)->except($except);
+    };
+
+    Route::middleware(['permission:roles-management'])->group(function () {
+        Route::resource('roles', RoleController::class);
+        Route::post('/roles/assign', [RoleController::class, 'assign'])->name('roles.assign');
+    });
+
+    Route::resource('users', UserController::class)->middleware('permission:users-management');
+
+    Route::inertia('/configuration', 'configuration/Index');
+
+    Route::middleware(['permission:crm-configuration'])->group(function () {
+        Route::resource('business-type', BusinesstypeController::class);
+        Route::resource('category', CategoryController::class);
+        Route::resource('bank', BankController::class);
+        Route::resource('platform-urls', PlatformUrlController::class);
+        Route::resource('service', ServiceController::class);
+    });
+
+    $extendedResource('company', CompanyController::class);
+    Route::post('/company/service-save', [CompanyController::class, 'serviceSave'])->name('company.service.save');
+    Route::delete('/company/{id}/service-delete', [CompanyController::class, 'serviceDelete'])->name('company.service.destroy');
+
+    // PAYMENT
+    // Route::resource('payment', OrderController::class);
+    Route::get('/payment', [OrderController::class, 'index'])->name('payment.index');
+    Route::get('/payment/fetch', [OrderController::class, 'fetch'])->name('payment.fetch');
+    Route::get('/payment/{company_id}/create', [OrderController::class, 'create'])->name('payment.create');
+    Route::post('/payment/{company_id}/store', [OrderController::class, 'store'])->name('payment.store');
+
+
+    // Account Teams
+    Route::get('/payment/accounts', [OrderController::class, 'accountIndex'])->name('payment.accountindex');
+    Route::get('/payment/accountfetch', [OrderController::class, 'accountsFetch'])->name('payment.accountfetch');
+    // Account Teams
+
+    Route::get('/payment/{order_id}', [OrderController::class, 'show'])->name('payment.show');
+    Route::post('/payment/{order_id}/managerstatus', [OrderController::class, 'managerstatus'])->name('payment.managerstatus');
+    Route::post('/payment/{order_id}/status', [OrderController::class, 'status'])->name('payment.accstatus');
+    // PAYMENT
+
+    Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
+});
+
+require __DIR__ . '/settings.php';
+require __DIR__ . '/auth.php';

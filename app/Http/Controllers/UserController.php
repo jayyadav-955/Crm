@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\NewRole;
+use App\Models\User;
+use App\Services\ResponseService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+
+class UserController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $roles = NewRole::get();
+        $users = User::with(['roles:id,name', 'manager:id,name'])->get();
+        return Inertia::render('configuration/User/Index', compact('roles', 'users'));
+    }
+
+    public function create()
+    {
+        $users = User::select('id', 'name')->get();
+        return Inertia::render('configuration/User/Form', compact('users'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'manager_id' => 'nullable|exists:users,id',
+            'name' => 'required|max:100',
+            'email' => 'required|email|unique:users',
+            'phone_no' => 'nullable|string|size:10|unique:users',
+            'password' => ['required', 'confirmed', Password::defaults()],
+            'status' => 'required|boolean'
+        ]);
+
+        try {
+            User::create([
+                'manager_id' => $request->manager_id === 0 ? null : $request->manager_id,
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone_no' => $request->phone_no,
+                'status' => $request->status,
+                'password' => Hash::make($request->password),
+            ]);
+            return ResponseService::successRedirectResponse('users.index', 'userStore');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
+    }
+
+    public function edit(User $user)
+    {
+        $users = User::select('id', 'name')->whereNot('id', $user->id)->get();
+        return Inertia::render('configuration/User/Form', compact('user', 'users'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, User $user)
+    {
+        $request->validate([
+            'manager_id' => 'nullable|exists:users,id',
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'phone_no' => 'nullable|string|size:10|unique:users,phone_no,' . $user->id,
+            'password' => ['nullable', 'confirmed', Password::defaults()],
+            'status' => 'required|boolean',
+        ]);
+
+        try {
+
+            $user->update([
+                'manager_id' => $request->manager_id === 0 ? null : $request->manager_id,
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone_no' => $request->phone_no,
+                'status' => $request->status,
+                'password' => $request->password
+                    ? Hash::make($request->password)
+                    : $user->password,
+            ]);
+
+            return ResponseService::successRedirectResponse('users.index', 'userUpdate');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
+    }
+
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(User $user)
+    {
+        try {
+            $user->delete();
+            ResponseService::successResponse('userDelete');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
+    }
+}

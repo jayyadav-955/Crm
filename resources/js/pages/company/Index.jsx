@@ -1,0 +1,56 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useContext } from 'react';
+import { AppContext } from '@/context/ContextProvider';
+import DataTable from '@/components/DataTable';
+import AppLayout from '@/layouts/app-layout';
+import { headbuttonclass } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { CreditCardIcon } from 'lucide-react';
+import useRolePermissions from '@/lib/permissionutils';
+
+export default function Index() {
+    const { can } = useRolePermissions();
+
+    const { setOpenAlertWarn, setAwData } = useContext(AppContext)
+
+    const deleteCompany = (id) => {
+        setAwData({
+            path: route('company.destroy', id),
+            action: 'explode'
+        })
+        setOpenAlertWarn(true)
+    };
+
+    const columns = can('create-payment') ? ['Name', 'Email', 'Phone', 'City', 'Website', 'Payment +'] : ['Name', 'Email', 'Phone', 'City', 'Website']
+
+    return (
+        <AppLayout
+            headData={{
+                title: 'Company',
+                button: can('create-company') && <Button className={headbuttonclass} onClick={() => router.get(route('company.create'))}>Add New</Button>,
+            }}
+        >
+            <Head title="Company"/>
+            <DataTable
+                dataurl={route('company.fetch')}
+                tableid="company_table"
+                columns={columns}
+
+                rows={[
+                    { accessorKey: "Name", cell: (company) => <Link href={route('company.show', company.id)}>{company.company_name}</Link> },
+                    // { accessorKey: "Business Type", cell: (company) => company.business_type?.title },
+                    { accessorKey: "Email", cell: (company) => company.email },
+                    { accessorKey: "Phone", cell: (company) => company.phone },
+                    { accessorKey: "City", cell: (company) => company.city_state?.district },
+                    { accessorKey: "Website", cell: (company) => company.website },
+                    { accessorKey: "Payment +", cell: (company) => <Link href={route('payment.create', company.id)}><CreditCardIcon className="w-6 h-6 text-primary" /></Link> },
+                ]}
+
+                action={{
+                    editlink: can('edit-company') ? (id) =>  route('company.edit', id) : null,
+                    delete: can('delete-company') ? (id) => deleteCompany(id) : null
+                }}
+            />
+        </AppLayout >
+    );
+}

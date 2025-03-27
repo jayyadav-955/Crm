@@ -1,0 +1,5 @@
+if user have 'list-company-others' permission then he/she can then he can see all companies irrepectve of manager scope;
+
+if user is manager then can see companies of his own reportee only 
+
+so dont give 'sales manager' permission to list-company-others

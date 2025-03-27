@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Order extends Model
+{
+    protected $fillable = [
+        'company_id',
+        'category_id',
+        'platform_id',
+        'payment_type',
+        'total_amount',
+        'amount_pending',
+        'created_by',
+        'manager_status',   //$hasManager ? 'pending' : 'approved'
+        'manager_app_rej_by',
+        'accounts_status',
+        'accounts_app_rej_by',
+        'remark',
+        'manager_remark'
+    ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItems::class);
+    }
+
+    public function platform_url()
+    {
+        return $this->belongsTo(PlatformUrl::class, 'platform_id');
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+    public function managerAppRejBy()
+    {
+        return $this->belongsTo(User::class, 'manager_app_rej_by');
+    }
+
+    public function accountsAppRejBy()
+    {
+        return $this->belongsTo(User::class, 'accounts_app_rej_by');
+    }
+
+    public function transactions()
+    {
+        return $this->belongsToMany(Transaction::class, 'order_transaction', 'order_id', 'transaction_id');
+    }
+}
