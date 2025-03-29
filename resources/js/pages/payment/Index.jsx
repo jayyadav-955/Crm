@@ -27,7 +27,7 @@ export default function Index() {
         <AppLayout
             headData={{
                 title: 'Payments',
-                button: can('create-company') && <Button className={headbuttonclass} onClick={() => router.get(route('company.create'))}>Add New</Button>,
+                // button: can('create-company') && <Button className={headbuttonclass} onClick={() => router.get(route('company.create'))}>Add New</Button>,
             }}
         >
             <Head title="Payment" />

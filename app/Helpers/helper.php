@@ -22,8 +22,6 @@ if (!function_exists('dataTableResponse')) {
     }
 }
 
-
-
 if (!function_exists('cando')) {
     function cando($permission)
     {

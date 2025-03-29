@@ -16,8 +16,23 @@ const sidebarNavItems = [
         icon: null,
     },
     {
+        title: 'Lead Sources',
+        href: route('lead-source.index'),
+        icon: null,
+    },
+    {
+        title: 'Pipelines',
+        href: route('pipeline.index'),
+        icon: null,
+    },
+    {
         title: 'Categories',
         href: route('category.index'),
+        icon: null,
+    },
+    {
+        title: 'Services',
+        href: route('service.index'),
         icon: null,
     },
     {
@@ -28,11 +43,6 @@ const sidebarNavItems = [
     {
         title: 'Platform Url',
         href: route('platform-urls.index'),
-        icon: null,
-    },
-    {
-        title: 'Services',
-        href: route('service.index'),
         icon: null,
     },
     {

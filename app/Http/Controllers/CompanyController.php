@@ -138,6 +138,7 @@ class CompanyController extends Controller implements HasMiddleware
     public function edit(Company $company)
     {
         $businesstypes = BusinessType::select('id', 'title')->get();
+
         $company = [
             'id' => $company->id,
             'company_name' => $company->company_name ?? '',
@@ -158,7 +159,7 @@ class CompanyController extends Controller implements HasMiddleware
             'website' => $company->website ?? '',
             'cp_name' => $company->cp_name ?? '',
 
-            'credit_limit' => $company->credit_limit ?? '',
+            'credit_limit' => $company->credit_limit,
             'credit_days' => $company->credit_days ?? ''
         ];
         return Inertia::render('company/Form', compact('company', 'businesstypes'));

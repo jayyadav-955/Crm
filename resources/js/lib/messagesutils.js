@@ -32,6 +32,14 @@ const successMessages = {
     userStore: "New User added successfully!",
     userUpdate: "User updated successfully!",
     userDelete: "User deleted successfully!",
+
+    leadsourceStore: "New Lead Source added successfully!",
+    leadsourceUpdate: "Lead Source updated successfully!",
+    leadsourceDelete: "Lead Source deleted successfully!",
+
+    pipelineStore:"Pipeline created successfully!",
+    pipelineUpdate:"Pipeline updated successfully!",
+    pipelineDelete:"Pipeline deleted successfully!",
 };
 
 export default successMessages;

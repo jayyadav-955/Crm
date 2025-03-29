@@ -4,10 +4,16 @@ import TextInput from '@/components/TextInput';
 import AppLayout from '@/layouts/app-layout';
 import SelectInput from '@/components/SelectInput';
 import TextareaInput from '@/components/TextareaInput';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { payment_methods, payment_types } from '@/lib/utils';
+import Modal from '@/components/Modal';
+import { AppContext } from '@/context/ContextProvider';
+import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 
-const CompanyForm = ({ company, services, banks }) => {
+const CompanyForm = ({ company, services, banks, pendingCredits }) => {
+
+    const { setOpenModal } = useContext(AppContext)
+
     const [step, setStep] = useState(1);
     const [servicelist, setServicelist] = useState([]);
     const [platformlist, setPlatformlist] = useState([]);
@@ -125,14 +131,17 @@ const CompanyForm = ({ company, services, banks }) => {
 
     const submit = (e) => {
         e.preventDefault();
+        if (grandTotal > pendingCredits) {
+            // alert('Company does not have enough pending credits.');
+            setOpenModal(true);
+            return
+        }
         post(route('payment.store', company.id));
     };
 
     const nextStep = () => {
         if (grandTotal > 0) {
             setStep(2);
-        } else {
-            alert("Grand total must be greater than 0 to proceed.");
         }
     };
 
@@ -143,6 +152,17 @@ const CompanyForm = ({ company, services, banks }) => {
             }}
         >
             <Head title="Create Payment" />
+
+            <Modal title="Permission Denied">
+                Company does not have enough pending credits.
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="button" variant="outline">
+                            Close
+                        </Button>
+                    </DialogClose>
+                </DialogFooter>
+            </Modal>
 
             <div className="w-full lg:w-3/4">
                 {/* Stepper Navigation */}
@@ -175,7 +195,7 @@ const CompanyForm = ({ company, services, banks }) => {
                                     label="Platform"
                                     placeholder="Select Platform"
                                     options={platformlist}
-                                    keys={{ valuekey: 'id', titlekey: 'platform_link' }}
+                                    keys={{ valuekey: 'platform_id', titlekey: 'platform_link' }}
                                     value={data.platform_id.toString()}
                                     error={errors.platform_id}
                                     onValueChange={(value) => setData('platform_id', value)}
@@ -253,13 +273,12 @@ const CompanyForm = ({ company, services, banks }) => {
                             <SelectInput
                                 label="Payment Type"
                                 placeholder="Select Payment Type"
-                                options={payment_types}
+                                options={company.credit_limit === 0 ? payment_types.filter(option => option.value === 'prepaid') : payment_types}
                                 keys={{ titlekey: 'label', valuekey: 'value' }}
                                 value={data.payment_type}
                                 error={errors.payment_type}
                                 onValueChange={(value) => setData('payment_type', value)}
                             />
-
 
                             {(data.payment_type === 'prepaid' || data.payment_type === 'partial_paid') && (
                                 <>
@@ -303,7 +322,7 @@ const CompanyForm = ({ company, services, banks }) => {
                                         value={data.payment_date}
                                         max={new Date().toISOString().split('T')[0]}
                                         error={errors.payment_date}
-                                        onValueChange={(value) => setData('payment_date', value)}
+                                        onChange={(e) => setData('payment_date', e.target.value)}
                                     />
                                 </>
                             )}

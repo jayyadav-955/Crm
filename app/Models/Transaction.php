@@ -21,7 +21,7 @@ class Transaction extends Model implements HasMedia
 
     protected $hidden = ['media'];
 
-    protected $appends = ['screen_shot'];
+    protected $appends = ['screen_shot','invoice'];
 
     public function payments()
     {

@@ -1,12 +1,15 @@
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Banknote, Building, LayoutGrid, Settings } from 'lucide-react';
 import AppLogo from './app-logo';
 import useRolePermissions from '@/lib/permissionutils';
+import { NestedMenu } from '@/components/nested-menu';
 
 export function AppSidebar() {
+
+    const { pipelines } = usePage().props;
 
     const { can, hasAnyPermission } = useRolePermissions();
 
@@ -33,8 +36,18 @@ export function AppSidebar() {
             href: route('payment.accountindex'),
             icon: Banknote,
             permission: hasAnyPermission(['approve-payment']),
-        }
+        },
     ];
+
+    const pipelinemenus = {
+        title: 'Pipelines',
+        icon: Banknote,
+        subItems: pipelines.map((pipeline) => ({
+            title: pipeline.title,
+            url: route('pipeline.show', pipeline.id),
+            // permission: hasAnyPermission(['list-pipeline', 'create-pipeline', 'edit-pipeline', 'delete-pipeline']),
+        }))
+    }
 
     const footerNavItems = [
         {
@@ -46,7 +59,7 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar collapsible="icon" variant="floating">
+        <Sidebar collapsible="icon">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
@@ -61,6 +74,7 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                <NestedMenu item={pipelinemenus} />
             </SidebarContent>
 
             <SidebarFooter>

@@ -73,7 +73,8 @@ class OrderController extends Controller implements HasMiddleware
                 'managerAppRejBy:id,name',
                 'accountsAppRejBy:id,name'
             ])
-            ->where('manager_status', 'approved');
+            ->where('manager_status', 'approved')
+            ->orWhereNull('manager_status');
 
         return response()->json(paginateResponse($orders, $perPage));
     }
@@ -92,6 +93,10 @@ class OrderController extends Controller implements HasMiddleware
             }
         ])->findOrFail($company_id);
 
+        $pendingAmount = Order::where('company_id', $company_id)->sum('amount_pending');
+
+        $pendingCredits = $company->credit_limit - $pendingAmount;
+
         $services = Service::select('id', 'category_id', 'title', 'price')->get();
 
         $banks = Bank::select('id', 'bank_name')->where('status', 1)->get();
@@ -100,7 +105,7 @@ class OrderController extends Controller implements HasMiddleware
             $service->makeHidden(['category', 'platform']);
         });
 
-        return Inertia::render('payment/Form', compact('company', 'services', 'banks'));
+        return Inertia::render('payment/Form', compact('company', 'services', 'banks', 'pendingCredits'));
     }
 
     public function show($order_id)
@@ -111,6 +116,7 @@ class OrderController extends Controller implements HasMiddleware
             'platform_url:id,link',
             'createdBy:id,name',
             'managerAppRejBy:id,name',
+            'accountsAppRejBy:id,name',
             'orderItems',
             'transactions'
         ]);
@@ -126,7 +132,6 @@ class OrderController extends Controller implements HasMiddleware
         return Inertia::render('payment/Show', compact('order'));
     }
 
-
     /**
      * Store a newly created resource in storage.
      */
@@ -137,12 +142,12 @@ class OrderController extends Controller implements HasMiddleware
         $request->validate([
             'category_id' => 'required|exists:categories,id',
             'platform_id' => 'required|exists:platform_urls,id',
-            'bank_id' => 'nullable|exists:banks,id|required_if:payment_type,partial_paid',
+            'bank_id' => 'nullable|exists:banks,id|required_if:payment_type,prepaid|required_if:payment_type,partial_paid',
             'payment_type' => 'required|in:prepaid,postpaid,partial_paid',
             'payment_method' => 'nullable|in:neft,imps,cheque,cash_deposit,upi,shedule_neft|required_if:payment_type,prepaid|required_if:payment_type,partial_paid',
             'transaction_id' => 'nullable|max:100|required_if:payment_type,prepaid|required_if:payment_type,partial_paid',
             'p_screenshot' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_if:payment_type,prepaid|required_if:payment_type,partial_paid',
-            'payment_date' => 'nullable|date|before_or_equal:today|required_if:payment_type,partial_paid',
+            'payment_date' => 'nullable|date|before_or_equal:today|required_if:payment_type,prepaid|required_if:payment_type,partial_paid',
             'remark' => 'required|max:255',
 
             'service_values' => 'required|array',
@@ -214,10 +219,11 @@ class OrderController extends Controller implements HasMiddleware
 
             if (in_array($request->payment_type, ['prepaid', 'partial_paid'])) {
                 $transaction = Transaction::create([
+                    'bank_id' => $request->bank_id,
                     'amount' => $transactionAmount,
                     'transaction_type' => $request->payment_method,
                     'transaction_id' => $request->transaction_id,
-                    'bank' => $request->bank
+                    'payment_date' => $request->payment_date
                 ]);
                 $order->transactions()->attach([$transaction->id]);
 
@@ -238,6 +244,11 @@ class OrderController extends Controller implements HasMiddleware
 
     public function managerstatus(Request $request, $order_id)
     {
+        $request->validate([
+            'manager_status' => 'required|in:approved,rejected',
+            'manager_remark' => 'required|max:255',
+        ]);
+
         $order = Order::find($order_id);
 
         $order->update([
@@ -252,19 +263,26 @@ class OrderController extends Controller implements HasMiddleware
 
     public function status(Request $request, $order_id)
     {
+        $request->validate([
+            'accounts_status' => 'required|in:approved,rejected',
+            'transaction_remark' => 'required|max:255',
+            'invoice_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_if:accounts_status,approved',
+        ]);
+
         $order = Order::find($order_id);
 
         $order->update([
-            'status' => $request->status,
-            'app_rej_by' => $request->user()->id
+            'accounts_status' => $request->accounts_status,
+            'accounts_app_rej_by' => $request->user()->id
         ]);
 
-        if ($request->status === "approved") {
+        if ($request->accounts_status === "approved") {
             if (in_array($order->payment_type, ['prepaid', 'partial_paid'])) {
                 $transaction = $order->transactions()->first();
+                $transaction->update(['remark' => $request->transaction_remark]);
 
-                if ($request->hasFile('invoice')) {
-                    $transaction->addMedia($request->file('invoices'))
+                if ($request->hasFile('invoice_file')) {
+                    $transaction->addMedia($request->file('invoice_file'))
                         ->toMediaCollection('invoices');
                 }
             }

@@ -2,10 +2,11 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\Pipeline;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
+use Illuminate\Support\Facades\Cache;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -45,6 +46,10 @@ class HandleInertiaRequests extends Middleware
             return $role->permissions->pluck('name');
         })->unique()->toArray()) : [];
 
+        $pipelines = Cache::remember('pipelines', now()->addMinutes(60), function () {
+            return Pipeline::select('id', 'title')->get();
+        });
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -53,6 +58,7 @@ class HandleInertiaRequests extends Middleware
                 'roles' => $roleNames,
                 'permissions' => $permissions,
             ],
+            'pipelines' => $pipelines,
             'ziggy' => fn(): array => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),

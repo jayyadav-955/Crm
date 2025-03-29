@@ -76,7 +76,7 @@ export default function Show({ order }) {
                     </div>
                     <div>
                         <h2 className="text-xl font-semibold text-gray-700">Approved/Rejected By</h2>
-                        <p className="text-gray-500">{order.app_rej_by?.name || 'N/A'}</p>
+                        <p className="text-gray-500">{order.accounts_app_rej_by?.name || 'N/A'}</p>
                     </div>
                 </div>
 
@@ -96,10 +96,10 @@ export default function Show({ order }) {
                             { cell: (item) => ((item.total_amount / (100 + parseFloat(item.tax_percent))) * parseFloat(item.tax_percent)).toFixed(2) },
                             { cell: (item) => item.total_amount }
                         ]}
-                    // action={{
-                    //     edit: (item) => { console.log('Edit', item); },
-                    //     delete: true,
-                    // }}
+                        action={{
+                            edit: (item) => { console.log('Edit', item); },
+                            delete: true,
+                        }}
                     />
                 </div>
 
@@ -148,7 +148,7 @@ export default function Show({ order }) {
                                     )
                                 )
                             },
-                            { cell: (item) => item.payment_date || 'save payment date' }
+                            { cell: (item) => item.payment_date }
                         ]}
                     />
                 </div>

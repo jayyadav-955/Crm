@@ -6,7 +6,10 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\HelperController;
+use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LeadSourceController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
@@ -46,6 +49,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     $extendedResource('company', CompanyController::class);
     Route::post('/company/service-save', [CompanyController::class, 'serviceSave'])->name('company.service.save');
     Route::delete('/company/{id}/service-delete', [CompanyController::class, 'serviceDelete'])->name('company.service.destroy');
+
+    // Pipeline
+    Route::resource('pipeline', PipelineController::class);
+    // Pipeline
+
+    // Lead
+    Route::resource('/lead-source', LeadSourceController::class);
+    Route::get('/{pipeline}/leads', [LeadController::class, 'index'])->name('lead.index');
+    // Lead
 
     // PAYMENT
     // Route::resource('payment', OrderController::class);

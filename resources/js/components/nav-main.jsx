@@ -14,7 +14,7 @@ export function NavMain({ items = [] }) {
                         permission && (
                             <SidebarMenuItem key={title}>
                                 <SidebarMenuButton asChild isActive={href === page.url}>
-                                    <Link href={href} prefetch>
+                                    <Link href={href}>
                                         {Icon && <Icon />}  {/* Use capitalized Icon component */}
                                         <span>{title}</span>
                                     </Link>
