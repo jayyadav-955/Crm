@@ -1,22 +1,24 @@
 import { Alert } from '@/components/Alert';
+import { AppContent } from '@/components/app-content';
+import { AppShell } from '@/components/app-shell';
+import { AppSidebarHeader } from '@/components/app-sidebar-header';
+import { AppSidebar } from '@/components/sidebar/app-sidebar';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
 
-export default ({ children, headData, ...props }) => {
+export default ({ children, headData }) => {
 
     const { title, button } = headData || {};
-    
+
     return (
-        <AppLayoutTemplate {...props}>
-            <Alert />
-            {title && <div className="flex justify-between items-center bg-[#ff522c] p-3 rounded-2xl">
-                <span className="text-xl text-white font-semibold">
-                    {title}
-                </span>
-                {button && button}
-            </div>}
-            <div className="py-6 px-2">
-                {children}
-            </div>
-        </AppLayoutTemplate>
+        <AppShell variant="sidebar">
+            <AppSidebar />
+            <AppContent variant="sidebar" className="p-1">
+                <AppSidebarHeader title={title} />
+                <Alert />
+                <div className="py-6 px-2">
+                    {children}
+                </div>
+            </AppContent>
+        </AppShell>
     )
 };

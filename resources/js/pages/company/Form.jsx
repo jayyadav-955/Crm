@@ -156,7 +156,7 @@ const CompanyForm = ({ company, businesstypes }) => {
             }}
         >
             <Head title="Create Company" />
-            <div className="w-full lg:w-3/4">
+            <div className="w-full lg:w-3/4 bg-white shadow-md p-4 rounded-sm border">
                 <form onSubmit={submit} id="companyForm" className="space-y-4">
                     <div className="grid grid-cols-3 gap-2">
                         <TextInput
@@ -307,23 +307,25 @@ const CompanyForm = ({ company, businesstypes }) => {
                         />
                     </div>}
 
-                    <TextInput
-                        type="url"
-                        label="Website"
-                        value={data.website}
-                        error={errors.website}
-                        conditions={conditions.website}
-                        onChange={(e) => setData('website', e.target.value)}
-                    />
+                    <div className="grid grid-cols-2 gap-2">
+                        <TextInput
+                            type="url"
+                            label="Website"
+                            value={data.website}
+                            error={errors.website}
+                            conditions={conditions.website}
+                            onChange={(e) => setData('website', e.target.value)}
+                        />
 
-                    <TextInput
-                        type="text"
-                        label="Contact Person Name"
-                        value={data.cp_name}
-                        error={errors.cp_name}
-                        conditions={conditions.cp_name}
-                        onChange={(e) => setData('cp_name', e.target.value)}
-                    />
+                        <TextInput
+                            type="text"
+                            label="Contact Person Name"
+                            value={data.cp_name}
+                            error={errors.cp_name}
+                            conditions={conditions.cp_name}
+                            onChange={(e) => setData('cp_name', e.target.value)}
+                        />
+                    </div>
 
                     {can('company-finance') &&
                         <div className="grid grid-cols-2 gap-2">
