@@ -1,6 +1,6 @@
 import { Bell } from 'lucide-react';
 
-export function AppSidebarHeader({ title }) {
+export function AppSidebarHeader({ title, button }) {
     return (
         // <header className="border-sidebar-border/50 flex h-18 shrink-0 items-center gap-2 border-b px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-4">
         <header className="h-18 flex items-center justify-between border-sidebar-border/50 border-b px-6">
@@ -12,8 +12,9 @@ export function AppSidebarHeader({ title }) {
                         className="border rounded px-2 py-1 text-sm focus:outline-none focus:ring focus:ring-primary"
                     />
                 </div> */}
-            <div>
+            <div className="flex gap-4 items-center">
                 <h1 class="text-xl font-bold text-gray-800">{title}</h1>
+                {button}
             </div>
             <div>
                 <div className="relative">

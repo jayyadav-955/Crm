@@ -4,6 +4,7 @@ import { AppShell } from '@/components/app-shell';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
+import { PlusIcon } from 'lucide-react';
 
 export default ({ children, headData }) => {
 
@@ -13,7 +14,7 @@ export default ({ children, headData }) => {
         <AppShell variant="sidebar">
             <AppSidebar />
             <AppContent variant="sidebar" className="p-1">
-                <AppSidebarHeader title={title} />
+                <AppSidebarHeader title={title} button={button} />
                 <Alert />
                 <div className="py-6 px-2">
                     {children}
