@@ -227,49 +227,48 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
             </div>
 
             <div className="overflow-x-auto">
-                <Table>
-                    <TableHeader className="hidden lg:table-header-group">
-                        <TableRow>
+                <table className="min-w-full bg-white border border-gray-200 shadow-sm">
+                    <thead className="hidden lg:table-header-group bg-gray-100">
+                        <tr className="border-b">
                             {columns.map((column, index) => {
                                 if (!visibleColumns.includes(column)) return null;
                                 const row = rows.find((row) => row.accessorKey === column);
                                 if (!row) return null;
                                 const { sort } = row;
                                 return (
-                                    <TableHead key={index} className="bg-gray-200">
-                                        <div className="flex items-center gap-4">
+                                    <th key={index} className="px-4 py-1 text-left font-semibold">
+                                        <div className="flex items-center gap-2">
                                             {column}
                                             {sort && (
-                                                <SortAscIcon
-                                                    className="cursor-pointer ml-2 h-4 w-4 shrink-0 opacity-50"
-                                                    onClick={() => handleSortChange(sort)}
-                                                />
+                                                <button onClick={() => handleSortChange(sort)} className="text-gray-500 hover:text-gray-800 transition">
+                                                    <SortAscIcon className="h-4 w-4" />
+                                                </button>
                                             )}
                                         </div>
-                                    </TableHead>
+                                    </th>
                                 );
                             })}
                             {action && visibleColumns.includes('action') && (
-                                <TableHead className="text-right bg-gray-200">Action</TableHead>
+                                <th className="px-4 py-2 text-right font-semibold">Action</th>
                             )}
-                        </TableRow>
-                    </TableHeader>
+                        </tr>
+                    </thead>
 
-                    <TableBody>
+                    <tbody>
                         {data && data.items.length > 0 ? (
                             data.items.map((rowdata, rowIndex) => (
                                 <React.Fragment key={rowIndex}>
-                                    {/* For large screens */}
-                                    <TableRow className="hidden lg:table-row">
+                                    {/* Large screens */}
+                                    <tr className="hidden lg:table-row border-b hover:bg-gray-50 transition">
                                         {rows.map((datakey, cellIndex) =>
                                             visibleColumns.includes(datakey.accessorKey) ? (
-                                                <TableCell key={cellIndex} className="py-1">
+                                                <td key={cellIndex} className="px-4">
                                                     {datakey.cell(rowdata)}
-                                                </TableCell>
+                                                </td>
                                             ) : null
                                         )}
                                         {action && visibleColumns.includes('action') && (
-                                            <TableCell className="text-right py-1">
+                                            <td className="px-4 text-right">
                                                 <div className="flex gap-2 justify-end">
                                                     {action.edit && (
                                                         <Button
@@ -300,71 +299,70 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                                                         </Button>
                                                     )}
                                                 </div>
-                                            </TableCell>
+                                            </td>
                                         )}
-                                    </TableRow>
+                                    </tr>
 
-                                    {/* For small screens */}
-                                    <div className="block lg:hidden border-b py-2">
-                                        {rows.map((datakey, cellIndex) =>
-                                            visibleColumns.includes(datakey.accessorKey) ? (
-                                                <div key={cellIndex} className="flex justify-between px-2 py-1">
-                                                    <span className="font-medium">{datakey.accessorKey}:</span>
-                                                    <span>{datakey.cell(rowdata)}</span>
-                                                </div>
-                                            ) : null
-                                        )}
-                                        {action && visibleColumns.includes('action') && (
-                                            <div className="flex gap-2 justify-end px-2 py-1">
-                                                {action.edit && (
-                                                    <Button
-                                                        className="bg-blue-500 p-1 h-7 w-7"
-                                                        onClick={() => {
-                                                            action.edit(rowdata);
-                                                        }}
-                                                    >
-                                                        <PenIcon size={13} />
-                                                    </Button>
+                                    {/* Small screens */}
+                                    <tr className="block lg:hidden border-b">
+                                        <td className="w-full px-4 py-1">
+                                            <div className="flex flex-col gap-2">
+                                                {rows.map((datakey, cellIndex) =>
+                                                    visibleColumns.includes(datakey.accessorKey) ? (
+                                                        <div key={cellIndex} className="flex justify-between">
+                                                            <span className="font-medium">{datakey.accessorKey}:</span>
+                                                            <span>{datakey.cell(rowdata)}</span>
+                                                        </div>
+                                                    ) : null
                                                 )}
-                                                {action.editlink && (
-                                                    <Button className="bg-blue-500 p-1 h-7 w-7" asChild>
-                                                        <Link href={action.editlink(rowdata.id)}>
-                                                            <PenIcon size={18} />
-                                                        </Link>
-                                                    </Button>
-                                                )}
-                                                {action.delete && (
-                                                    <Button
-                                                        className="w-7 h-7 p-1 rounded-sm"
-                                                        variant="destructive"
-                                                        onClick={() => {
-                                                            action.delete(rowdata.id);
-                                                        }}
-                                                    >
-                                                        <TrashIcon size={16} />
-                                                    </Button>
+                                                {action && visibleColumns.includes('action') && (
+                                                    <div className="flex gap-2 justify-end px-2 py-1">
+                                                        {action.edit && (
+                                                            <Button
+                                                                className="bg-blue-500 p-1 h-7 w-7"
+                                                                onClick={() => {
+                                                                    action.edit(rowdata);
+                                                                }}
+                                                            >
+                                                                <PenIcon size={13} />
+                                                            </Button>
+                                                        )}
+                                                        {action.editlink && (
+                                                            <Button className="bg-blue-500 p-1 h-7 w-7" asChild>
+                                                                <Link href={action.editlink(rowdata.id)}>
+                                                                    <PenIcon size={18} />
+                                                                </Link>
+                                                            </Button>
+                                                        )}
+                                                        {action.delete && (
+                                                            <Button
+                                                                className="w-7 h-7 p-1 rounded-sm"
+                                                                variant="destructive"
+                                                                onClick={() => {
+                                                                    action.delete(rowdata.id);
+                                                                }}
+                                                            >
+                                                                <TrashIcon size={16} />
+                                                            </Button>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </div>
-                                        )}
-                                    </div>
+                                        </td>
+                                    </tr>
                                 </React.Fragment>
                             ))
                         ) : (
-                            !loading && <TableRow>
-                                <TableCell colSpan={visibleColumns.length + 1}>
-                                    <div className="flex flex-col items-center">
-                                        <span className="text-lg font-semibold text-gray-500">
-                                            No matching data found
-                                        </span>
-                                        <span className="text-sm text-gray-400">
-                                            Try adjusting your filters or search criteria.
-                                        </span>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
+                            !loading && (
+                                <tr>
+                                    <td colSpan={visibleColumns.length + 1} className="px-4 py-6 text-center text-gray-500">
+                                        No matching data found
+                                    </td>
+                                </tr>
+                            )
                         )}
-                    </TableBody>
-                </Table>
+                    </tbody>
+                </table>
             </div>
 
             {data?.pagination && <div className="flex items-center justify-end space-x-2">
