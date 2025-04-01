@@ -4,6 +4,7 @@ use App\Http\Controllers\BankController;
 use App\Http\Controllers\BusinesstypeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\NotesController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\HelperController;
 use App\Http\Controllers\LeadController;
@@ -59,6 +60,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/{pipeline}/leads', [LeadController::class, 'index'])->name('lead.index');
     // Lead
 
+    $extendedResource('note', NotesController::class);
+
     // PAYMENT
     // Route::resource('payment', OrderController::class);
     Route::get('/payment', [OrderController::class, 'index'])->name('payment.index');
@@ -78,6 +81,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // PAYMENT
 
     Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
+
+    // Notes
+    // Route::get('/notes', [NotesController::class,'index'])->
+    // Route::post('/company/service-save', [CompanyController::class, 'serviceSave'])->name('company.service.save');
+    // Route::delete('/company/{id}/service-delete', [CompanyController::class, 'serviceDelete'])->name('company.service.destroy');
 });
 
 require __DIR__ . '/settings.php';

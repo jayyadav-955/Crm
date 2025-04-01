@@ -15,6 +15,11 @@ const successMessages = {
     bankUpdate: "Bank updated successfully!",
     bankDelete: "Bank deleted successfully!",
 
+    noteStore: "New note added successfully!",
+    noteUpdate: "Note updated successfully!",
+    noteDelete: "Note deleted successfully!",
+
+
     urlStore: "New Platform Url added successfully!",
     urlUpdate: "Platform Url updated successfully!",
     urlDelete: "Platform Url deleted successfully!",
