@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BankController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\BusinesstypeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CompanyController;
@@ -61,6 +62,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Lead
 
     $extendedResource('note', NotesController::class);
+    $extendedResource('task', TaskController::class);
+
 
     // PAYMENT
     // Route::resource('payment', OrderController::class);

@@ -19,6 +19,10 @@ const successMessages = {
     noteUpdate: "Note updated successfully!",
     noteDelete: "Note deleted successfully!",
 
+    taskStore: "New task added successfully!",
+    taskUpdate: "Task updated successfully!",
+    taskDelete: "Task deleted successfully!",
+
 
     urlStore: "New Platform Url added successfully!",
     urlUpdate: "Platform Url updated successfully!",

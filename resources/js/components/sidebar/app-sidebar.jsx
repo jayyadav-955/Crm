@@ -1,7 +1,7 @@
 import { Sidebar } from '@/components/ui/sidebar';
 import { Link, usePage } from '@inertiajs/react';
 import {
-    ArrowRightSquareIcon, Banknote, Building2, ChartBarBigIcon, LayoutGrid, Settings, ShieldCheck
+    ArrowRightSquareIcon, Banknote, Building2, ChartBarBigIcon, LayoutGrid, LucideThermometerSnowflake, NotebookIcon, Settings, ShieldCheck
 } from 'lucide-react';
 import useRolePermissions from '@/lib/permissionutils';
 import { useInitials } from '@/hooks/use-initials';
@@ -37,6 +37,18 @@ export function AppSidebar() {
             href: route('company.index'),
             icon: Building2,
             permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
+        },
+        {
+            title: 'Notes',
+            href: route('note.index'),
+            icon: NotebookIcon,
+            // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
+        },
+        {
+            title: 'Tasks',
+            href: route('task.index'),
+            icon: LucideThermometerSnowflake,
+            // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
         },
         {
             title: 'Payment',
