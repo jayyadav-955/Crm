@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Task;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use App\Models\User;
+use App\Services\ResponseService;
+
+class TaskController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+
+     public function fetch(Request $request)
+    {
+        $perPage = $request->input('perpage', 10);
+
+        $tasks = Task::with('assigneeUser:id,name', 'assiginorUser:id,name');
+
+        return response()->json(paginateResponse($tasks, $perPage));
+    }
+
+    public function index()
+    {
+        $users=User::get();
+        return Inertia::render('Task/Index', compact('users'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|max:50',
+            'description' => 'nullable|string|max:1000',
+            'assignee' => 'nullable|exists:users,id',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+        ]);
+
+        try {
+            Task::create([
+                'title' => $request->title,
+                'description' => $request->description,
+                'assignor' => auth()->id(),
+                'assignee' => $request->assignee,
+                'start_time'=>$request->start_time,
+                'end_time'=>$request->end_time,
+                'status'=>$request->status,
+            ]);
+            ResponseService::successResponse('taskStore');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
+    }
+    
+    public function update(Request $request, Task $task)
+    {
+        $request->validate([
+            'title' => 'required|max:50',
+            'description' => 'nullable|string|max:1000',
+            'assignee' => 'nullable|exists:users,id',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time'
+        ]);
+
+        try {
+            $task->update([
+                'title' => $request->title,
+                'description' => $request->description,
+                'assignee'=>$request->assignee,
+                'start_time'=>$request->start_time,
+                'end_time'=>$request->end_time,
+                'status'=>$request->status,
+
+            ]);
+            ResponseService::successResponse('taskUpdate');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Task $task)
+    {
+        try {
+            $task->delete();
+            ResponseService::successResponse('TaskDelete');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
+    }
+}
