@@ -47,7 +47,7 @@ class HandleInertiaRequests extends Middleware
         })->unique()->toArray()) : [];
 
         $pipelines = Cache::remember('pipelines', now()->addMinutes(60), function () {
-            return Pipeline::select('id', 'title')->get();
+            return Pipeline::select('id', 'title', 'slug')->get();
         });
 
         return [

@@ -19,7 +19,6 @@ const successMessages = {
     noteUpdate: "Note updated successfully!",
     noteDelete: "Note deleted successfully!",
 
-
     urlStore: "New Platform Url added successfully!",
     urlUpdate: "Platform Url updated successfully!",
     urlDelete: "Platform Url deleted successfully!",
@@ -29,6 +28,10 @@ const successMessages = {
     companyDelete: "Company deleted successfully!",
     serviceSave: "Service saved successfully!",
     serviceDelete: "Service removed successfully!",
+
+    teamStore: "Team created successfully!",
+    teamUpdate: "Team updated successfully!",
+    teamDelete: "Team deleted successfully!",
 
     roleSaved: "Role saved successfully!",
     roleDelete: "Role deleted successfully!",
@@ -42,9 +45,13 @@ const successMessages = {
     leadsourceUpdate: "Lead Source updated successfully!",
     leadsourceDelete: "Lead Source deleted successfully!",
 
-    pipelineStore:"Pipeline created successfully!",
-    pipelineUpdate:"Pipeline updated successfully!",
-    pipelineDelete:"Pipeline deleted successfully!",
+    pipelineStore: "Pipeline created successfully!",
+    pipelineUpdate: "Pipeline updated successfully!",
+    pipelineDelete: "Pipeline deleted successfully!",
+
+    leadStore: "Lead created successfully!",
+    leadUpdate: "Lead updated successfully!",
+    leadDelete: "Lead deleted successfully!",
 };
 
 export default successMessages;

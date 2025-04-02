@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\NewRole;
+use App\Models\Team;
 use App\Models\User;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
@@ -19,14 +20,15 @@ class UserController extends Controller
     public function index()
     {
         $roles = NewRole::get();
-        $users = User::with(['roles:id,name', 'manager:id,name'])->get();
+        $users = User::with(['team:id,name','roles:id,name', 'manager:id,name'])->get();
         return Inertia::render('configuration/User/Index', compact('roles', 'users'));
     }
 
     public function create()
     {
+        $teams = Team::select('id', 'name')->get();
         $users = User::select('id', 'name')->get();
-        return Inertia::render('configuration/User/Form', compact('users'));
+        return Inertia::render('configuration/User/Form', compact('teams', 'users'));
     }
 
     /**
@@ -35,6 +37,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'team_id' => 'required|exists:teams,id',
             'manager_id' => 'nullable|exists:users,id',
             'name' => 'required|max:100',
             'email' => 'required|email|unique:users',
@@ -45,6 +48,7 @@ class UserController extends Controller
 
         try {
             User::create([
+                'team_id' => $request->team_id,
                 'manager_id' => $request->manager_id === 0 ? null : $request->manager_id,
                 'name' => $request->name,
                 'email' => $request->email,
@@ -60,8 +64,9 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $users = User::select('id', 'name')->whereNot('id', $user->id)->get();
-        return Inertia::render('configuration/User/Form', compact('user', 'users'));
+        $teams = Team::select('id', 'name')->get();
+        $users = User::select('id', 'name')->whereNot('id', $user->id)->get(); //for manager selection
+        return Inertia::render('configuration/User/Form', compact('teams', 'user', 'users'));
     }
 
     /**
@@ -70,6 +75,7 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $request->validate([
+            'team_id' => 'required|exists:teams,id',
             'manager_id' => 'nullable|exists:users,id',
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email,' . $user->id,
@@ -81,6 +87,7 @@ class UserController extends Controller
         try {
 
             $user->update([
+                'team_id' => $request->team_id,
                 'manager_id' => $request->manager_id === 0 ? null : $request->manager_id,
                 'name' => $request->name,
                 'email' => $request->email,

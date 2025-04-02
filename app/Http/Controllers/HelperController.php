@@ -27,16 +27,16 @@ class HelperController extends Controller
             ], 200);
         }
     }
-    public function searchCustomer(Request $request)
+    public function searchCompany(Request $request)
     {
         $query = $request->input('query');
         if ($query) {
-            $customers = Company::where('name', 'like', '%' . $query . '%')
+            $customers = Company::where('company_name', 'like', '%' . $query . '%')
                 ->orWhere('email', 'like', '%' . $query . '%')
                 ->orWhere('a_email', 'like', '%' . $query . '%')
                 ->orWhere('phone', 'like', '%' . $query . '%')
                 ->orWhere('a_phone', 'like', '%' . $query . '%')
-                ->select('id', 'name', 'email', 'a_email', 'phone', 'a_phone')
+                ->select('id', 'company_name', 'email', 'a_email', 'phone', 'a_phone')
                 ->get();
             return response()->json($customers);
         }

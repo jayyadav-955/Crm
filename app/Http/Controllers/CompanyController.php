@@ -96,8 +96,11 @@ class CompanyController extends Controller implements HasMiddleware
             'aadhar_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_with:aadhar_no',
 
             // Ensure at least one of PAN or GST is provided
-            'gst_no' => 'nullable|string|size:15|unique:companies,gst_no|required_without:pan_no',
-            'pan_no' => 'nullable|string|size:10|unique:companies,pan_no|required_without:gst_no',
+            // 'gst_no' => 'nullable|string|size:15|unique:companies,gst_no|required_without:pan_no',
+            // 'pan_no' => 'nullable|string|size:10|unique:companies,pan_no|required_without:gst_no',
+
+            'gst_no' => 'nullable|string|size:15|unique:companies,gst_no',
+            'pan_no' => 'nullable|string|size:10|unique:companies,pan_no',
 
             // Ensure at least one document file is provided if PAN or GST is missing
             'gst_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_with:gst_no',

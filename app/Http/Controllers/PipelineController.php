@@ -46,7 +46,7 @@ class PipelineController extends Controller
             // Create or update pipeline
             $pipeline->fill([
                 'title' => $request->title,
-                'slug' => $request->title,
+                'slug' => $request->slug,
                 'status' => $request->status,
             ]);
             $pipeline->save();

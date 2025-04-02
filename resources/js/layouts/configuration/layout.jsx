@@ -6,6 +6,11 @@ import AppLayout from '../app-layout';
 
 const sidebarNavItems = [
     {
+        title: 'Teams',
+        href: route('team.index'),
+        icon: null,
+    },
+    {
         title: 'Roles',
         href: route('roles.index'),
         icon: null,

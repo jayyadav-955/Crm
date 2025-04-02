@@ -9,10 +9,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\QueryBuilder;
 
-class NotesController extends Controller
+class NoteController extends Controller
 {
-
-
     /**
      * Display a listing of the resource.
      */
@@ -24,9 +22,9 @@ class NotesController extends Controller
 
         return response()->json(paginateResponse($notes, $perPage));
     }
+
     public function index()
     {
-
         return Inertia::render('Notes/Index');
     }
 
@@ -34,7 +32,7 @@ class NotesController extends Controller
     {
         $request->validate([
             'title' => 'required|max:50',
-            'description' => 'required|string',
+            'description' => 'required|string|max:1000',
             'pinned' => 'boolean',
         ]);
 
@@ -43,7 +41,7 @@ class NotesController extends Controller
                 'title' => $request->title,
                 'description' => $request->description,
                 'user_id' => auth()->id(),
-                'pinned'=>$request->pinned
+                'pinned' => $request->pinned
             ]);
             ResponseService::successResponse('noteStore');
         } catch (\Throwable $e) {
@@ -51,16 +49,14 @@ class NotesController extends Controller
         }
     }
 
-
-
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, Note $note)
     {
         $request->validate([
-            'title' => 'required|max:250',
-            'description' => 'required|string',
+            'title' => 'required|max:50',
+            'description' => 'required|string|max:1000',
             'pinned' => 'boolean',
         ]);
 
@@ -68,13 +64,12 @@ class NotesController extends Controller
             $note->update([
                 'title' => $request->title,
                 'description' => $request->description,
-                'pinned'=>$request->pinned
+                'pinned' => $request->pinned
             ]);
             ResponseService::successResponse('noteUpdate');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }
-
     }
 
     /**
@@ -89,6 +84,4 @@ class NotesController extends Controller
             ResponseService::errorResponse($e);
         }
     }
-
-    
 }

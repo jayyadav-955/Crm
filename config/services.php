@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'teams' => [
+        'sales_team_id' => 2
+    ],
+
 ];

@@ -10,11 +10,12 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import SelectInput from '@/components/SelectInput';
 
-export default function UserForm({ user, users }) {
+export default function UserForm({ user, users, teams }) {
 
     const { data, setData, post, put, processing, errors } = useForm({
         name: user?.name || '',
-        manager_id: user?.manager_id || '0',
+        team_id: user?.team_id || '',
+        manager_id: user?.manager_id || '',
         email: user?.email || '',
         phone: user?.phone || '',
         password: '',
@@ -52,23 +53,29 @@ export default function UserForm({ user, users }) {
                 </div>
                 <form onSubmit={submit} id="userform">
                     <div className="space-y-2">
+                        <TextInput
+                            type="text"
+                            label="Name"
+                            variable="name"
+                            value={data.name}
+                            error={errors.name}
+                            conditions={conditions.name}
+                            onChange={(e) => setData('name', e.target.value)}
+                        />
                         <div className="grid grid-cols-2 gap-3">
-                            <TextInput
-                                type="text"
-                                label="Name"
-                                variable="name"
-                                value={data.name}
-                                error={errors.name}
-                                conditions={conditions.name}
-                                onChange={(e) => setData('name', e.target.value)}
+                            <SelectInput
+                                label="Team"
+                                placeholder="Select Team"
+                                options={teams}
+                                keys={{ valuekey: 'id', titlekey: 'name' }}
+                                value={data.team_id.toString()}
+                                error={errors.team_id}
+                                onValueChange={(value) => setData('team_id', value)}
                             />
                             <SelectInput
                                 label="Manager"
                                 placeholder="Select Manager"
-                                options={[
-                                    { id: 0, name: 'No Reporting Manager' },
-                                    ...users
-                                ]}
+                                options={users}
                                 keys={{ valuekey: 'id', titlekey: 'name' }}
                                 value={data.manager_id.toString()}
                                 error={errors.manager_id}

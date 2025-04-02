@@ -13,7 +13,7 @@ export function AppSidebarHeader({ title, button }) {
                     />
                 </div> */}
             <div className="flex gap-4 items-center">
-                <h1 class="text-xl font-bold text-gray-800">{title}</h1>
+                <h1 className="text-xl font-bold text-gray-800">{title}</h1>
                 {button}
             </div>
             <div>

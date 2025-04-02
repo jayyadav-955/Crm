@@ -53,7 +53,7 @@ export default function Index() {
             </Modal>
             <DataTable
                 dataurl={route('note.fetch')}
-                tableid="company_table"
+                tableid="note_table"
                 columns={['Title','Descrption',]}
                 rows={[
                     { accessorKey: 'Title', cell: (note) =>note.title },

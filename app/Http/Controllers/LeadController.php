@@ -2,29 +2,62 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Lead;
+use App\Models\LeadSource;
 use App\Models\Pipeline;
+use App\Models\Stage;
+use App\Models\User;
+use App\Services\ResponseService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class LeadController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index($pipeline)
+    public function fetch(Request $request, $pipeline_id)
     {
-        $pipeline_id=Pipeline::where('slug', $pipeline)->firstOrFail()->id;
-        $leads = Lead::where('pipeline_id', $pipeline_id)->get();
-        return Inertia::render('configuration/Pipeline/Index');
+        // $user = Auth::user();
+        $perPage = $request->input('perpage', 10);
+
+        $leads = QueryBuilder::for(Lead::class)
+            ->allowedFilters(array_merge([
+                AllowedFilter::scope('search', 'lead_search'),
+            ]))
+            ->where('pipeline_id', $pipeline_id)
+            ->with([
+                'pipeline:id,title',
+                'company:id,company_name,phone',
+                'agent:id,name',
+                'stage:id,title',
+                'source:id,title',
+                'categories:id,title',
+            ]);
+
+        return response()->json(paginateResponse($leads, $perPage));
+    }
+
+    public function index($slug)
+    {
+        $pipeline = Pipeline::where('slug', $slug)->firstOrFail();
+        return Inertia::render('Lead/Index', compact('pipeline'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create($slug)
     {
-        //
+        $pipeline = Pipeline::where('slug', $slug)->firstOrFail();
+
+        $agents = User::where('team_id', config('services.teams.sales_team_id'))->get();
+        $leadsources = LeadSource::select('id', 'title')->get();
+        $stages = Stage::select('id', 'pipeline_id', 'title', 'type')->where('pipeline_id', $pipeline->id)->where('type', 'open')->get();
+
+        $categories = Category::select('id', 'title')->get();
+
+        return Inertia::render('Lead/Form', compact('pipeline', 'agents', 'stages', 'leadsources', 'categories'));
     }
 
     /**
@@ -32,7 +65,39 @@ class LeadController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'title' => 'required|string|max:50',
+            'company_id' => 'required|exists:companies,id',
+            'pipeline_id' => 'required|exists:pipelines,id',
+            'agent_id' => 'required|exists:users,id',
+            'source_id' => 'required|exists:lead_sources,id',
+            'category_ids' => 'required|array',
+            'category_ids.*' => 'exists:categories,id',
+            'description' => 'required|string|max:250',
+        ]);
+
+        try {
+            $initial_stage_id = Stage::where('pipeline_id', $request->pipeline_id)
+                ->where('type', 'open')
+                ->orderBy('indexno', 'asc')
+                ->first()?->id;
+
+            $lead = Lead::create([
+                'title' => $request->title,
+                'pipeline_id' => $request->pipeline_id,
+                'company_id' => $request->company_id,
+                'agent_id' => $request->agent_id,
+                'stage_id' => $initial_stage_id,
+                'source_id' => $request->source_id,
+                'description' => $request->description,
+            ]);
+
+            $lead->categories()->sync($request->category_ids);
+
+            ResponseService::successResponse('leadStore');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
     }
 
     /**
@@ -40,7 +105,17 @@ class LeadController extends Controller
      */
     public function show(Lead $lead)
     {
-        //
+        $lead->load([
+            'pipeline:id,title',
+            'company:id,company_name,phone,pincode',
+            'company.cityState:pincode,district,state',
+            'agent:id,name',
+            'stage:id,title',
+            'source:id,title',
+            'categories:id,title',
+        ]);
+
+        return Inertia::render('Lead/Show', compact('lead'));
     }
 
     /**

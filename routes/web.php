@@ -4,7 +4,7 @@ use App\Http\Controllers\BankController;
 use App\Http\Controllers\BusinesstypeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CompanyController;
-use App\Http\Controllers\NotesController;
+use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\HelperController;
 use App\Http\Controllers\LeadController;
@@ -13,6 +13,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -41,6 +42,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware(['permission:crm-configuration'])->group(function () {
         Route::resource('business-type', BusinesstypeController::class);
+        Route::resource('team', TeamController::class);
         Route::resource('category', CategoryController::class);
         Route::resource('bank', BankController::class);
         Route::resource('platform-urls', PlatformUrlController::class);
@@ -58,9 +60,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Lead
     Route::resource('/lead-source', LeadSourceController::class);
     Route::get('/{pipeline}/leads', [LeadController::class, 'index'])->name('lead.index');
+    Route::get('/{pipeline}/lead/create', [LeadController::class, 'create'])->name('lead.create');
+    Route::get('/{pipelineid}/lead/fetch', [LeadController::class, 'fetch'])->name('lead.fetch');
+    Route::get('/lead/{lead}', [LeadController::class, 'show'])->name('lead.show');
+    Route::post('/lead/store', [LeadController::class, 'store'])->name('lead.store');
     // Lead
 
-    $extendedResource('note', NotesController::class);
+    $extendedResource('note', NoteController::class);
 
     // PAYMENT
     // Route::resource('payment', OrderController::class);
@@ -81,9 +87,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // PAYMENT
 
     Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
+    Route::get('/search/company', [HelperController::class, 'searchCompany'])->name('company.search');
 
     // Notes
-    // Route::get('/notes', [NotesController::class,'index'])->
+    // Route::get('/notes', [NoteController::class,'index'])->
     // Route::post('/company/service-save', [CompanyController::class, 'serviceSave'])->name('company.service.save');
     // Route::delete('/company/{id}/service-delete', [CompanyController::class, 'serviceDelete'])->name('company.service.destroy');
 });

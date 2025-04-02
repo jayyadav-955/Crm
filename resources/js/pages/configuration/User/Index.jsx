@@ -79,6 +79,7 @@ export default function Index({ users, roles }) {
             <Modal title="User Roles">
                 <RoleForm user={user} roles={roles} />
             </Modal>
+
             <div className="space-y-2">
                 <div className="flex justify-between items-baseline">
                     <HeadingSmall title="Users" />
@@ -88,13 +89,14 @@ export default function Index({ users, roles }) {
                 </div>
 
                 <TableCard
-                    columns={['Name', 'Email', 'Phone', 'Manager', 'Role']}
+                    columns={['Name', 'Email', 'Phone', 'Team', 'Manager', 'Role']}
                     data={users}
                     path="users"
                     rows={[
                         { cell: (user) => user.name },
                         { cell: (user) => user.email },
                         { cell: (user) => user.phone_no },
+                        { cell: (user) => user.team?.name },
                         { cell: (user) => user.manager?.name },
                         {
                             cell: (user) => (

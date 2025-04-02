@@ -24,7 +24,7 @@ export default function TableCard({ columns, data, rows, path, action }) {
     };
 
     return (
-        <div className="border rounded-sm p-2">
+        <div className="overflow-x-auto border rounded-sm p-2">
             <Table>
                 <TableHeader>
                     <TableRow>

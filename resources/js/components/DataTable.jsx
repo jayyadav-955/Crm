@@ -228,7 +228,7 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
 
             <div className="overflow-x-auto">
                 <table className="min-w-full bg-white border border-gray-200 shadow-sm">
-                    <thead className="hidden lg:table-header-group bg-gray-100">
+                    <thead className="lg:table-header-group bg-gray-100">
                         <tr className="border-b">
                             {columns.map((column, index) => {
                                 if (!visibleColumns.includes(column)) return null;
@@ -249,7 +249,7 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                                 );
                             })}
                             {action && visibleColumns.includes('action') && (
-                                <th className="px-4 py-2 text-right font-semibold">Action</th>
+                                <th className="px-4 py-1 text-right font-semibold">Action</th>
                             )}
                         </tr>
                     </thead>
@@ -257,100 +257,49 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                     <tbody>
                         {data && data.items.length > 0 ? (
                             data.items.map((rowdata, rowIndex) => (
-                                <React.Fragment key={rowIndex}>
-                                    {/* Large screens */}
-                                    <tr className="hidden lg:table-row border-b hover:bg-gray-50 transition">
-                                        {rows.map((datakey, cellIndex) =>
-                                            visibleColumns.includes(datakey.accessorKey) ? (
-                                                <td key={cellIndex} className="px-4">
-                                                    {datakey.cell(rowdata)}
-                                                </td>
-                                            ) : null
-                                        )}
-                                        {action && visibleColumns.includes('action') && (
-                                            <td className="px-4 text-right">
-                                                <div className="flex gap-2 justify-end">
-                                                    {action.edit && (
-                                                        <Button
-                                                            className="bg-blue-500 p-1 h-7 w-7"
-                                                            onClick={() => {
-                                                                action.edit(rowdata);
-                                                            }}
-                                                        >
-                                                            <PenIcon size={13} />
-                                                        </Button>
-                                                    )}
-                                                    {action.editlink && (
-                                                        <Button className="bg-blue-500 p-1 h-7 w-7" asChild>
-                                                            <Link href={action.editlink(rowdata.id)}>
-                                                                <PenIcon size={18} />
-                                                            </Link>
-                                                        </Button>
-                                                    )}
-                                                    {action.delete && (
-                                                        <Button
-                                                            className="w-7 h-7 p-1 rounded-sm"
-                                                            variant="destructive"
-                                                            onClick={() => {
-                                                                action.delete(rowdata.id);
-                                                            }}
-                                                        >
-                                                            <TrashIcon size={16} />
-                                                        </Button>
-                                                    )}
-                                                </div>
+                                <tr key={rowIndex} className="lg:table-row border-b hover:bg-gray-50 transition">
+                                    {rows.map((datakey, cellIndex) =>
+                                        visibleColumns.includes(datakey.accessorKey) ? (
+                                            <td key={cellIndex} className="px-4 py-1">
+                                                {datakey.cell(rowdata)}
                                             </td>
-                                        )}
-                                    </tr>
-
-                                    {/* Small screens */}
-                                    <tr className="block lg:hidden border-b">
-                                        <td className="w-full px-4 py-1">
-                                            <div className="flex flex-col gap-2">
-                                                {rows.map((datakey, cellIndex) =>
-                                                    visibleColumns.includes(datakey.accessorKey) ? (
-                                                        <div key={cellIndex} className="flex justify-between">
-                                                            <span className="font-medium">{datakey.accessorKey}:</span>
-                                                            <span>{datakey.cell(rowdata)}</span>
-                                                        </div>
-                                                    ) : null
+                                        ) : null
+                                    )}
+                                    {action && visibleColumns.includes('action') && (
+                                        <td className="px-4 py-1 text-right">
+                                            <div className="flex gap-2 justify-end">
+                                                {action.edit && (
+                                                    <Button
+                                                        className="bg-blue-500 p-1 h-7 w-7"
+                                                        onClick={() => {
+                                                            action.edit(rowdata);
+                                                        }}
+                                                    >
+                                                        <PenIcon size={13} />
+                                                    </Button>
                                                 )}
-                                                {action && visibleColumns.includes('action') && (
-                                                    <div className="flex gap-2 justify-end px-2 py-1">
-                                                        {action.edit && (
-                                                            <Button
-                                                                className="bg-blue-500 p-1 h-7 w-7"
-                                                                onClick={() => {
-                                                                    action.edit(rowdata);
-                                                                }}
-                                                            >
-                                                                <PenIcon size={13} />
-                                                            </Button>
-                                                        )}
-                                                        {action.editlink && (
-                                                            <Button className="bg-blue-500 p-1 h-7 w-7" asChild>
-                                                                <Link href={action.editlink(rowdata.id)}>
-                                                                    <PenIcon size={18} />
-                                                                </Link>
-                                                            </Button>
-                                                        )}
-                                                        {action.delete && (
-                                                            <Button
-                                                                className="w-7 h-7 p-1 rounded-sm"
-                                                                variant="destructive"
-                                                                onClick={() => {
-                                                                    action.delete(rowdata.id);
-                                                                }}
-                                                            >
-                                                                <TrashIcon size={16} />
-                                                            </Button>
-                                                        )}
-                                                    </div>
+                                                {action.editlink && (
+                                                    <Button className="bg-blue-500 p-1 h-7 w-7" asChild>
+                                                        <Link href={action.editlink(rowdata.id)}>
+                                                            <PenIcon size={18} />
+                                                        </Link>
+                                                    </Button>
+                                                )}
+                                                {action.delete && (
+                                                    <Button
+                                                        className="w-7 h-7 p-1 rounded-sm"
+                                                        variant="destructive"
+                                                        onClick={() => {
+                                                            action.delete(rowdata.id);
+                                                        }}
+                                                    >
+                                                        <TrashIcon size={16} />
+                                                    </Button>
                                                 )}
                                             </div>
                                         </td>
-                                    </tr>
-                                </React.Fragment>
+                                    )}
+                                </tr>
                             ))
                         ) : (
                             !loading && (

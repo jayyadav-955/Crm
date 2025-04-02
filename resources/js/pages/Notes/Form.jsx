@@ -11,7 +11,7 @@ import { Label } from '@radix-ui/react-dropdown-menu';
 import { useContext } from 'react';
 
 const NoteForm = ({ note }) => {
-    console.log(note);
+    
     const { can } = useRolePermissions();
 
     const { setOpenModal } = useContext(AppContext);
@@ -19,7 +19,7 @@ const NoteForm = ({ note }) => {
     const { data, setData, post, put, processing, errors, setError } = useForm({
         title: note?.title || '',
         description: note?.description || '',
-        pinned: note?.pinned || false,
+        pinned: Boolean(note?.pinned) || false,
         notefile: note?.notefile || '',
     });
     
