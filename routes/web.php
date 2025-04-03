@@ -25,12 +25,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 
     $extendedResource = function ($prefix, $controller, $except = []) {
-        Route::group(['prefix' => $prefix], static function () use ($controller, $prefix) {
-            Route::get('/fetch', [$controller, 'fetch'])->name("{$prefix}.fetch");
-            Route::post('/{id}/update', [$controller, 'update'])->name("{$prefix}.postupdate");
+        Route::group(['prefix' => $prefix], static function () use ($controller, $prefix, $except) {
+            if (!in_array('fetch', $except)) {
+                Route::get('/fetch', [$controller, 'fetch'])->name("{$prefix}.fetch");
+            }
+    
+            if (!in_array('postupdate', $except)) {
+                Route::post('/{id}/update', [$controller, 'update'])->name("{$prefix}.postupdate");
+            }
         });
         Route::resource($prefix, $controller)->except($except);
     };
+    
 
     Route::middleware(['permission:roles-management'])->group(function () {
         Route::resource('roles', RoleController::class);
@@ -68,8 +74,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Lead
 
     $extendedResource('note', NoteController::class);
-    $extendedResource('task', TaskController::class);
 
+    $extendedResource('task', TaskController::class, ['fetch','index','show']);
+    Route::get('/task/{task_type}/fetch', [TaskController::class, 'fetch'])->name('task.fetch');
+    Route::get('/task/{task_type}', [TaskController::class, 'index'])->name('task.index');
 
     // PAYMENT
     // Route::resource('payment', OrderController::class);
@@ -92,10 +100,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
     Route::get('/search/company', [HelperController::class, 'searchCompany'])->name('company.search');
 
-    // Notes
-    // Route::get('/notes', [NoteController::class,'index'])->
-    // Route::post('/company/service-save', [CompanyController::class, 'serviceSave'])->name('company.service.save');
-    // Route::delete('/company/{id}/service-delete', [CompanyController::class, 'serviceDelete'])->name('company.service.destroy');
+    
 });
 
 require __DIR__ . '/settings.php';

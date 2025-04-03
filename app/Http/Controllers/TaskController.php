@@ -14,14 +14,21 @@ class TaskController extends Controller
      * Display a listing of the resource.
      */
 
-     public function fetch(Request $request)
+     public function fetch(Request $request,$task_type)
     {
         $perPage = $request->input('perpage', 10);
 
-        $tasks = Task::with('assigneeUser:id,name', 'assiginorUser:id,name');
-
+        $tasks = Task::with('assignorUser:id,name', 'assigneeUser:id,name')
+    ->when($task_type == 'assignor', function ($query) {
+        return $query->where('assignor', auth()->id());
+    })
+    ->when($task_type == 'assignee', function ($query) {
+        return $query->where('assignee', auth()->id());
+    });
+    
         return response()->json(paginateResponse($tasks, $perPage));
     }
+
 
     public function index()
     {
