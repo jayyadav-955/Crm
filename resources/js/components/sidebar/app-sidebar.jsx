@@ -22,7 +22,7 @@ export function AppSidebar() {
     const { hasAnyPermission } = useRolePermissions();
     const getInitials = useInitials();
 
-    const [isSubmenuOpen, setIsSubmenuOpen] = useState(false);
+    const [openedMenu, setopenedMenu] = useState(null);
 
     // Main Navigation Items including Pipelines as a submenu
     const mainNavItems = [
@@ -57,17 +57,15 @@ export function AppSidebar() {
             submenu: [
                 {
                     title: 'My Tasks',
-                    url: route('task.index','assignee'),
+                    url: route('task.index', 'assignee'),
                 },
                 {
                     title: 'Assigined by Me',
-                    url: route('task.index','assignor'),
+                    url: route('task.index', 'assignor'),
                 },
             ],
             // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
-
         },
-
         {
             title: 'Payment',
             href: route('payment.index'),
@@ -133,7 +131,7 @@ export function AppSidebar() {
                                         <div>
                                             <div
                                                 className="flex cursor-pointer items-center justify-between px-3 hover:text-cyan-500"
-                                                onClick={() => setIsSubmenuOpen(!isSubmenuOpen)}
+                                                onClick={() => setopenedMenu(openedMenu === item.title ? null : item.title)}
                                             >
                                                 <div className="flex items-center">
                                                     <item.icon className="h-5 w-5" />
@@ -141,14 +139,14 @@ export function AppSidebar() {
                                                 </div>
                                                 <div>
                                                     <ArrowRightSquareIcon
-                                                        className={`h-4 w-4 transform transition-transform duration-300 ${isSubmenuOpen ? 'rotate-90' : ''}`}
+                                                        className={`h-4 w-4 transform transition-transform duration-300 ${openedMenu===item.title ? 'rotate-90' : ''}`}
                                                     />
                                                 </div>
                                             </div>
 
                                             {/* Submenu */}
                                             <div
-                                                className={`relative mt-1 ml-4 pl-1 transition-all duration-300 ease-in-out ${isSubmenuOpen ? 'max-h-40 opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}
+                                                className={`relative mt-1 ml-4 pl-1 transition-all duration-300 ease-in-out ${openedMenu===item.title ? 'max-h-40 opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}
                                             >
                                                 <div className="absolute top-0 left-6 h-[80%] border-l border-gray-500"></div>
 

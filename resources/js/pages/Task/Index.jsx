@@ -39,7 +39,7 @@ export default function Index() {
 
     const getStatusColorAndLabel = (status) => {
         const statusObj = task_status.find(item => item.value === status);
-        return statusObj ? { color: statusObj.color, label: statusObj.label } : { color: 'bg-gray-500', label: 'Unknown' }; // Default to gray if status not found
+        return statusObj ? { color: statusObj.color, label: statusObj.label } : { color: 'bg-gray-500', label: 'Unknown' }; 
     };
 
     return (
