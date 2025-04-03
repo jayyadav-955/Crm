@@ -1,29 +1,30 @@
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { useContext, useState } from 'react';
-import Modal from '@/components/Modal';
 import { AppContext } from '@/context/ContextProvider';
+import { Button } from '@/components/ui/button';
+import NoteForm from '../Notes/Form';
+import Modal from '@/components/Modal';
+import TableCard from '@/components/TableCard';
 
-export default function Show({ lead }) {
-console.log(lead)
+export default function Show({ lead, model_type }) {
     const [activeTab, setActiveTab] = useState('general');
-    const [service, setService] = useState(null)
+    const [note, setNote] = useState(null)
     const { setOpenModal } = useContext(AppContext)
 
-    const addService = () => {
-        setService(null)
+    const addNote = () => {
+        setNote(null)
         setOpenModal(true)
     }
 
-    const editService = (service) => {
-        setService(service)
+    const editNote = (note) => {
+        setNote(note)
         setOpenModal(true)
     }
 
     const tabs = {
         general: 'General Info',
-        contact: 'Contact Info',
-        services: 'Services'
+        notes: 'Notes'
     };
 
     return (
@@ -33,9 +34,9 @@ console.log(lead)
             }}
         >
             <Head title={lead.title} />
-            {/* <Modal title='Service'>
-                <ServiceForm service={service} />
-            </Modal> */}
+            <Modal title='Note'>
+                <NoteForm note={note} model_type={model_type} model_id={lead.id} />
+            </Modal>
 
             <div className="flex flex-col space-y-2 space-x-2 lg:flex-row">
                 <div className="flex-1 rounded-lg shadow-md">
@@ -76,50 +77,28 @@ console.log(lead)
                             </div>
                         )}
 
-                        {/* {activeTab === 'contact' && (
-                        <div className="grid grid-cols-2 gap-4">
+                        {activeTab === 'notes' && (
                             <div>
-                                <h2 className="text-lg font-semibold">Phone:</h2>
-                                <p>{company.phone}</p>
+                                <div className="flex justify-between mb-2">
+                                    <h3 className="text-lg font-bold">Notes</h3>
+                                    <Button size="sm" onClick={() => addNote()}>Add</Button>
+                                </div>
+                                <TableCard
+                                    columns={['Title', 'Description', 'Date']}
+                                    data={lead.notes}
+                                    path="note"
+                                    rows={[
+                                        { cell: (note) => note.title },
+                                        { cell: (note) => <pre style={{ whiteSpace: 'pre-wrap' }}>{note.description}</pre> },
+                                        { cell: (note) => new Date(note.created_at).toLocaleString() }
+                                    ]}
+                                    action={{
+                                        edit: (note) => { editNote(note) },
+                                        delete: true,
+                                    }}
+                                />
                             </div>
-                            <div>
-                                <h2 className="text-lg font-semibold">Alternate Phone:</h2>
-                                <p>{company.a_phone}</p>
-                            </div>
-                            <div>
-                                <h2 className="text-lg font-semibold">Email:</h2>
-                                <p>{company.email}</p>
-                            </div>
-                            <div>
-                                <h2 className="text-lg font-semibold">Alternate Email:</h2>
-                                <p>{company.a_email}</p>
-                            </div>
-                        </div>
-                    )} */}
-
-                        {/* {activeTab === 'services' && (
-                        <div>
-                            <div className="flex justify-between mb-2">
-                                <h3 className="text-lg font-bold">Services</h3>
-                                <Button onClick={() => addService()}>Add</Button>
-                            </div>
-                            <TableCard
-                                columns={['Name', 'Platform', 'Username', 'Status']}
-                                data={company.services}
-                                path="company.service"
-                                rows={[
-                                    { cell: (service) => service.category?.title },
-                                    { cell: (service) => service.platform?.link },
-                                    { cell: (service) => service.username },
-                                    { cell: (service) => <Status status={service.status} /> },
-                                ]}
-                                action={{
-                                    edit: (service) => { editService(service) },
-                                    delete: true,
-                                }}
-                            />
-                        </div>
-                    )} */}
+                        )}
                     </div>
                 </div>
                 <div className="w-full rounded-lg max-w-xs shadow-md p-4 bg-white">

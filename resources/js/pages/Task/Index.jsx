@@ -71,9 +71,9 @@ export default function Index() {
                         cell: (task) => {
                             const { color, label } = getStatusColorAndLabel(task.status);
                             return (
-                                <span className={`${color} w-20 text-white text-center px-2 py-1 rounded-full text-xs`}>
+                                <div className={`${color} w-20 text-white text-center px-2 py-1 rounded-full text-xs`}>
                                     {label}
-                                </span>
+                                </div>
                             );
                         }
                     },

@@ -25,6 +25,11 @@ class Lead extends Model
         'source_id'
     ];
 
+    public function notes()
+    {
+        return $this->morphMany(Note::class, 'model');
+    }
+
     public function pipeline()
     {
         return $this->belongsTo(Pipeline::class, 'pipeline_id');

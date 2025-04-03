@@ -199,7 +199,7 @@ export default function Show({ company }) {
                         <div>
                             <div className="flex justify-between mb-2">
                                 <h3 className="text-lg font-bold">Services</h3>
-                                <Button onClick={() => addService()}>Add</Button>
+                                <Button size="sm" onClick={() => addService()}>Add</Button>
                             </div>
                             <TableCard
                                 columns={['Name', 'Platform', 'Username', 'Status']}

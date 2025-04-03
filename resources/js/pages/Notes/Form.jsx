@@ -10,19 +10,21 @@ import { DialogClose } from '@radix-ui/react-dialog';
 import { Label } from '@radix-ui/react-dropdown-menu';
 import { useContext } from 'react';
 
-const NoteForm = ({ note }) => {
-    
+const NoteForm = ({ note, model_type, model_id, }) => {
+
     const { can } = useRolePermissions();
 
     const { setOpenModal } = useContext(AppContext);
 
     const { data, setData, post, put, processing, errors, setError } = useForm({
+        model_type: model_type,
+        model_id: model_id,
         title: note?.title || '',
         description: note?.description || '',
         pinned: Boolean(note?.pinned) || false,
         notefile: note?.notefile || '',
     });
-    
+
     const conditions = {
         title: { required: true, maxLength: 50 },
         description: { required: true },
@@ -105,14 +107,14 @@ const NoteForm = ({ note }) => {
                     onChange={(e) => setData('description', e.target.value)}
                 />
 
-                <TextInput
+                {/* <TextInput
                     type="file"
                     label="Attachment"
                     // value={data.notefile}
                     error={errors.notefile}
                     onChange={(e) => handleFileChange(e, 'notefile')}
                     accept="application/pdf, image/png, image/jpg, image/jpeg text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                />
+                /> */}
 
                 <div className="flex items-center space-x-3">
                     <Label htmlFor="pinned">Pin</Label>

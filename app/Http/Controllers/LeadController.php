@@ -113,9 +113,12 @@ class LeadController extends Controller
             'stage:id,title',
             'source:id,title',
             'categories:id,title',
+            'notes'
         ]);
 
-        return Inertia::render('Lead/Show', compact('lead'));
+        $model_type = get_class($lead);
+
+        return Inertia::render('Lead/Show', compact('lead', 'model_type'));
     }
 
     /**
