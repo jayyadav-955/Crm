@@ -1,14 +1,21 @@
 import { Sidebar } from '@/components/ui/sidebar';
+import { useInitials } from '@/hooks/use-initials';
+import useRolePermissions from '@/lib/permissionutils';
 import { Link, usePage } from '@inertiajs/react';
 import {
-    ArrowRightSquareIcon, Banknote, Building2, ChartBarBigIcon, LayoutGrid, LucideThermometerSnowflake, NotebookIcon, Settings, ShieldCheck
+    ArrowRightSquareIcon,
+    Banknote,
+    Building2,
+    ChartBarBigIcon,
+    LayoutGrid,
+    LucideThermometerSnowflake,
+    NotebookIcon,
+    Settings,
+    ShieldCheck,
 } from 'lucide-react';
-import useRolePermissions from '@/lib/permissionutils';
-import { useInitials } from '@/hooks/use-initials';
 import { useState } from 'react';
 
 export function AppSidebar() {
-
     const { pipelines } = usePage().props;
     const { auth } = usePage().props;
 
@@ -22,7 +29,7 @@ export function AppSidebar() {
         {
             title: 'Dashboard',
             href: '/',
-            icon: LayoutGrid
+            icon: LayoutGrid,
         },
         {
             title: 'Pipelines',
@@ -30,7 +37,7 @@ export function AppSidebar() {
             submenu: pipelines.map((pipeline) => ({
                 title: pipeline.title,
                 url: route('lead.index', pipeline.slug),
-            }))
+            })),
         },
         {
             title: 'Company',
@@ -46,10 +53,21 @@ export function AppSidebar() {
         },
         {
             title: 'Tasks',
-            href: route('task.index'),
             icon: LucideThermometerSnowflake,
+            submenu: [
+                {
+                    title: 'My Tasks',
+                    url: route('task.index','assignee'),
+                },
+                {
+                    title: 'Assigined by Me',
+                    url: route('task.index','assignor'),
+                },
+            ],
             // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
+
         },
+
         {
             title: 'Payment',
             href: route('payment.index'),
@@ -67,7 +85,7 @@ export function AppSidebar() {
     const footerNavItems = [
         {
             title: 'Configuration',
-            href: "/configuration",
+            href: '/configuration',
             icon: Settings,
             permission: hasAnyPermission(['roles-management', 'users-management', 'crm-configuration']),
         },
@@ -75,24 +93,23 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon">
-            <div className="flex flex-col justify-between h-full text-sm">
-
+            <div className="flex h-full flex-col justify-between text-sm">
                 {/* Header */}
-                <div className="divide-gray-700 divide-y-1">
-                    <div className='p-6'>
-                        <img src="/assets/AlotLogo.png" alt="Logo" className="w-auto h-7" />
+                <div className="divide-y-1 divide-gray-700">
+                    <div className="p-6">
+                        <img src="/assets/AlotLogo.png" alt="Logo" className="h-7 w-auto" />
                     </div>
 
-                    <div className="flex items-center gap-3 text-white p-4">
+                    <div className="flex items-center gap-3 p-4 text-white">
                         <div className="relative">
-                            <div className="rounded-full w-10 h-10 flex items-center justify-center bg-neutral-200 text-black text-xl font-bold">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-200 text-xl font-bold text-black">
                                 {getInitials(auth.user.name)}
                             </div>
-                            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border border-gray-900"></span>
+                            <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border border-gray-900 bg-green-500"></span>
                         </div>
 
                         <div className="flex-1">
-                            <p className="text-white font-semibold">{auth.user.name}</p>
+                            <p className="font-semibold text-white">{auth.user.name}</p>
                         </div>
 
                         <div>
@@ -103,23 +120,22 @@ export function AppSidebar() {
                     {/* Main Navigation */}
                     <div className="p-4">
                         <div>
-                            <button className="bg-[#4a3727] text-[#f2970e] py-1 px-3 rounded text-md font-medium flex items-center mb-4">
+                            <button className="text-md mb-4 flex items-center rounded bg-[#4a3727] px-3 py-1 font-medium text-[#f2970e]">
                                 <span className="mr-1">-</span> GENERAL
                             </button>
                         </div>
 
-                        <div className="text-gray-400 space-y-4 font-extrabold">
+                        <div className="space-y-4 font-extrabold text-gray-400">
                             {mainNavItems.map((item, index) => (
                                 <div key={index}>
-
                                     {/* Submenu logic for Pipelines */}
                                     {item.submenu ? (
                                         <div>
                                             <div
-                                                className="flex items-center justify-between hover:text-cyan-500 cursor-pointer px-3"
+                                                className="flex cursor-pointer items-center justify-between px-3 hover:text-cyan-500"
                                                 onClick={() => setIsSubmenuOpen(!isSubmenuOpen)}
                                             >
-                                                <div className='flex items-center'>
+                                                <div className="flex items-center">
                                                     <item.icon className="h-5 w-5" />
                                                     <span className="ml-2">{item.title}</span>
                                                 </div>
@@ -132,7 +148,7 @@ export function AppSidebar() {
 
                                             {/* Submenu */}
                                             <div
-                                                className={`mt-1 ml-4 pl-1 relative transition-all duration-300 ease-in-out ${isSubmenuOpen ? "max-h-40 opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}
+                                                className={`relative mt-1 ml-4 pl-1 transition-all duration-300 ease-in-out ${isSubmenuOpen ? 'max-h-40 opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}
                                             >
                                                 <div className="absolute top-0 left-6 h-[80%] border-l border-gray-500"></div>
 
@@ -141,17 +157,17 @@ export function AppSidebar() {
                                                         <Link
                                                             key={subIndex}
                                                             href={subItem.url}
-                                                            className="relative hover:text-cyan-500 cursor-pointer px-6 py-1 flex items-center"
+                                                            className="relative flex cursor-pointer items-center px-6 py-1 hover:text-cyan-500"
                                                         >
                                                             <span className="ml-3">{subItem.title}</span>
-                                                            <span className="absolute top-0 left-5 w-3 h-4 border-b border-gray-500 rounded-bl-lg"></span>
+                                                            <span className="absolute top-0 left-5 h-4 w-3 rounded-bl-lg border-b border-gray-500"></span>
                                                         </Link>
                                                     ))}
                                                 </div>
                                             </div>
                                         </div>
                                     ) : (
-                                        <Link href={item.href} className="flex items-center hover:text-cyan-500 cursor-pointer px-3">
+                                        <Link href={item.href} className="flex cursor-pointer items-center px-3 hover:text-cyan-500">
                                             <item.icon className="h-5 w-5" />
                                             <span className="ml-2">{item.title}</span>
                                         </Link>
@@ -163,9 +179,9 @@ export function AppSidebar() {
                 </div>
 
                 {/* Footer Navigation */}
-                <div className="p-4 text-gray-400 space-y-3 font-extrabold">
+                <div className="space-y-3 p-4 font-extrabold text-gray-400">
                     {footerNavItems.map((item) => (
-                        <Link key={item.title} href={item.href} className="flex items-center hover:text-cyan-500 cursor-pointer px-3">
+                        <Link key={item.title} href={item.href} className="flex cursor-pointer items-center px-3 hover:text-cyan-500">
                             <item.icon className="h-5 w-5" />
                             <span className="ml-2">{item.title}</span>
                         </Link>

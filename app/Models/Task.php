@@ -28,7 +28,7 @@ class Task extends Model
         return $this->belongsTo(User::class,'assignee');
     }
 
-    public function assiginorUser()
+    public function assignorUser()
     {
         return $this->belongsTo(User::class,'assignor');
     }

@@ -10,6 +10,8 @@ import TaskForm from './Form';
 import Modal from '@/components/Modal';
 
 export default function Index() {
+    const task_type = route().params.task_type;
+
     const { can } = useRolePermissions();
     const { setOpenModal } = useContext(AppContext);
 
@@ -56,7 +58,7 @@ export default function Index() {
                 <TaskForm task={task} />
             </Modal>
             <DataTable
-                dataurl={route('task.fetch')}
+                dataurl={route('task.fetch',task_type)}
                 tableid="task_table"
                 columns={['Title','Descrption','Start Time','End Time','Assignee','Assiginor','Status']}
                 rows={[
@@ -65,7 +67,7 @@ export default function Index() {
                     { accessorKey: 'Start Time', cell: (task) => task.start_time },
                     { accessorKey: 'End Time', cell: (task) => task.end_time },
                     { accessorKey: 'Assignee', cell: (task) => task.assignee_user?.name },
-                    { accessorKey: 'Assiginor', cell: (task) => task.assiginor_user?.name },
+                    { accessorKey: 'Assiginor', cell: (task) => task.assignor_user?.name },
                     { 
                         accessorKey: 'Status', 
                         cell: (task) => {

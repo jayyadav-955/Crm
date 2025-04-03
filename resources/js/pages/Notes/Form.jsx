@@ -105,14 +105,14 @@ const NoteForm = ({ note }) => {
                     onChange={(e) => setData('description', e.target.value)}
                 />
 
-                <TextInput
+                {/* <TextInput
                     type="file"
                     label="Attachment"
                     // value={data.notefile}
                     error={errors.notefile}
                     onChange={(e) => handleFileChange(e, 'notefile')}
                     accept="application/pdf, image/png, image/jpg, image/jpeg text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                />
+                /> */}
 
                 <div className="flex items-center space-x-3">
                     <Label htmlFor="pinned">Pin</Label>
