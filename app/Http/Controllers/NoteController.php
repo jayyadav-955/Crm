@@ -14,10 +14,11 @@ class NoteController extends Controller
      */
     public function fetch(Request $request)
     {
-        $perPage = $request->input('perpage', 10);
+        $perPage = $request->input('perpage', 12);
 
         $notes = Note::whereNull('model_type')->orderBy('id', 'desc');
-        return response()->json($notes->paginate($perPage));
+
+        return response()->json(paginateResponse($notes, $perPage));
     }
 
     public function index()
@@ -94,6 +95,7 @@ class NoteController extends Controller
                 'pinned' => $request->pinned
             ]);
             ResponseService::successResponse('noteUpdate');
+
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }

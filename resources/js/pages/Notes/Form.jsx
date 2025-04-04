@@ -10,7 +10,7 @@ import { DialogClose } from '@radix-ui/react-dialog';
 import { Label } from '@radix-ui/react-dropdown-menu';
 import { useContext } from 'react';
 
-const NoteForm = ({ note, model_type, model_id, }) => {
+const NoteForm = ({ note, model_type, model_id,fetchNotes }) => {
 
     const { can } = useRolePermissions();
 
@@ -72,6 +72,7 @@ const NoteForm = ({ note, model_type, model_id, }) => {
             put(route('note.update', note.id), {
                 onSuccess: (page) => {
                     if (page.props.flash.success) {
+                        fetchNotes();
                         setOpenModal(false);
                     }
                 },
