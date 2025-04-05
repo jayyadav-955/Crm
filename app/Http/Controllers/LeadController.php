@@ -107,7 +107,7 @@ class LeadController extends Controller
     {
         $lead->load([
             'pipeline:id,title',
-            'company:id,company_name,phone,pincode',
+            'company:id,company_name,phone,pincode,cp_name,email',
             'company.cityState:pincode,district,state',
             'agent:id,name',
             'stage:id,title',
