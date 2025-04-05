@@ -54,6 +54,17 @@ const sidebarNavItems = [
         title: 'Business Type',
         href: route('business-type.index'),
         icon: null,
+    },
+    {
+        title: 'Ticket Source',
+        href: route('ticket-source.index'),
+        icon: null,
+    },
+
+    {
+        title: 'Ticket Help Topic',
+        href: route('ticket-help-topic.index'),
+        icon: null,
     }
 ];
 

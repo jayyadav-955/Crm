@@ -25,7 +25,7 @@ class ResponseService
     {
         logger()->error($e->getMessage());
         if ($e->getCode() == 23000) {
-            //if redirected back it deletes the resource of url on which it is redirected try deleting tech. from tech-company show
+            // return; //if redirected back it deletes the resource of url on which it is redirected try deleting tech. from tech-company show
             return redirect()->back()->with('warning', 'Cannot delete because data is associated with other data');
         }
         return redirect()->back()->with('error', 'error')->send();
