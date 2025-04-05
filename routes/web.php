@@ -10,6 +10,8 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\HelperController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadSourceController;
+use App\Http\Controllers\TicketSourceController;
+use App\Http\Controllers\TicketHelpTopicController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
@@ -75,9 +77,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     $extendedResource('note', NoteController::class);
 
+    // Task
     $extendedResource('task', TaskController::class, ['fetch','index','show']);
     Route::get('/task/{task_type}/fetch', [TaskController::class, 'fetch'])->name('task.fetch');
     Route::get('/task/{task_type}', [TaskController::class, 'index'])->name('task.index');
+
+    // Ticket
+    Route::resource('/ticket-source', TicketSourceController::class);
+    Route::resource('ticket-help-topic', TicketHelpTopicController::class);
 
     // PAYMENT
     // Route::resource('payment', OrderController::class);
