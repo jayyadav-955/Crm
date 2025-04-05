@@ -49,6 +49,11 @@ class User extends Authenticatable
         return $this->belongsTo(Team::class, 'team_id');
     }
 
+    public function tokens()
+    {
+        return $this->hasMany(FcmToken::class);
+    }
+
     public function manager()
     {
         return $this->belongsTo(User::class, 'manager_id');

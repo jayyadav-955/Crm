@@ -3,12 +3,16 @@ import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
-import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
-import { PlusIcon } from 'lucide-react';
+import { requestNotificationPermission } from '@/lib/firebase';
+import { useEffect } from 'react';
 
 export default ({ children, headData }) => {
 
     const { title, button } = headData || {};
+
+    useEffect(() => {
+        requestNotificationPermission();
+    }, [])
 
     return (
         <AppShell variant="sidebar">

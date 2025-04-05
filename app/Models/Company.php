@@ -64,7 +64,11 @@ class Company extends Model implements HasMedia
                 ->orWhere('gst_no', 'like', '%' . $term . '%')
                 ->orWhere('aadhar_no', 'like', '%' . $term . '%')
                 ->orWhere('pan_no', 'like', '%' . $term . '%')
-                ->orWhere('website', 'like', '%' . $term . '%');
+                ->orWhere('website', 'like', '%' . $term . '%')
+                ->orWhereHas('cityState', function ($query) use ($term) {
+                    $query->where('district', 'like', '%' . $term . '%')
+                        ->orWhere('state', 'like', '%' . $term . '%');
+                });
         });
     }
 

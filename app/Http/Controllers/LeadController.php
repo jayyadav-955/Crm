@@ -105,20 +105,23 @@ class LeadController extends Controller
      */
     public function show(Lead $lead)
     {
-        $lead->load([
-            'pipeline:id,title',
-            'company:id,company_name,phone,pincode,cp_name,email',
-            'company.cityState:pincode,district,state',
-            'agent:id,name',
-            'stage:id,title',
-            'source:id,title',
-            'categories:id,title',
-            'notes'
+        return Inertia::render('Lead/Show', [
+            'leadid' => Inertia::always($lead->id),
+            'lead' => fn() => $lead->load([
+                'pipeline:id,title',
+                'company:id,company_name,phone,pincode,cp_name,email',
+                'company.cityState:pincode,district,state',
+                'source:id,title',
+                'categories:id,title',
+                'timeline' => fn($q) => $q->where('field_name', 'stage_id')
+            ]),
+            'agent' => fn() => $lead->agent()->select('id', 'name')->first(),
+            'stage' => fn() => $lead->stage()->select('id', 'title')->first(),
+            'notes' => Inertia::lazy(fn() => $lead->notes),
+            'model_type' => get_class($lead),
+            'salesagents' => fn() => User::where('team_id', config('services.teams.sales_team_id'))->get(),
+            'stages' => fn() => Stage::select('id', 'pipeline_id', 'title', 'type')->where('pipeline_id', $lead->pipeline_id)->get()
         ]);
-
-        $model_type = get_class($lead);
-
-        return Inertia::render('Lead/Show', compact('lead', 'model_type'));
     }
 
     /**
@@ -127,6 +130,25 @@ class LeadController extends Controller
     public function edit(Lead $lead)
     {
         //
+    }
+
+    public function agentupdate(Request $request, $leadid)
+    {
+        $request->validate([
+            'agent_id' => 'required|exists:users,id'
+        ]);
+        $lead = Lead::findOrFail($leadid);
+        // if (!$ticket->permissions['canReassign']) {
+        //     abort(403);
+        // }
+        try {
+            $lead->update(['agent_id' => $request->input('agent_id')]);
+            // return ResponseService::successResponse('agentUpdated');
+            // not returning message as it will show updated or not on same page
+            return;
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
     }
 
     /**

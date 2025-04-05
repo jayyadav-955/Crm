@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Models\Category;
-use App\Models\Product;
+use App\Observers\LeadObserver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
@@ -22,8 +22,15 @@ class Lead extends Model
         'company_id',
         'agent_id',
         'stage_id',
-        'source_id'
+        'source_id',
+        // hot /cold
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+        Lead::observe(LeadObserver::class);
+    }
 
     public function notes()
     {
@@ -33,6 +40,11 @@ class Lead extends Model
     public function pipeline()
     {
         return $this->belongsTo(Pipeline::class, 'pipeline_id');
+    }
+
+    public function timeline()
+    {
+        return $this->morphMany(LeadTimeline::class, 'model');
     }
 
     public function company()

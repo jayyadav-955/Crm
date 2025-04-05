@@ -1,7 +1,7 @@
 import Modal from '@/components/Modal';
 import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
-import { Head } from '@inertiajs/react';
+import { Head, WhenVisible } from '@inertiajs/react';
 import { Check, Mail, MapPin, Phone } from 'lucide-react';
 import { useContext, useState } from 'react';
 import NoteForm from '../Notes/Form';
@@ -10,10 +10,6 @@ import Note from './components/Note';
 import Stage from './components/Stage';
 
 export default function Show({ lead, model_type }) {
-    // console.log(lead.notes);
-    // console.log(lead.notes[0].title);
-
-    const [activeTab, setActiveTab] = useState('general');
     const [note, setNote] = useState(null);
     const { setOpenModal } = useContext(AppContext);
 
@@ -25,11 +21,6 @@ export default function Show({ lead, model_type }) {
     const editNote = (note) => {
         setNote(note);
         setOpenModal(true);
-    };
-
-    const tabs = {
-        general: 'General Info',
-        notes: 'Notes',
     };
 
     return (
@@ -107,66 +98,49 @@ export default function Show({ lead, model_type }) {
                         </div>
 
                         <div className="px-6 py-2">
-                            <div className="grid grid-cols-1 border-b py-4 md:grid-cols-3">
-                                <div className="font-medium text-gray-700">Title</div>
-                                <div className="col-span-2 text-gray-800">{lead.title}</div>
-                            </div>
-                            <div className="grid grid-cols-1 border-b py-4 md:grid-cols-3">
-                                <div className="font-medium text-gray-700">Contact Person</div>
-                                <div className="col-span-2 text-gray-800">{lead.company.cp_name}</div>
-                            </div>
-
-                            <div className="grid grid-cols-1 border-b py-4 md:grid-cols-3">
-                                <div className="font-medium text-gray-700">Email</div>
-                                <div className="col-span-2 text-gray-800">{lead.company.email}</div>
-                            </div>
-
-                            <div className="grid grid-cols-1 border-b py-4 md:grid-cols-3">
-                                <div className="font-medium text-gray-700">Phone</div>
-                                <div className="col-span-2 text-gray-800">{lead.company.phone}</div>
-                            </div>
-
-                            <div className="grid grid-cols-1 border-b py-4 md:grid-cols-3">
-                                <div className="font-medium text-gray-700">Source</div>
-                                <div className="col-span-2 text-gray-800">{lead.source?.title}</div>
-                            </div>
-
-                            <div className="grid grid-cols-1 border-b py-4 md:grid-cols-3">
-                                <div className="font-medium text-gray-700">Description</div>
-                                <div className="col-span-2 text-gray-800">
-                                    <p>{lead.description}</p>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 py-4 md:grid-cols-3">
-                                <div className="font-medium text-gray-700">Services</div>
-                                {/* add map here based on  */}
-
-                                <div className="col-span-2 space-y-4">
-                                    <div className="space-y-3">
-                                        {lead.categories.map((item, index) => (
-                                            <div className="rounded bg-gray-50 p-3" key={index}>
-                                                <span className="text-gray-800">{item.title}</span>
-                                            </div>
-                                        ))}
+                            {[
+                                { 'Title': lead.title },
+                                { 'Contact Person': lead.company.cp_name },
+                                { 'Email': lead.company.email },
+                                { 'Phone': lead.company.phone },
+                                { 'Source': lead.source?.title },
+                                { 'Description': <p>{lead.description}</p> },
+                                {
+                                    'Services': (
+                                        <div className="flex flex-col gap-2">
+                                            {lead.categories.map((item, index) => (
+                                                <div className="rounded bg-gray-50 p-1" key={index}>
+                                                    {item.title}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ),
+                                },
+                            ].map((item, index) => {
+                                const key = Object.keys(item)[0];
+                                const value = item[key];
+                                return (
+                                    <div key={index} className="flex justify-between border-b py-3">
+                                        <div className="font-medium text-gray-700">{key}</div>
+                                        <div className="text-gray-800">{value}</div>
                                     </div>
-                                </div>
-                            </div>
+                                );
+                            })}
                         </div>
                     </div>
                     {/* lead details closed */}
 
-                    {/* open notes */}
-                    <Note notes={lead.notes} />
-                    {/* close notes */}
+                    <WhenVisible data="notes" lazy>
+                        <Note notes={lead.notes} />
+                    </WhenVisible>
                 </div>
 
                 {/* stage details */}
 
                 <div className="w-full max-w-xs">
                     <div className="space-y-4 lg:col-span-1">
-                        <Agent agent={lead.agent} />
-                        <Stage/>
+                        <Agent />
+                        <Stage />
                     </div>
                 </div>
             </div>

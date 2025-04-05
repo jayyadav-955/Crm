@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FcmToken;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\User;
+use App\Services\FirebaseNotificationService;
 use App\Services\ResponseService;
 
 class TaskController extends Controller
@@ -55,6 +57,19 @@ class TaskController extends Controller
                 'end_time' => $request->end_time,
                 'status' => $request->status,
             ]);
+
+            // $deviceToken = FcmToken::where('user_id', $request->assignee)->first()?->device_token;
+
+            // if ($deviceToken) {
+            //     $title = "New Booking Received";
+            //     $body = "A new booking has been created for";
+
+            //     // Send Firebase notification
+            //     $fnotice = new FirebaseNotificationService();
+
+            //     $fnotice->sendNotification($deviceToken, $title, $body);
+            // }
+
             ResponseService::successResponse('taskStore');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);

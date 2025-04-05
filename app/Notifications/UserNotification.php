@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Notification;
+use Kreait\Firebase\Factory;
+
+class UserNotification extends Notification
+{
+    use Queueable;
+
+    protected $message, $deviceToken;
+
+    public function __construct($message, $deviceToken)
+    {
+        $this->message = $message;
+        $this->deviceToken = $deviceToken;
+    }
+
+    public function via($notifiable)
+    {
+        return ['database'];
+    }
+
+    public function toDatabase($notifiable)
+    {
+        return [
+            'message' => $this->message,
+            'url' => route('notifications.index'),
+        ];
+    }
+}

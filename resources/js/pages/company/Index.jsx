@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { CreditCardIcon } from 'lucide-react';
 import useRolePermissions from '@/lib/permissionutils';
 
-export default function Index() {
+export default function Index({business_types}) {
     const { can } = useRolePermissions();
 
     const { setOpenAlertWarn, setAwData } = useContext(AppContext)
@@ -30,11 +30,15 @@ export default function Index() {
                 button: can('create-company') && <Button className={headbuttonclass} onClick={() => router.get(route('company.create'))}>Add New</Button>,
             }}
         >
-            <Head title="Company"/>
+            <Head title="Company" />
             <DataTable
                 dataurl={route('company.fetch')}
                 tableid="company_table"
                 columns={columns}
+
+                filters={[
+                    { name: "business_type", options: business_types, title: 'Business Type', type: 'select', keys: { valuekey: 'id', titlekey: 'title' }},
+                ]}
 
                 rows={[
                     { accessorKey: "Name", cell: (company) => <Link href={route('company.show', company.id)}>{company.company_name}</Link> },
@@ -47,7 +51,7 @@ export default function Index() {
                 ]}
 
                 action={{
-                    editlink: can('edit-company') ? (id) =>  route('company.edit', id) : null,
+                    editlink: can('edit-company') ? (id) => route('company.edit', id) : null,
                     delete: can('delete-company') ? (id) => deleteCompany(id) : null
                 }}
             />

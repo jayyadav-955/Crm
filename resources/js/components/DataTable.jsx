@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/pagination"
 import { AppContext } from '@/context/ContextProvider';
 import axios from 'axios';
-import SelectInput from './v2/SelectInput';
+import SelectInput from './SelectInput';
 
 export default function DataTable({ filters = [], onFilterChange, tableid, dataurl, columns, rows, action }) {
 
@@ -169,7 +169,7 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                                             options={options}
                                             value={parameters.filter?.[filterKey]?.toString()}
                                             onValueChange={(value) => handleFilterChange(filterKey, value)}
-                                            triggerClasses="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff] to-[#f3f5f7] border-[#cfd7df] rounded-sm"
+                                            triggerClasses="max-h-7"
                                         />
                                     );
                                 } else {

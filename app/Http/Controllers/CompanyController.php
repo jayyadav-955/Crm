@@ -6,7 +6,10 @@ use App\Models\BusinessType;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\CompanyService;
+use App\Models\FcmToken;
 use App\Models\PlatformUrl;
+use App\Notifications\UserNotification;
+use App\Services\FirebaseNotificationService;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
@@ -35,9 +38,9 @@ class CompanyController extends Controller implements HasMiddleware
         $perPage = $request->input('perpage', 10);
 
         $companies = QueryBuilder::for(Company::class)
-            ->accessFiltered()
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search', 'company_search'),
+                AllowedFilter::exact('business_type', 'business_type'),
             ]))
             ->with([
                 'businessType:id,title',
@@ -51,7 +54,8 @@ class CompanyController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        return Inertia::render('company/Index');
+        $business_types = BusinessType::select('id', 'title')->get();
+        return Inertia::render('company/Index', compact('business_types'));
     }
 
     public function create()

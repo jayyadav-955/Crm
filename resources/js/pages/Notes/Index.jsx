@@ -15,8 +15,29 @@ import { Head } from '@inertiajs/react';
 import axios from 'axios';
 import { useContext, useEffect, useState } from 'react';
 import NoteForm from './Form';
+import { Pencil } from 'lucide-react';
 
 export default function Index({ filters = [] }) {
+
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [note, setNote] = useState({ title: "", content: "" });
+
+    const handleExpand = () => setIsExpanded(true);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setNote((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleClose = () => {
+        // Here you can add logic to save the note (e.g., send to backend)
+        console.log("Note saved:", note);
+
+        // Reset
+        setNote({ title: "", content: "" });
+        setIsExpanded(false);
+    };
+
     const { setOpenModal } = useContext(AppContext);
     const [notes, setNotes] = useState([]);
     const [editingNote, setEditingNote] = useState('');
@@ -27,7 +48,6 @@ export default function Index({ filters = [] }) {
     };
 
     const editNote = (note) => {
-        console.log(note);
         setEditingNote(note);
         setOpenModal(true);
     };
@@ -44,40 +64,17 @@ export default function Index({ filters = [] }) {
         }
     };
 
-    // const initialParameters = JSON.parse(localStorage.getItem(tableid))?.parameters;
-    const initialFilters = {};
-    const initialPage = '1';
-    const initialPerPage = '12';
-
-    const initialParametersFilter = filters
-        ? filters.reduce((acc, filter) => {
-              const key = filter.name;
-              acc[key] = initialFilters[key] || '';
-              return acc;
-          }, {})
-        : {};
-
-    filters &&
-        Object.keys(initialFilters).forEach((key) => {
-            if (!filters.some((filter) => filter.name === key)) {
-                delete initialParametersFilter[key];
-            }
-        });
-
-    const [data, setdata] = useState(null);
-    let index = data?.pagination?.from || 1;
     const [parameters, setParameters] = useState({
-        page: initialPage || 1,
-        perpage: initialPerPage || 12,
+        page: 1,
+        perpage: 12,
         filter: {
             search: '',
-            ...initialParametersFilter,
         },
         sort: [],
     });
 
     useEffect(() => {
-        fetchNotes(); // Fetch with the current page from `parameters`
+        fetchNotes();
     }, [parameters]);
 
     return (
@@ -85,18 +82,61 @@ export default function Index({ filters = [] }) {
             <Head title="Notes" />
 
             {/* Modal for Adding/Editing Notes */}
+
             <Modal title={editingNote ? 'Edit Note' : 'Add Note'}>
                 <NoteForm note={editingNote} fetchNotes={fetchNotes} />
             </Modal>
 
+            <div className="w-full max-w-lg mx-auto">
+                <div className="bg-white p-4 rounded-2xl shadow-md transition-all duration-300">
+                    {isExpanded && (
+                        <input
+                            name="title"
+                            value={note.title}
+                            onChange={handleChange}
+                            placeholder="Title"
+                            className="w-full mb-2 text-lg font-semibold outline-none"
+                        />
+                    )}
+                    <textarea
+                        name="content"
+                        value={note.content}
+                        onChange={handleChange}
+                        onFocus={handleExpand}
+                        placeholder="Take a note..."
+                        rows={isExpanded ? 3 : 1}
+                        className="w-full resize-none outline-none text-gray-800 placeholder:text-gray-500"
+                    />
+                    {isExpanded && (
+                        <div className="flex justify-end mt-2">
+                            <button
+                                onClick={handleClose}
+                                className="text-sm text-blue-600 font-medium hover:underline"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+
             {/* Notes Grid (Google Keep Style) */}
-            <div className="grid gap-4 p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" style={{ gridAutoRows: 'auto' }}>
+            <div
+                className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4"
+                style={{ gridAutoRows: "auto" }}
+            >
                 {notes?.items?.map((note) => (
                     <div
                         key={note.id}
-                        className="cursor-pointer rounded-xl bg-yellow-100 p-4 shadow-sm transition duration-200 hover:shadow-md"
-                        onClick={() => editNote(note)}
+                        className="group relative cursor-pointer rounded-xl bg-yellow-100 p-4 shadow-sm transition duration-200 hover:shadow-md"
                     >
+                        {/* Edit icon shown on hover */}
+                        <div className="absolute top-2 right-2 hidden group-hover:block">
+                            <button onClick={() => editNote(note)} className="p-1">
+                                <Pencil className="text-yellow-900" size={18} />
+                            </button>
+                        </div>
+
                         <h3 className="text-lg font-semibold">{note.title}</h3>
                         <p className="mt-1 text-gray-700">{note.description}</p>
                     </div>
@@ -125,7 +165,7 @@ export default function Index({ filters = [] }) {
                             setParameters({ ...parameters, page: value });
                         }}
                     />
-                    <div className="space-x-2">
+                    <div>
                         <Pagination>
                             <PaginationContent>
                                 {notes.pagination.prev_page && (

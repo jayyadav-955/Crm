@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Note;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class NoteController extends Controller
@@ -16,7 +17,7 @@ class NoteController extends Controller
     {
         $perPage = $request->input('perpage', 12);
 
-        $notes = Note::whereNull('model_type')->orderBy('id', 'desc');
+        $notes = Note::whereNull('model_type')->where('user_id',Auth::id())->orderBy('id', 'desc');
 
         return response()->json(paginateResponse($notes, $perPage));
     }

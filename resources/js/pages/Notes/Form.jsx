@@ -1,20 +1,19 @@
-import TextareaInput from '@/components/TextareaInput';
-import TextInput from '@/components/TextInput';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { DialogFooter } from '@/components/ui/dialog';
 import { AppContext } from '@/context/ContextProvider';
 import useRolePermissions from '@/lib/permissionutils';
 import { useForm } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
-import { Label } from '@radix-ui/react-dropdown-menu';
-import { useContext } from 'react';
+import { Image, UserPlus } from 'lucide-react';
+import { useContext, useState } from 'react';
 
-const NoteForm = ({ note, model_type, model_id,fetchNotes }) => {
+const NoteForm = ({ note, model_type, model_id, fetchNotes }) => {
 
     const { can } = useRolePermissions();
 
     const { setOpenModal } = useContext(AppContext);
+
+    const [showCollaborator, setShowCollaborator] = useState(false);
 
     const { data, setData, post, put, processing, errors, setError } = useForm({
         model_type: model_type,
@@ -29,6 +28,12 @@ const NoteForm = ({ note, model_type, model_id,fetchNotes }) => {
         title: { required: true, maxLength: 50 },
         description: { required: true },
     };
+
+    const addCollaborator = (e) => {
+        e.preventDefault();
+        // Add logic to add collaborator
+        console.log("Collaborator added:", e.target.value);
+    }
 
     const handleFileChange = (e, fieldName) => {
         const file = e.target.files[0];
@@ -91,35 +96,34 @@ const NoteForm = ({ note, model_type, model_id,fetchNotes }) => {
     return (
         <form onSubmit={submit}>
             <div className="space-y-2">
-                <TextInput
-                    type="text"
-                    label="Title"
-                    variable="title"
-                    value={data.title}
-                    error={errors.title}
-                    conditions={conditions.title}
-                    onChange={(e) => setData('title', e.target.value)}
-                />
-                <TextareaInput
-                    label="Description"
-                    value={data.description}
-                    error={errors.description}
-                    conditions={conditions.description}
-                    onChange={(e) => setData('description', e.target.value)}
-                />
-
-                {/* <TextInput
-                    type="file"
-                    label="Attachment"
-                    // value={data.notefile}
-                    error={errors.notefile}
-                    onChange={(e) => handleFileChange(e, 'notefile')}
-                    accept="application/pdf, image/png, image/jpg, image/jpeg text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                /> */}
-
-                <div className="flex items-center space-x-3">
-                    <Label htmlFor="pinned">Pin</Label>
-                    <Checkbox id="pinned" name="pinned" checked={data.pinned} onClick={() => setData('pinned', !data.pinned)} />
+                <div className="bg-white border p-4 rounded-2xl transition-all duration-300">
+                    <input
+                        name="title"
+                        value={data.title}
+                        onChange={(e) => setData('title', e.target.value)}
+                        placeholder="Title"
+                        className="w-full mb-2 text-lg font-semibold outline-none"
+                    />
+                    <textarea
+                        name="description"
+                        value={data.description}
+                        onChange={(e) => setData('description', e.target.value)}
+                        rows={5}
+                        className="w-full resize-none outline-none text-gray-800 placeholder:text-gray-500"
+                    />
+                    <div className="flex justify-between items-center mt-3">
+                        <div className="flex space-x-3 text-gray-500">
+                            {/* <button className="hover:text-black" onClick={() => setShowCollaborator((prev) => !prev)}>
+                                <UserPlus size={18} />
+                            </button> */}
+                            <button className="hover:text-black">
+                                <Image size={18} />
+                            </button>
+                            {/* <button className="hover:text-black">
+                                <BellPlus size={18} />
+                            </button> */}
+                        </div>
+                    </div>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>

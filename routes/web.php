@@ -10,6 +10,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\HelperController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadSourceController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
@@ -29,14 +30,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
             if (!in_array('fetch', $except)) {
                 Route::get('/fetch', [$controller, 'fetch'])->name("{$prefix}.fetch");
             }
-    
+
             if (!in_array('postupdate', $except)) {
                 Route::post('/{id}/update', [$controller, 'update'])->name("{$prefix}.postupdate");
             }
         });
         Route::resource($prefix, $controller)->except($except);
     };
-    
+
 
     Route::middleware(['permission:roles-management'])->group(function () {
         Route::resource('roles', RoleController::class);
@@ -71,11 +72,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/{pipelineid}/lead/fetch', [LeadController::class, 'fetch'])->name('lead.fetch');
     Route::get('/lead/{lead}', [LeadController::class, 'show'])->name('lead.show');
     Route::post('/lead/store', [LeadController::class, 'store'])->name('lead.store');
+    Route::patch('/lead/{leadid}/agentupdate', [LeadController::class, 'agentupdate'])->name('lead.agentupdate');
     // Lead
 
     $extendedResource('note', NoteController::class);
 
-    $extendedResource('task', TaskController::class, ['fetch','index','show']);
+    $extendedResource('task', TaskController::class, ['fetch', 'index', 'show']);
     Route::get('/task/{task_type}/fetch', [TaskController::class, 'fetch'])->name('task.fetch');
     Route::get('/task/{task_type}', [TaskController::class, 'index'])->name('task.index');
 
@@ -85,7 +87,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/payment/fetch', [OrderController::class, 'fetch'])->name('payment.fetch');
     Route::get('/payment/{company_id}/create', [OrderController::class, 'create'])->name('payment.create');
     Route::post('/payment/{company_id}/store', [OrderController::class, 'store'])->name('payment.store');
-
 
     // Account Teams
     Route::get('/payment/accounts', [OrderController::class, 'accountIndex'])->name('payment.accountindex');
@@ -97,10 +98,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/payment/{order_id}/status', [OrderController::class, 'status'])->name('payment.accstatus');
     // PAYMENT
 
+    Route::post('/save-device-token', [NotificationController::class, 'storeDeviceToken'])->name('savetoken');
+    Route::delete('/notifications/{id}', [NotificationController::class, 'markAsSeen']);
+
     Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
     Route::get('/search/company', [HelperController::class, 'searchCompany'])->name('company.search');
-
-    
 });
 
 require __DIR__ . '/settings.php';

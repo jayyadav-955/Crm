@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import SelectInput from '@/components/SelectInput';
 
 export default function UserForm({ user, users, teams }) {
-
+console.log(user)
     const { data, setData, post, put, processing, errors } = useForm({
         name: user?.name || '',
         team_id: user?.team_id || '',

@@ -14,6 +14,7 @@ import {
     ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
+import { NavUser } from '../nav-user';
 
 export function AppSidebar() {
     const { pipelines } = usePage().props;
@@ -32,7 +33,7 @@ export function AppSidebar() {
             icon: LayoutGrid,
         },
         {
-            title: 'Pipelines',
+            title: 'Leads',
             icon: ChartBarBigIcon,
             submenu: pipelines.map((pipeline) => ({
                 title: pipeline.title,
@@ -64,7 +65,7 @@ export function AppSidebar() {
                     url: route('task.index', 'assignor'),
                 },
             ],
-            // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
+            permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
         },
         {
             title: 'Payment',
@@ -98,21 +99,8 @@ export function AppSidebar() {
                         <img src="/assets/AlotLogo.png" alt="Logo" className="h-7 w-auto" />
                     </div>
 
-                    <div className="flex items-center gap-3 p-4 text-white">
-                        <div className="relative">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-200 text-xl font-bold text-black">
-                                {getInitials(auth.user.name)}
-                            </div>
-                            <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border border-gray-900 bg-green-500"></span>
-                        </div>
-
-                        <div className="flex-1">
-                            <p className="font-semibold text-white">{auth.user.name}</p>
-                        </div>
-
-                        <div>
-                            <Settings size={18} />
-                        </div>
+                    <div>
+                        <NavUser />
                     </div>
 
                     {/* Main Navigation */}
@@ -124,34 +112,35 @@ export function AppSidebar() {
                         </div>
 
                         <div className="space-y-4 font-extrabold text-gray-400">
-                            {mainNavItems.map((item, index) => (
-                                <div key={index}>
+                            {mainNavItems.map((item, index) => {
+                                const { title, icon: Icon, submenu, permission = true } = item;
+                                return (permission && <div key={index}>
                                     {/* Submenu logic for Pipelines */}
                                     {item.submenu ? (
                                         <div>
                                             <div
                                                 className="flex cursor-pointer items-center justify-between px-3 hover:text-cyan-500"
-                                                onClick={() => setopenedMenu(openedMenu === item.title ? null : item.title)}
+                                                onClick={() => setopenedMenu(openedMenu === title ? null : title)}
                                             >
                                                 <div className="flex items-center">
-                                                    <item.icon className="h-5 w-5" />
-                                                    <span className="ml-2">{item.title}</span>
+                                                    <Icon className="h-5 w-5" />
+                                                    <span className="ml-2">{title}</span>
                                                 </div>
                                                 <div>
                                                     <ArrowRightSquareIcon
-                                                        className={`h-4 w-4 transform transition-transform duration-300 ${openedMenu===item.title ? 'rotate-90' : ''}`}
+                                                        className={`h-4 w-4 transform transition-transform duration-300 ${openedMenu === title ? 'rotate-90' : ''}`}
                                                     />
                                                 </div>
                                             </div>
 
                                             {/* Submenu */}
                                             <div
-                                                className={`relative mt-1 ml-4 pl-1 transition-all duration-300 ease-in-out ${openedMenu===item.title ? 'max-h-40 opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}
+                                                className={`relative mt-1 ml-4 pl-1 transition-all duration-300 ease-in-out ${openedMenu === title ? 'max-h-40 opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}
                                             >
                                                 <div className="absolute top-0 left-6 h-[80%] border-l border-gray-500"></div>
 
                                                 <div className="space-y-1">
-                                                    {item.submenu.map((subItem, subIndex) => (
+                                                    {submenu.map((subItem, subIndex) => (
                                                         <Link
                                                             key={subIndex}
                                                             href={subItem.url}
@@ -170,8 +159,8 @@ export function AppSidebar() {
                                             <span className="ml-2">{item.title}</span>
                                         </Link>
                                     )}
-                                </div>
-                            ))}
+                                </div>)
+                            })}
                         </div>
                     </div>
                 </div>
