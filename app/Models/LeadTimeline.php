@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 class LeadTimeline extends Model
 {
     use HasFactory;
-    
+
     protected $table = 'lead_timeline';
 
     protected $fillable = [
@@ -24,6 +24,14 @@ class LeadTimeline extends Model
         'description',
         'causer_type',
         'causer_id'
+    ];
+
+    protected $hidden = [
+        'model_type',
+        'batch_id',
+        'description',
+        'causer_type',
+        'updated_at'
     ];
 
     public function model()

@@ -30,34 +30,6 @@ class NoteController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'model_type' => [
-                'nullable',
-                'string',
-                function ($attribute, $value, $fail) {
-                    $allowedModels = [
-                        \App\Models\Lead::class
-                    ];
-
-                    if (!in_array($value, $allowedModels)) {
-                        $fail("The selected $attribute is invalid.");
-                    }
-                }
-            ],
-            'model_id' => [
-                'nullable',
-                'integer',
-                function ($attribute, $value, $fail) use ($request) {
-                    if (!class_exists($request->model_type)) {
-                        $fail("Invalid model type.");
-                        return;
-                    }
-
-                    $modelClass = $request->model_type;
-                    if (!$modelClass::where('id', $value)->exists()) {
-                        $fail("The selected $attribute does not exist.");
-                    }
-                }
-            ],
             'title' => 'required|max:50',
             'description' => 'required|string|max:1000',
             'pinned' => 'boolean',
@@ -65,8 +37,6 @@ class NoteController extends Controller
 
         try {
             Note::create([
-                'model_type' => $request->model_type,
-                'model_id' => $request->model_id,
                 'title' => $request->title,
                 'description' => $request->description,
                 'user_id' => auth()->id(),

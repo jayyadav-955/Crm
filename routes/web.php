@@ -18,6 +18,7 @@ use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -69,17 +70,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Lead
     Route::resource('/lead-source', LeadSourceController::class);
+
     Route::get('/{pipeline}/leads', [LeadController::class, 'index'])->name('lead.index');
     Route::get('/{pipeline}/lead/create', [LeadController::class, 'create'])->name('lead.create');
     Route::get('/{pipelineid}/lead/fetch', [LeadController::class, 'fetch'])->name('lead.fetch');
     Route::get('/lead/{lead}', [LeadController::class, 'show'])->name('lead.show');
     Route::post('/lead/store', [LeadController::class, 'store'])->name('lead.store');
     Route::patch('/lead/{leadid}/agentupdate', [LeadController::class, 'agentupdate'])->name('lead.agentupdate');
+    Route::patch('/lead/{leadid}/stageupdate', [LeadController::class, 'stageupdate'])->name('lead.stageupdate');
+    Route::post('/lead/note', [LeadController::class, 'note'])->name('lead.note');
     // Lead
+
+    // Ticket
+
+    Route::resource('/ticket', TicketController::class);
+
+    // Ticket
 
     $extendedResource('note', NoteController::class);
 
-    $extendedResource('task', TaskController::class, ['fetch','index','show']);
+    $extendedResource('task', TaskController::class, ['fetch', 'index', 'show']);
     Route::get('/task/{task_type}/fetch', [TaskController::class, 'fetch'])->name('task.fetch');
     Route::get('/task/{task_type}', [TaskController::class, 'index'])->name('task.index');
 

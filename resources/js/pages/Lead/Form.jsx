@@ -9,7 +9,7 @@ import useRolePermissions from '@/lib/permissionutils';
 import SearchSelect from '@/components/SearchSelect';
 import MultiSelectInput from '@/components/MultiSelectInput';
 
-const CompanyForm = ({ pipeline, lead, agents, stages, leadsources, categories }) => {
+const LeadForm = ({ pipeline, lead, agents, stages, leadsources, categories }) => {
 
     const { can } = useRolePermissions()
 

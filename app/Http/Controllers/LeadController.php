@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Lead;
 use App\Models\LeadSource;
+use App\Models\Note;
 use App\Models\Pipeline;
 use App\Models\Stage;
 use App\Models\User;
@@ -112,15 +113,15 @@ class LeadController extends Controller
                 'company:id,company_name,phone,pincode,cp_name,email',
                 'company.cityState:pincode,district,state',
                 'source:id,title',
-                'categories:id,title',
-                'timeline' => fn($q) => $q->where('field_name', 'stage_id')
+                'categories:id,title'
             ]),
             'agent' => fn() => $lead->agent()->select('id', 'name')->first(),
-            'stage' => fn() => $lead->stage()->select('id', 'title')->first(),
+            'stage' => fn() => $lead->stage()->select('id', 'title', 'indexno')->first(),
             'notes' => Inertia::lazy(fn() => $lead->notes),
             'model_type' => get_class($lead),
             'salesagents' => fn() => User::where('team_id', config('services.teams.sales_team_id'))->get(),
-            'stages' => fn() => Stage::select('id', 'pipeline_id', 'title', 'type')->where('pipeline_id', $lead->pipeline_id)->get()
+            'timeline' => fn() => $lead->timeline()->where('field_name', 'stage_id')->get(),
+            'stagelist' => fn() => Stage::select('id', 'pipeline_id', 'indexno', 'title', 'type')->where('pipeline_id', $lead->pipeline_id)->get()
         ]);
     }
 
@@ -143,9 +144,55 @@ class LeadController extends Controller
         // }
         try {
             $lead->update(['agent_id' => $request->input('agent_id')]);
-            // return ResponseService::successResponse('agentUpdated');
-            // not returning message as it will show updated or not on same page
-            return;
+            return ResponseService::successResponse('agentUpdated');
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
+    }
+
+    public function stageupdate(Request $request, $leadid)
+    {
+        $request->validate([
+            'stage_id' => 'required|exists:stages,id'
+        ]);
+        $lead = Lead::findOrFail($leadid);
+        // if (!$ticket->permissions['canReassign']) {
+        //     abort(403);
+        // }
+        try {
+            $lead->update(['stage_id' => $request->input('stage_id')]);
+            return ResponseService::successResponse('stageUpdated');
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
+    }
+    // 'model_type'=>'App\Models\Lead',
+
+    public function note(Request $request)
+    {
+        $request->validate([
+            'id' => 'nullable|exists:notes,id',
+            'lead_id' => 'required|exists:leads,id',
+            'title' => 'required|max:50',
+            'description' => 'required|string|max:1000',
+        ]);
+
+        try {
+            Note::updateOrCreate(
+                [
+                    'id' => $request->id,
+                    'model_type' => Lead::class,
+                    'model_id' => $request->lead_id,
+                    'user_id' => auth()->id(),
+                ],
+                [
+
+                    'title' => $request->title,
+                    'description' => $request->description,
+                ]
+            );
+
+            return ResponseService::successResponse('noteSaved');
         } catch (\Throwable $e) {
             return ResponseService::errorResponse($e);
         }

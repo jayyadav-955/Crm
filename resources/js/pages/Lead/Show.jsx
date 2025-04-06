@@ -1,27 +1,14 @@
 import Modal from '@/components/Modal';
-import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
 import { Head, WhenVisible } from '@inertiajs/react';
 import { Check, Mail, MapPin, Phone } from 'lucide-react';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import NoteForm from '../Notes/Form';
 import Agent from './components/Agent';
 import Note from './components/Note';
 import Stage from './components/Stage';
 
 export default function Show({ lead, model_type }) {
-    const [note, setNote] = useState(null);
-    const { setOpenModal } = useContext(AppContext);
-
-    const addNote = () => {
-        setNote(null);
-        setOpenModal(true);
-    };
-
-    const editNote = (note) => {
-        setNote(note);
-        setOpenModal(true);
-    };
 
     return (
         <AppLayout
@@ -30,19 +17,15 @@ export default function Show({ lead, model_type }) {
             }}
         >
             <Head title={lead.title} />
-            <Modal title="Note">
-                <NoteForm note={note} model_type={model_type} model_id={lead.id} />
-            </Modal>
 
             <div className="flex flex-col gap-4 lg:flex-row">
                 <div className="flex-1 space-y-4">
                     {/* company details */}
-
                     <div className="rounded bg-white shadow">
                         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                             <div className="md:flex md:items-center md:justify-between">
                                 <div className="min-w-0 flex-1">
-                                    <h1 className="text-2xl leading-7 font-bold text-gray-900 sm:truncate sm:text-3xl">
+                                    <h1 className="text-2xl leading-7 font-bold text-gray-900 sm:truncate">
                                         {lead.company.company_name}
                                     </h1>
                                     <div className="mt-1 flex flex-col sm:mt-0 sm:flex-row sm:flex-wrap sm:space-x-6">
@@ -107,10 +90,13 @@ export default function Show({ lead, model_type }) {
                                 { 'Description': <p>{lead.description}</p> },
                                 {
                                     'Services': (
-                                        <div className="flex flex-col gap-2">
+                                        <div className="gap-2">
                                             {lead.categories.map((item, index) => (
-                                                <div className="rounded bg-gray-50 p-1" key={index}>
-                                                    {item.title}
+                                                <div key={index} className="flex items-center justify-between py-2 gap-4">
+                                                    <div className="rounded bg-gray-100 px-2 py-0.5">
+                                                        {item.title}
+                                                    </div>
+                                                    <button className="text-sm text-blue-500 hover:underline">Create Ticket</button>
                                                 </div>
                                             ))}
                                         </div>
@@ -120,7 +106,7 @@ export default function Show({ lead, model_type }) {
                                 const key = Object.keys(item)[0];
                                 const value = item[key];
                                 return (
-                                    <div key={index} className="flex justify-between border-b py-3">
+                                    <div key={index} className="flex justify-between py-2">
                                         <div className="font-medium text-gray-700">{key}</div>
                                         <div className="text-gray-800">{value}</div>
                                     </div>

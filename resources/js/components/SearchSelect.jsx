@@ -58,7 +58,7 @@ export default function SearchSelect({ label, keys, path, datavalue, setdata, se
     const { valuekey, titlekey } = keys
 
     return (
-        <div className="grid gap-2">
+        <div className="space-y-1">
             <Label>
                 {label}
             </Label>
@@ -68,7 +68,7 @@ export default function SearchSelect({ label, keys, path, datavalue, setdata, se
                         variant="outline"
                         role="combobox"
                         aria-expanded={openselect}
-                        className="justify-between -font-medium"
+                        className="justify-between -font-medium w-full"
                         disabled={disabled}
                     >
                         {datavalue && results ? (

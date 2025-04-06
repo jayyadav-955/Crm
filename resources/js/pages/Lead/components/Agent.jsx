@@ -3,7 +3,7 @@ import { PenIcon, CheckIcon, ChevronDownIcon, LoaderIcon, LoaderCircleIcon } fro
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const Agent = () => {
+export default function Agent() {
     const { leadid, agent, salesagents } = usePage().props;
 
     const [editing, setEditing] = useState(false);
@@ -28,7 +28,7 @@ const Agent = () => {
                 data: {
                     agent_id: selectedAgent.id,
                 },
-                only: ['agent'],
+                only: ['agent','flash'],
                 preserveState: true,
                 preserveScroll: true,
                 onFinish: () => {
@@ -127,5 +127,3 @@ const Agent = () => {
         </div>
     );
 };
-
-export default Agent;

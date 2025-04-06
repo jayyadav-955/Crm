@@ -7,6 +7,7 @@ import {
     Banknote,
     Building2,
     ChartBarBigIcon,
+    Headset,
     LayoutGrid,
     LucideThermometerSnowflake,
     NotebookIcon,
@@ -45,6 +46,12 @@ export function AppSidebar() {
             href: route('company.index'),
             icon: Building2,
             permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
+        },
+        {
+            title: 'Ticket',
+            href: route('ticket.index'),
+            icon: Headset,
+            permission: hasAnyPermission(['list-ticket', 'create-ticket', 'edit-ticket', 'delete-ticket']),
         },
         {
             title: 'Notes',

@@ -64,6 +64,9 @@ const successMessages = {
     leadStore: 'Lead created successfully!',
     leadUpdate: 'Lead updated successfully!',
     leadDelete: 'Lead deleted successfully!',
+    stageUpdated: 'Stage updated successfully!',
+    agentUpdated: 'Agent updated successfully!',
+    noteSaved: 'Note saved successfully!',
 };
 
 export default successMessages;
