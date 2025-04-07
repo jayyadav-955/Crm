@@ -45,6 +45,10 @@ const successMessages = {
     teamUpdate: 'Team updated successfully!',
     teamDelete: 'Team deleted successfully!',
 
+    targetStore: 'Target created successfully!',
+    targetUpdate: 'Target updated successfully!',
+    targetDelete: 'Taeget deleted successfully!',
+
     roleSaved: 'Role saved successfully!',
     roleDelete: 'Role deleted successfully!',
     rolesAssigned: 'Roles assigned successfully!',
