@@ -17,6 +17,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\StageAutomationController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
@@ -41,7 +42,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource($prefix, $controller)->except($except);
     };
 
-
     Route::middleware(['permission:roles-management'])->group(function () {
         Route::resource('roles', RoleController::class);
         Route::post('/roles/assign', [RoleController::class, 'assign'])->name('roles.assign');
@@ -60,9 +60,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('service', ServiceController::class);
     });
 
+    // company
     $extendedResource('company', CompanyController::class);
     Route::post('/company/service-save', [CompanyController::class, 'serviceSave'])->name('company.service.save');
     Route::delete('/company/{id}/service-delete', [CompanyController::class, 'serviceDelete'])->name('company.service.destroy');
+
+    Route::post('/company/document-save', [CompanyController::class, 'documentSave'])->name('company.document.save');
+    Route::delete('/company/{id}/document-delete', [CompanyController::class, 'documentDelete'])->name('company.document.destroy');
+    // company
 
     // Pipeline
     Route::resource('pipeline', PipelineController::class);
@@ -74,18 +79,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/{pipeline}/leads', [LeadController::class, 'index'])->name('lead.index');
     Route::get('/{pipeline}/lead/create', [LeadController::class, 'create'])->name('lead.create');
     Route::get('/{pipelineid}/lead/fetch', [LeadController::class, 'fetch'])->name('lead.fetch');
-    Route::get('/lead/{lead}', [LeadController::class, 'show'])->name('lead.show');
+    Route::get('/lead/{lead_id}', [LeadController::class, 'show'])->name('lead.show');
     Route::post('/lead/store', [LeadController::class, 'store'])->name('lead.store');
-    Route::patch('/lead/{leadid}/agentupdate', [LeadController::class, 'agentupdate'])->name('lead.agentupdate');
-    Route::patch('/lead/{leadid}/stageupdate', [LeadController::class, 'stageupdate'])->name('lead.stageupdate');
+    Route::put('/lead/{lead_id}', [LeadController::class, 'update'])->name('lead.update');
+    Route::delete('/lead/{lead_id}', [LeadController::class, 'destroy'])->name('lead.destroy');
+    Route::patch('/lead/{lead_id}/agentupdate', [LeadController::class, 'agentupdate'])->name('lead.agentupdate');
+    Route::patch('/lead/{lead_id}/stageupdate', [LeadController::class, 'stageupdate'])->name('lead.stageupdate');
+    Route::patch('/lead/{lead_id}/typeupdate', [LeadController::class, 'typeupdate'])->name('lead.typeupdate');
     Route::post('/lead/note', [LeadController::class, 'note'])->name('lead.note');
     // Lead
 
     // Ticket
+    Route::get('/ticket/lead', [TicketController::class, 'edit'])->name('ticket.lead');
 
-    Route::resource('/ticket', TicketController::class);
+    Route::patch('/ticket/{leadid}/agentupdate', [TicketController::class, 'agentupdate'])->name('ticket.agentupdate');
+    Route::patch('/ticket/{leadid}/stageupdate', [TicketController::class, 'stageupdate'])->name('ticket.stageupdate');
+    Route::post('/ticket/note', [TicketController::class, 'note'])->name('ticket.note');
 
-    // Ticket
+    $extendedResource('ticket', TicketController::class);
+    // Tickets
 
     $extendedResource('note', NoteController::class);
 
@@ -105,6 +117,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/payment/{company_id}/store', [OrderController::class, 'store'])->name('payment.store');
 
     // Account Teams
+    Route::get('/payment/pending', [OrderController::class, 'pendingPayment'])->name('payment.pending');
+    Route::get('/payment/pendingfetch', [OrderController::class, 'pendingFetch'])->name('payment.pendingfetch');
+    Route::post('/payment/addpayment', [OrderController::class, 'addpayment'])->name('payment.add');
+
     Route::get('/payment/accounts', [OrderController::class, 'accountIndex'])->name('payment.accountindex');
     Route::get('/payment/accountfetch', [OrderController::class, 'accountsFetch'])->name('payment.accountfetch');
     // Account Teams
@@ -112,6 +128,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/payment/{order_id}', [OrderController::class, 'show'])->name('payment.show');
     Route::post('/payment/{order_id}/managerstatus', [OrderController::class, 'managerstatus'])->name('payment.managerstatus');
     Route::post('/payment/{order_id}/status', [OrderController::class, 'status'])->name('payment.accstatus');
+
+    Route::get('/transactions/fetch', [OrderController::class, 'transactionfetch'])->name('transaction.fetch');
+    Route::get('/transactions', [OrderController::class, 'transactions'])->name('transactions');
     // PAYMENT
 
     Route::post('/save-device-token', [NotificationController::class, 'storeDeviceToken'])->name('savetoken');
@@ -119,6 +138,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
     Route::get('/search/company', [HelperController::class, 'searchCompany'])->name('company.search');
+
+    // Automation
+    Route::prefix('automation')->name('automation.')->group(function () {
+        Route::get('/', [StageAutomationController::class, 'index'])->name('index');
+        Route::get('/create', [StageAutomationController::class, 'create'])->name('create');
+        Route::post('/', [StageAutomationController::class, 'store'])->name('store');
+        Route::get('/{automation}/edit', [StageAutomationController::class, 'edit'])->name('edit');
+        Route::put('/{automation}', [StageAutomationController::class, 'update'])->name('update');
+        Route::delete('/{automation}', [StageAutomationController::class, 'destroy'])->name('destroy');
+    });
+    // Automation
 });
 
 require __DIR__ . '/settings.php';

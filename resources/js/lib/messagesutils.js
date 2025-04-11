@@ -40,6 +40,8 @@ const successMessages = {
     companyDelete: 'Company deleted successfully!',
     serviceSave: 'Service saved successfully!',
     serviceDelete: 'Service removed successfully!',
+    documentSave: 'Document saved successfully!',
+    documentDelete: 'Document removed successfully!',
 
     teamStore: 'Team created successfully!',
     teamUpdate: 'Team updated successfully!',
@@ -66,7 +68,12 @@ const successMessages = {
     leadDelete: 'Lead deleted successfully!',
     stageUpdated: 'Stage updated successfully!',
     agentUpdated: 'Agent updated successfully!',
+    typeUpdated: 'Lead type updated successfully!',
     noteSaved: 'Note saved successfully!',
+
+    ticketStore: 'New Ticket Source added successfully!',
+    ticketUpdate: 'Ticket Source updated successfully!',
+    ticketDelete: 'Ticket Source deleted successfully!',
 };
 
 export default successMessages;
