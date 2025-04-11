@@ -13,6 +13,8 @@ use App\Http\Controllers\LeadSourceController;
 use App\Http\Controllers\TicketSourceController;
 use App\Http\Controllers\TicketHelpTopicController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\TargetController;
+
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
@@ -108,6 +110,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Ticket
     Route::resource('/ticket-source', TicketSourceController::class);
     Route::resource('ticket-help-topic', TicketHelpTopicController::class);
+
+    // Target
+    $extendedResource('target', TargetController::class);
+
+
 
     // PAYMENT
     // Route::resource('payment', OrderController::class);
