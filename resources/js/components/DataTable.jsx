@@ -19,6 +19,7 @@ import {
 import { AppContext } from '@/context/ContextProvider';
 import axios from 'axios';
 import SelectInput from './SelectInput';
+import DateInput from './DateInput';
 
 export default function DataTable({ filters = [], onFilterChange, tableid, dataurl, columns, rows, action }) {
 
@@ -69,6 +70,7 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
     };
 
     const fetchdata = async (e) => {
+        setdata()
         setLoading(true)
         try {
             const response = await axios.get((dataurl), { params: parameters });
@@ -110,7 +112,9 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
     }, [parameters])
 
     useEffect(() => {
-        fetchdata();
+        if(reloadDT){
+            fetchdata();
+        }
         setReloadDT(false)
     }, [reloadDT]);
 
@@ -172,6 +176,17 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                                             triggerClasses="max-h-7"
                                         />
                                     );
+                                } else if (filter.type === 'date') {
+                                    return (
+                                        <DateInput
+                                            key={index}
+                                            variable={filterKey}
+                                            placeholder={filter.title}
+                                            value={parameters.filter?.[filterKey]?.toString()}
+                                            onChange={(e) => handleFilterChange(filterKey, e.target.value)}
+                                            className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                                        />
+                                    )
                                 } else {
                                     return (
                                         <TextInput
@@ -181,7 +196,7 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                                             placeholder={filter.title}
                                             value={parameters.filter?.[filterKey]?.toString()}
                                             onChange={(e) => handleFilterChange(filterKey, e.target.value)}
-                                            className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff] to-[#f3f5f7] border-[#cfd7df] rounded-sm"
+                                            className="w-auto h-7 bg-[#f3f5f7] bg - gradient - to - b from - [#ffffff] to - [#f3f5f7] border - [#cfd7df] rounded - sm"
                                         />
                                     );
                                 }
@@ -255,6 +270,15 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                     </thead>
 
                     <tbody>
+                        {loading && (
+                            <tr>
+                                <td colSpan={visibleColumns.length + 1} className="py-6 px-4 text-center">
+                                    <div className="flex items-center justify-center">
+                                        <LoaderCircleIcon className="animate-spin text-blue-500 h-5 w-5" />
+                                    </div>
+                                </td>
+                            </tr>
+                        )}
                         {data && data.items.length > 0 ? (
                             data.items.map((rowdata, rowIndex) => (
                                 <tr key={rowIndex} className="lg:table-row border-b hover:bg-gray-50 transition">

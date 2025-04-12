@@ -3,7 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Lead;
-use App\Models\LeadTimeline;
+use App\Models\Timeline;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -70,7 +70,7 @@ class LeadObserver
         }
 
         if (!empty($timelineEntries)) {
-            LeadTimeline::insert($timelineEntries);
+            Timeline::insert($timelineEntries);
         }
     }
 

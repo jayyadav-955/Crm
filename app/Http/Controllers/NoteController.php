@@ -17,14 +17,20 @@ class NoteController extends Controller
     {
         $perPage = $request->input('perpage', 12);
 
-        $notes = Note::whereNull('model_type')->where('user_id',Auth::id())->orderBy('id', 'desc');
+        $notes = Note::whereNull('model_type')->where('user_id', Auth::id())->where('pinned', 0)->orderBy('id', 'desc');
 
         return response()->json(paginateResponse($notes, $perPage));
     }
 
     public function index()
     {
-        return Inertia::render('Notes/Index');
+        $pinnedNotes = Note::whereNull('model_type')
+            ->where('user_id', Auth::id())
+            ->where('pinned', 1)
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return Inertia::render('Notes/Index', compact('pinnedNotes'));
     }
 
     public function store(Request $request)
@@ -40,7 +46,7 @@ class NoteController extends Controller
                 'title' => $request->title,
                 'description' => $request->description,
                 'user_id' => auth()->id(),
-                'pinned' => $request->pinned
+                'pinned' => 0
             ]);
             ResponseService::successResponse('noteStore');
         } catch (\Throwable $e) {
@@ -70,6 +76,16 @@ class NoteController extends Controller
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }
+    }
+
+    public function pin($note_id)
+    {
+        $note = Note::where('user_id', Auth::id())
+            ->findOrFail($note_id);
+
+        $note->update([
+            'pinned' => !$note->pinned,
+        ]);
     }
 
     /**

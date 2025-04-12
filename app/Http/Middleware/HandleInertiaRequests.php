@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 use Illuminate\Support\Facades\Cache;
+use Inertia\Inertia;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -39,9 +40,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
-
-        $roleNames = $user ? $user->roles->pluck('name')->toArray() : [];
-
+        $roleNames=$user?->roles->pluck('name')->toArray();
         $permissions = !empty($roleNames) ? array_values($user->roles->flatMap(function ($role) {
             return $role->permissions->pluck('name');
         })->unique()->toArray()) : [];
@@ -53,16 +52,17 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [
+            'auth' => fn() => [
                 'user' => $user,
+                'notification' => $user?->notifications,
                 'roles' => $roleNames,
                 'permissions' => $permissions,
             ],
             'pipelines' => $pipelines,
-            'ziggy' => fn(): array => [
-                ...(new Ziggy)->toArray(),
-                'location' => $request->url(),
-            ],
+            // 'ziggy' => fn(): array => [
+            //     ...(new Ziggy)->toArray(),
+            //     'location' => $request->url(),
+            // ],
             'flash' => [
                 'success' => fn() => $request->session()->get('success'),
                 'warning' => fn() => $request->session()->get('warning'),
@@ -70,7 +70,7 @@ class HandleInertiaRequests extends Middleware
                 'downloadsuccessfile' => fn() => $request->session()->get('downloadsuccessfile'),
                 'downloaderrorfile' => fn() => $request->session()->get('downloaderrorfile'),
                 'customdata' => fn() => $request->session()->get('customdata'),
-            ],
+            ]
         ];
     }
 }

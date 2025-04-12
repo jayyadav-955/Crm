@@ -9,11 +9,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Company extends Model implements HasMedia
+class Company extends Model
 {
-    use InteractsWithMedia, LogsActivity;
+    use LogsActivity;
 
     protected $fillable = [
         'company_name',
@@ -26,18 +25,16 @@ class Company extends Model implements HasMedia
         'address_line',
         'pincode',
         'country',
-        'gst_no',
-        'aadhar_no',
-        'pan_no',
+        'charge_tax',
         'website',
         'cp_name',
-        
+
         'credit_limit',
         'credit_days',   //company have to pay this amount in these days after uploadin invoice
         'account_manager'
     ];
 
-    protected $hidden = ['media'];
+    protected $casts=['charge_tax'=>'boolean'];
 
     public function businessType()
     {
@@ -49,7 +46,8 @@ class Company extends Model implements HasMedia
         return $this->belongsTo(PostalCode::class, 'pincode', 'pincode');
     }
 
-    public function accountManager(){
+    public function accountManager()
+    {
         return $this->belongsTo(User::class, 'account_manager');
     }
 
@@ -61,13 +59,12 @@ class Company extends Model implements HasMedia
                 ->orWhere('a_email', 'like', '%' . $term . '%')
                 ->orWhere('phone', 'like', '%' . $term . '%')
                 ->orWhere('a_phone', 'like', '%' . $term . '%')
-                ->orWhere('gst_no', 'like', '%' . $term . '%')
-                ->orWhere('aadhar_no', 'like', '%' . $term . '%')
-                ->orWhere('pan_no', 'like', '%' . $term . '%')
                 ->orWhere('website', 'like', '%' . $term . '%')
                 ->orWhereHas('cityState', function ($query) use ($term) {
                     $query->where('district', 'like', '%' . $term . '%')
                         ->orWhere('state', 'like', '%' . $term . '%');
+                })->orWhereHas('documents', function ($query) use ($term) {
+                    $query->where('document_id', 'like', '%' . $term . '%');
                 });
         });
     }
@@ -79,7 +76,7 @@ class Company extends Model implements HasMedia
         if ($user->hasRole('Sales Manager')) {
             $reportee_ids = $user->reportees->pluck('id')->toArray();
             $query->where('account_manager', Auth::id())
-                  ->orWhereIn('account_manager', $reportee_ids);
+                ->orWhereIn('account_manager', $reportee_ids);
         } elseif (!cando('list-company-others')) {
             $query->where('account_manager', Auth::id());
         }
@@ -92,22 +89,9 @@ class Company extends Model implements HasMedia
         return $this->hasMany(CompanyService::class);
     }
 
-    public function getAttachmentsAttribute()
+    public function documents()
     {
-        $allMedia = $this->getMedia("*");
-
-        $fileDetails = $allMedia->mapWithKeys(function (Media $media) {
-            return [
-                $media->collection_name => [
-                    'file_type' => $media->mime_type,
-                    'name' => $media->name,
-                    'file_name' => $media->file_name,
-                    'url' => $media->getUrl(),
-                ]
-            ];
-        });
-
-        return $fileDetails;
+        return $this->hasMany(Document::class);
     }
 
     public function getActivitylogOptions(): LogOptions

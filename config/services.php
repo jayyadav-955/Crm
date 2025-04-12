@@ -35,8 +35,26 @@ return [
         ],
     ],
 
-    'teams' => [
-        'sales_team_id' => 2
-    ],
-
+    'ids' => [
+        'teams' => [
+            'sales' => 2,
+            'support' => 5
+        ],
+        'service_categories' => [
+            'whatsapp' => 1,
+            'sms' => 2,
+            'calls' => 3
+        ],
+        'help_topics' => [
+            'whatsapp' => 1,
+            'sms' => 2
+        ],
+        'ticket_sources' => [
+            'lead' => 1
+        ],
+        'servicehelptopic' => [
+            '1' => 1,    //whatsapp '1' is id of category
+            '2' => 2          //sms
+        ]
+    ]
 ];

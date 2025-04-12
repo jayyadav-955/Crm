@@ -1,5 +1,4 @@
 import { Sidebar } from '@/components/ui/sidebar';
-import { useInitials } from '@/hooks/use-initials';
 import useRolePermissions from '@/lib/permissionutils';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -18,11 +17,10 @@ import { useState } from 'react';
 import { NavUser } from '../nav-user';
 
 export function AppSidebar() {
+
     const { pipelines } = usePage().props;
-    const { auth } = usePage().props;
 
     const { hasAnyPermission } = useRolePermissions();
-    const getInitials = useInitials();
 
     const [openedMenu, setopenedMenu] = useState(null);
 
@@ -38,8 +36,9 @@ export function AppSidebar() {
             icon: ChartBarBigIcon,
             submenu: pipelines.map((pipeline) => ({
                 title: pipeline.title,
-                url: route('lead.index', pipeline.slug),
+                href: route('lead.index', pipeline.slug),
             })),
+            permission: hasAnyPermission(['list-lead', 'create-lead', 'edit-lead', 'delete-lead']),
         },
         {
             title: 'Company',
@@ -59,35 +58,50 @@ export function AppSidebar() {
             icon: NotebookIcon,
             // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
         },
+        // {
+        //     title: 'Tasks',
+        //     icon: LucideThermometerSnowflake,
+        //     submenu: [
+        //         {
+        //             title: 'My Tasks',
+        //             href: route('task.index', 'assignee'),
+        //         },
+        //         {
+        //             title: 'Assigined by Me',
+        //             href: route('task.index', 'assignor'),
+        //         },
+        //     ],
+        //     permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
+        // },
         {
-            title: 'Tasks',
-            icon: LucideThermometerSnowflake,
+            title: 'Finance',
+            href: route('payment.pending'),
+            icon: Banknote,
             submenu: [
                 {
-                    title: 'My Tasks',
-                    url: route('task.index', 'assignee'),
+                    title: 'Payment Records',
+                    href: route('payment.index'),
+                    permission: hasAnyPermission(['list-payment', 'create-payment', 'edit-payment', 'delete-payment']),
                 },
                 {
-                    title: 'Assigined by Me',
-                    url: route('task.index', 'assignor'),
+                    title: 'Payment Verification',
+                    href: route('payment.accountindex'),
+                    permission: hasAnyPermission(['approve-payment']),
                 },
+                {
+                    title: 'Outstanding Accounts',
+                    href: route('payment.pending'),
+                    permission: hasAnyPermission(['approve-payment']),
+                },
+                {
+                    title: 'Transactions',
+                    href: route('transactions'),
+                    permission: hasAnyPermission(['approve-payment']),
+                }
             ],
-            permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
-        },
-        {
-            title: 'Payment',
-            href: route('payment.index'),
-            icon: Banknote,
-            permission: hasAnyPermission(['list-payment', 'create-payment', 'edit-payment', 'delete-payment']),
-        },
-        {
-            title: 'Payment Verification',
-            href: route('payment.accountindex'),
-            icon: ShieldCheck,
             permission: hasAnyPermission(['approve-payment']),
-        },
-    ]; // Remove any `false` items when pipelines are empty
-
+        }
+    ];
     const footerNavItems = [
         {
             title: 'Configuration',
@@ -98,11 +112,12 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar collapsible="icon">
+        // <Sidebar collapsible="icon">
+        <Sidebar>
             <div className="flex h-full flex-col justify-between text-sm">
                 {/* Header */}
                 <div className="divide-y-1 divide-gray-700">
-                    <div className="p-6">
+                    <div className="h-16 flex items-center justify-center">
                         <img src="/assets/AlotLogo.png" alt="Logo" className="h-7 w-auto" />
                     </div>
 
@@ -112,11 +127,11 @@ export function AppSidebar() {
 
                     {/* Main Navigation */}
                     <div className="p-4">
-                        <div>
+                        {/* <div>
                             <button className="text-md mb-4 flex items-center rounded bg-[#4a3727] px-3 py-1 font-medium text-[#f2970e]">
                                 <span className="mr-1">-</span> GENERAL
                             </button>
-                        </div>
+                        </div> */}
 
                         <div className="space-y-4 font-extrabold text-gray-400">
                             {mainNavItems.map((item, index) => {
@@ -150,7 +165,7 @@ export function AppSidebar() {
                                                     {submenu.map((subItem, subIndex) => (
                                                         <Link
                                                             key={subIndex}
-                                                            href={subItem.url}
+                                                            href={subItem.href}
                                                             className="relative flex cursor-pointer items-center px-6 py-1 hover:text-cyan-500"
                                                         >
                                                             <span className="ml-3">{subItem.title}</span>
@@ -174,12 +189,20 @@ export function AppSidebar() {
 
                 {/* Footer Navigation */}
                 <div className="space-y-3 p-4 font-extrabold text-gray-400">
-                    {footerNavItems.map((item) => (
-                        <Link key={item.title} href={item.href} className="flex cursor-pointer items-center px-3 hover:text-cyan-500">
-                            <item.icon className="h-5 w-5" />
-                            <span className="ml-2">{item.title}</span>
-                        </Link>
-                    ))}
+                    {footerNavItems.map((item) => {
+                        const { title, href, permission = true, icon: Icon } = item;
+                        if (!permission) return null;
+                        return (
+                            <Link
+                                key={title}
+                                href={href}
+                                className="flex cursor-pointer items-center px-3 hover:text-cyan-500"
+                            >
+                                <Icon className="h-5 w-5" />
+                                <span className="ml-2">{title}</span>
+                            </Link>
+                        );
+                    })}
                 </div>
             </div>
         </Sidebar>

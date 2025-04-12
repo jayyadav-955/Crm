@@ -23,6 +23,8 @@ class RoleController extends Controller
             'access_control',
             'settings',
             'company',
+            'lead',
+            'ticket',
             'payment'
         ];
 

@@ -6,10 +6,9 @@ use App\Models\BusinessType;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\CompanyService;
+use App\Models\Document;
 use App\Models\FcmToken;
 use App\Models\PlatformUrl;
-use App\Notifications\UserNotification;
-use App\Services\FirebaseNotificationService;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
@@ -34,8 +33,9 @@ class CompanyController extends Controller implements HasMiddleware
     }
     public function fetch(Request $request)
     {
-        $user = Auth::user();
         $perPage = $request->input('perpage', 10);
+
+        $accessibleCompanyIds = Company::accessFiltered()->pluck('id');
 
         $companies = QueryBuilder::for(Company::class)
             ->allowedFilters(array_merge([
@@ -45,7 +45,13 @@ class CompanyController extends Controller implements HasMiddleware
             ->with([
                 'businessType:id,title',
                 'cityState'
-            ]);
+            ])
+            ->whereIn('id', $accessibleCompanyIds);
+            
+            // if (!cando('list-company-others')) {
+            //     $userid = Auth::id();
+            //     $companies->where('account_manager', $userid);
+            // }
 
         return response()->json(paginateResponse($companies, $perPage));
     }
@@ -68,9 +74,8 @@ class CompanyController extends Controller implements HasMiddleware
     {
         $company = Company::accessFiltered()
             ->where('id', $company_id)
-            ->with(['accountManager:id,name', 'services', 'services.category:id,title', 'services.platform:id,link', 'businessType:id,title', 'cityState'])
+            ->with(['accountManager:id,name', 'services', 'services.category:id,title', 'services.platform:id,link', 'businessType:id,title', 'cityState', 'documents'])
             ->firstOrFail();
-        $company->append('attachments')->get();
         $categories = Category::select('id', 'title')->get();
         $platforms = PlatformUrl::select('id', 'category_id', 'link')->get();
 
@@ -91,24 +96,12 @@ class CompanyController extends Controller implements HasMiddleware
             'phone' => 'required|digits:10|unique:companies,phone',
             'a_phone' => 'nullable|digits:10',
             'address_line' => 'nullable|string|max:255',
-            'pincode' => 'required|string|max:6',
+            'pincode' => 'nullable|string|max:6',
             'country' => 'required|string|max:50',
             'cp_name' => 'nullable|string|max:100',
             'website' => 'nullable|url|max:100',
 
-            'aadhar_no' => 'nullable|string|size:12|unique:companies,aadhar_no',
-            'aadhar_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_with:aadhar_no',
-
-            // Ensure at least one of PAN or GST is provided
-            // 'gst_no' => 'nullable|string|size:15|unique:companies,gst_no|required_without:pan_no',
-            // 'pan_no' => 'nullable|string|size:10|unique:companies,pan_no|required_without:gst_no',
-
-            'gst_no' => 'nullable|string|size:15|unique:companies,gst_no',
-            'pan_no' => 'nullable|string|size:10|unique:companies,pan_no',
-
-            // Ensure at least one document file is provided if PAN or GST is missing
-            'gst_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_with:gst_no',
-            'pan_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_with:pan_no',
+            'charge_tax' => 'required|boolean',
 
             'credit_limit' => 'nullable|numeric|required_with:credit_days',
             'credit_days' => 'nullable|numeric|required_with:credit_limit'
@@ -121,22 +114,7 @@ class CompanyController extends Controller implements HasMiddleware
 
             $company = Company::create($data);
 
-            if ($request->hasFile('gst_file')) {
-                $company->addMedia($request->file('gst_file'))
-                    ->toMediaCollection('gst_certificates');
-            }
-
-            if ($request->hasFile('aadhar_file')) {
-                $company->addMedia($request->file('aadhar_file'))
-                    ->toMediaCollection('aadhar_cards');
-            }
-
-            if ($request->hasFile('pan_file')) {
-                $company->addMedia($request->file('pan_file'))
-                    ->toMediaCollection('pan_cards');
-            }
-
-            return ResponseService::successRedirectResponse('company.index', 'companyStore');
+            return ResponseService::successRedirectResponse('company.show', $company->id, 'companyStore');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }
@@ -160,11 +138,10 @@ class CompanyController extends Controller implements HasMiddleware
             'city' => $company->city ?? '',
             'state' => $company->state ?? '',
             'country' => $company->country ?? '',
-            'gst_no' => $company->gst_no ?? '',
-            'aadhar_no' => $company->aadhar_no ?? '',
-            'pan_no' => $company->pan_no ?? '',
             'website' => $company->website ?? '',
             'cp_name' => $company->cp_name ?? '',
+
+            'charge_tax' => $company->charge_tax,
 
             'credit_limit' => $company->credit_limit,
             'credit_days' => $company->credit_days ?? ''
@@ -188,19 +165,16 @@ class CompanyController extends Controller implements HasMiddleware
             'address_line' => 'nullable|string|max:255',
             'pincode' => 'required|string|max:6',
             'country' => 'required|string|max:50',
-            'gst_no' => 'nullable|string|size:15|unique:companies,gst_no,' . $company->id,
-            'aadhar_no' => 'nullable|string|size:12|unique:companies,aadhar_no,' . $company->id,
-            'pan_no' => 'nullable|string|size:10|unique:companies,pan_no,' . $company->id,
             'website' => 'nullable|url|max:100',
             'cp_name' => 'nullable|string|max:100',
-
+            'charge_tax' => 'required|boolean',
             'credit_limit' => 'nullable|numeric',
             'credit_days' => 'nullable|numeric'
         ]);
 
         try {
-            $company->update($request->except(['city', 'state', 'gst_file', 'aadhar_file', 'pan_file']));
-            return ResponseService::successRedirectResponse('company.index', 'companyUpdate');
+            $company->update($request->except(['city', 'state']));
+            return ResponseService::successRedirectResponse('company.show', $company->id, 'companyUpdate');
         } catch (\Throwable $e) {
             return ResponseService::errorResponse($e);
         }
@@ -240,6 +214,64 @@ class CompanyController extends Controller implements HasMiddleware
         try {
             CompanyService::findOrfail($id)->delete();
             return ResponseService::successResponse('serviceDelete');
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
+    }
+
+    public function documentSave(Request $request)
+    {
+        $request->validate([
+            'company_id' => 'required|exists:companies,id',
+            'document_type' => 'required|in:aadhar,pan,gst,dlt',
+            'document_id' => [
+                'required',
+                function ($attribute, $value, $fail) use ($request) {
+                    $type = $request->input('document_type');
+
+                    $lengthRules = [
+                        'aadhar' => 12,
+                        'pan' => 10,
+                        'gst' => 15,
+                        'dlt' => 8,
+                    ];
+
+                    if (isset($lengthRules[$type]) && strlen($value) != $lengthRules[$type]) {
+                        $fail("The $attribute must be exactly {$lengthRules[$type]} characters for $type.");
+                    }
+                },
+            ],
+            'document_file' => 'nullable|mimes:jpeg,png,jpg,pdf|max:2048|required_without:id',
+        ]);
+
+        try {
+
+            $document = Document::updateOrCreate(
+                [
+                    'company_id' => $request->company_id,
+                    'document_type' => $request->document_type,
+                ],
+                [
+                    'document_id' => $request->document_id,
+                ]
+            );
+
+            if ($request->hasFile('document_file')) {
+                $document->addMedia($request->file('document_file'))
+                    ->toMediaCollection('documents');
+            }
+
+            return ResponseService::successResponse('documentSaved');
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
+    }
+
+    public function documentDelete($id)
+    {
+        try {
+            Document::findOrfail($id)->delete();
+            return ResponseService::successResponse('documentDelete');
         } catch (\Throwable $e) {
             return ResponseService::errorResponse($e);
         }

@@ -2,8 +2,40 @@ if user have 'list-company-others' permission then he/she can then he can see al
 
 if user is manager then can see companies of his own reportee only 
 
-so dont give 'sales manager' permission to list-company-others
+so dont give 'sales manager' permission to list-company-others, manage it by checking manager of which users
 
+once payment form is created , it cant be edited if there any change you have to delete it;
 --------------------------------------------------------------------------
 
 after conversion save flag company as converted
+
+---
+generate ticker no base of helptopic
+
+hot/ cold ticket
+
+
+------------------------\
+
+meeting type
+
+==============================
+
+09-04-2025
+
+lead access management ,test
+-----------------
+10-04--2025
+
+postpaid payment completion form, transaction table, pending payment, datatable date filter
+
+
+
+=================================
+
+PENDING :
+
+1. Ui/Ux
+2. Dashboard
+3. Reports
+4. Customer Update (on Email/ Whatsapp)

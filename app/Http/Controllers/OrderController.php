@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bank;
-use App\Models\BusinessType;
 use App\Models\Company;
 use App\Models\Order;
 use App\Models\OrderItems;
 use App\Models\Service;
 use App\Models\Transaction;
 use App\Services\ResponseService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -36,6 +36,7 @@ class OrderController extends Controller implements HasMiddleware
         $orders = QueryBuilder::for(Order::class)
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search', 'company.company_search'),
+                AllowedFilter::exact('accounts_status', 'accounts_status')
             ]))
             ->with([
                 'company:id,company_name,account_manager',
@@ -84,6 +85,123 @@ class OrderController extends Controller implements HasMiddleware
         return Inertia::render('payment/AccountIndex');
     }
 
+    public function pendingFetch(Request $request)
+    {
+        $perPage = $request->input('perpage', 10);
+
+        $pendingTotals = QueryBuilder::for(Order::class)
+            ->allowedFilters(array_merge([
+                AllowedFilter::scope('search', 'company.company_search'),
+            ]))->select('company_id', DB::raw('SUM(amount_pending) as total_pending'))
+            ->groupBy('company_id')
+            ->havingRaw('SUM(amount_pending) > 0')
+            ->with('company:id,company_name');
+
+        return response()->json(paginateResponse($pendingTotals, $perPage));
+    }
+
+    public function pendingPayment()
+    {
+        $banks = Bank::select('id', 'bank_name')->where('status', 1)->get();
+        return Inertia::render('payment/PendingPayment', compact('banks'));
+    }
+
+    public function transactionfetch(Request $request)
+    {
+        $perPage = $request->input('perpage', 10);
+
+        $transactions = QueryBuilder::for(Transaction::class)
+            ->allowedFilters(array_merge([
+                AllowedFilter::scope('search'),
+                AllowedFilter::scope('company_search', 'payments.company.company_search'),
+            
+                AllowedFilter::callback('from', function ($query, $value) {
+                    $query->where('payment_date', '>=', Carbon::parse($value));
+                }),
+                AllowedFilter::callback('to', function ($query, $value) {
+                    $query->where('payment_date', '<=', Carbon::parse($value));
+                }),
+            ]))
+            ->with([
+                'payments:id,company_id',
+                'payments.company:id,company_name',
+                'bank:id,bank_name',
+            ]);
+
+        return response()->json(paginateResponse($transactions, $perPage));
+    }
+
+    public function transactions()
+    {
+        $banks = Bank::select('id', 'bank_name')->where('status', 1)->get();
+        return Inertia::render('payment/Transactions', compact('banks'));
+    }
+
+    public function addpayment(Request $request)
+    {
+        $request->validate([
+            'company_id' => 'required|exists:companies,id',
+            'bank_id' => 'required|exists:banks,id',
+            'amount' => 'required|numeric|min:0',
+            'payment_method' => 'required|in:neft,imps,cheque,cash_deposit,upi,shedule_neft',
+            'transaction_id' => 'required|max:100',
+            'p_screenshot' => 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
+            'payment_date' => 'required|date|before_or_equal:today',
+            'remark' => 'required|max:255'
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $remainingAmount = $request->amount;
+
+            // Create transaction
+            $transaction = Transaction::create([
+                'bank_id' => $request->bank_id,
+                'amount' => $request->amount,
+                'transaction_type' => $request->payment_method,
+                'transaction_id' => $request->transaction_id,
+                'payment_date' => $request->payment_date,
+                'remark' => $request->remark
+            ]);
+
+            // Store screenshot
+            if ($request->hasFile('p_screenshot')) {
+                $transaction->addMedia($request->file('p_screenshot'))
+                    ->toMediaCollection('p_screenshots');
+            }
+
+            // Get old orders with pending amount
+            $orders = Order::where('company_id', $request->company_id)
+                ->where('amount_pending', '>', 0)
+                ->orderBy('created_at') // oldest first
+                ->get();
+
+            $attachedOrders = [];
+
+            foreach ($orders as $order) {
+                if ($remainingAmount <= 0) {
+                    break;
+                }
+
+                $deductAmount = min($remainingAmount, $order->amount_pending);
+                $order->amount_pending -= $deductAmount;
+                $order->save();
+
+                $order->transactions()->attach([$transaction->id]);
+
+                $remainingAmount -= $deductAmount;
+                $attachedOrders[] = $order->id;
+            }
+
+            DB::commit();
+            return ResponseService::successResponse('paymentStore');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            ResponseService::errorResponse($e);
+        }
+    }
+
     public function create($company_id)
     {
         $company = Company::accessFiltered()->with([
@@ -118,7 +236,8 @@ class OrderController extends Controller implements HasMiddleware
             'managerAppRejBy:id,name',
             'accountsAppRejBy:id,name',
             'orderItems',
-            'transactions'
+            'transactions',
+            'transactions.bank:id,bank_name',
         ]);
 
         if (!cando('approve-payment')) {
@@ -159,7 +278,7 @@ class OrderController extends Controller implements HasMiddleware
         try {
             DB::beginTransaction();
 
-            $tax_percent = $company->gst_no ? 18 : 0;
+            $tax_percent = $company->charge_tax ? 18 : 0;
             $net_amount = 0;
 
             // Calculate total amount before creating the order
@@ -235,7 +354,7 @@ class OrderController extends Controller implements HasMiddleware
             }
 
             DB::commit();
-            return ResponseService::successRedirectResponse('payment.index', 'paymentStore');
+            return ResponseService::successRedirectResponse('payment.index', null, 'paymentStore');
         } catch (\Throwable $e) {
             DB::rollBack();
             ResponseService::errorResponse($e);
@@ -290,61 +409,6 @@ class OrderController extends Controller implements HasMiddleware
 
         $message = $request->status == "approved" ? "Payment form approved successfully!" : "Payment form rejected successfully!";
         return ResponseService::successResponse($message);
-    }
-
-    public function edit(Company $company)
-    {
-        $businesstypes = BusinessType::select('id', 'title')->get();
-        $company = [
-            'id' => $company->id,
-            'company_name' => $company->company_name ?? '',
-            'business_type' => $company->business_type ?? '',
-            'email' => $company->email ?? '',
-            'a_email' => $company->a_email ?? '',
-            'phone' => $company->phone ?? '',
-            'a_phone' => $company->a_phone ?? '',
-            'address_line' => $company->address_line ?? '',
-            'pincode' => $company->pincode ?? '',
-            'city' => $company->city ?? '',
-            'state' => $company->state ?? '',
-            'country' => $company->country ?? '',
-            'gst_no' => $company->gst_no ?? '',
-            'aadhar_no' => $company->aadhar_no ?? '',
-            'pan_no' => $company->pan_no ?? '',
-            'website' => $company->website ?? '',
-            'cp_name' => $company->cp_name ?? '',
-        ];
-        return Inertia::render('company/Form', compact('company', 'businesstypes'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Company $company)
-    {
-        $request->validate([
-            'company_name' => 'required|string|max:100',
-            'business_type' => 'required|exists:business_types,id',
-            'email' => 'nullable|email|max:100|unique:companies,email,' . $company->id,
-            'a_email' => 'nullable|email|max:100|unique:companies,a_email,' . $company->id,
-            'phone' => 'required|string|size:10|unique:companies,phone,' . $company->id,
-            'a_phone' => 'nullable|string|size:10|unique:companies,a_phone,' . $company->id,
-            'address_line' => 'nullable|string|max:255',
-            'pincode' => 'required|string|max:6',
-            'country' => 'required|string|max:50',
-            'gst_no' => 'nullable|string|size:15|unique:companies,gst_no,' . $company->id,
-            'aadhar_no' => 'nullable|string|size:12|unique:companies,aadhar_no,' . $company->id,
-            'pan_no' => 'nullable|string|size:10|unique:companies,pan_no,' . $company->id,
-            'website' => 'nullable|url|max:100',
-            'cp_name' => 'nullable|string|max:100'
-        ]);
-
-        try {
-            $company->update($request->except(['city', 'state', 'gst_file', 'aadhar_file', 'pan_file']));
-            return ResponseService::successRedirectResponse('company.index', 'companyUpdate');
-        } catch (\Throwable $e) {
-            return ResponseService::errorResponse($e);
-        }
     }
 
     /**

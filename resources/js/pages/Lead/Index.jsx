@@ -5,7 +5,6 @@ import DataTable from '@/components/DataTable';
 import AppLayout from '@/layouts/app-layout';
 import { headbuttonclass } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { CreditCardIcon } from 'lucide-react';
 import useRolePermissions from '@/lib/permissionutils';
 
 export default function Index({ pipeline }) {
@@ -14,9 +13,9 @@ export default function Index({ pipeline }) {
 
     const { setOpenAlertWarn, setAwData } = useContext(AppContext)
 
-    const deleteCompany = (id) => {
+    const deleteLead = (id) => {
         setAwData({
-            path: route('company.destroy', id),
+            path: route('lead.destroy', id),
             action: 'explode'
         })
         setOpenAlertWarn(true)
@@ -45,8 +44,7 @@ export default function Index({ pipeline }) {
                 ]}
 
                 action={{
-                    // editlink: can('edit-lead') ? (id) => route('lead.edit', id) : null,
-                    // delete: can('delete-lead') ? (id) => deleteCompany(id) : null
+                    delete: can('delete-lead') ? (id) => deleteLead(id) : null
                 }}
             />
         </AppLayout >

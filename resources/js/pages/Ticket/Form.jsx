@@ -8,16 +8,17 @@ import { headbuttonclass } from '@/lib/utils';
 import useRolePermissions from '@/lib/permissionutils';
 import SearchSelect from '@/components/SearchSelect';
 
-const TicketForm = ({ ticket = null, agents, categories, sources, helptopics }) => {
+const TicketForm = ({ ticket = null, agents, categories, helptopics, ticketsources }) => {
     const { can } = useRolePermissions();
-
+console.log(ticket)
     const { data, setData, post, put, processing, errors } = useForm({
         subject: '',
+        lead_id: ticket?.lead_id || '',
         stage_id: '',
         agent_id: '',
         company_id: '',
         service_id: '',
-        ticket_source_id: '',
+        source_id: '',
         help_topic_id: '',
         description: '',
 
@@ -31,11 +32,7 @@ const TicketForm = ({ ticket = null, agents, categories, sources, helptopics }) 
 
     const submit = (e) => {
         e.preventDefault();
-        if (ticket) {
-            put(route('ticket.update', ticket.id));
-        } else {
-            post(route('ticket.store'));
-        }
+        post(route('ticket.store'));
     };
 
     return (
@@ -69,22 +66,14 @@ const TicketForm = ({ ticket = null, agents, categories, sources, helptopics }) 
                                 className="col-span-1"
                             />
 
-                            {/* <SelectInput
-                            label="Stage"
-                            placeholder="Select Stage"
-                            options={stages}
-                            keys={{ valuekey: 'id', titlekey: 'title' }}
-                            value={data.stage_id?.toString()}
-                            error={errors.stage_id}
-                            onValueChange={(value) => setData('stage_id', value)}
-                        /> */}
-
                             <SearchSelect
-                                label="Customer"
+                                label="Company"
                                 path={route('company.search')}
-                                keys={{ valuekey: 'id', titlekey: 'name' }}
+                                keys={{ valuekey: 'id', titlekey: 'company_name' }}
                                 datavalue={data.company_id}
                                 setdata={(value) => setData('company_id', value)}
+                                selectedData={ticket.company}
+                                disabled={ticket}
                             />
 
                             <SelectInput
@@ -95,16 +84,18 @@ const TicketForm = ({ ticket = null, agents, categories, sources, helptopics }) 
                                 value={data.service_id?.toString()}
                                 error={errors.service_id}
                                 onValueChange={(value) => setData('service_id', value)}
+                                disabled={ticket}
                             />
 
                             <SelectInput
                                 label="Ticket Source"
                                 placeholder="Select Source"
-                                options={sources}
+                                options={ticketsources}
                                 keys={{ valuekey: 'id', titlekey: 'title' }}
-                                value={data.ticket_source_id?.toString()}
-                                error={errors.ticket_source_id}
-                                onValueChange={(value) => setData('ticket_source_id', value)}
+                                value={data.source_id?.toString()}
+                                error={errors.source_id}
+                                onValueChange={(value) => setData('source_id', value)}
+                                disabled={ticket}
                             />
 
                             <SelectInput
@@ -115,6 +106,7 @@ const TicketForm = ({ ticket = null, agents, categories, sources, helptopics }) 
                                 value={data.help_topic_id?.toString()}
                                 error={errors.help_topic_id}
                                 onValueChange={(value) => setData('help_topic_id', value)}
+                                disabled={ticket}
                             />
                         </div>
                         <TextareaInput

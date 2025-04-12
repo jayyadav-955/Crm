@@ -222,3 +222,19 @@
         transform: rotate(0);
     }
 }
+
+@layer utilities {
+    @keyframes bgScroll {
+        0% {
+            background-position: 0 0;
+        }
+
+        100% {
+            background-position: 1000px 0;
+        }
+    }
+
+    .animate-bg-scroll {
+        animation: bgScroll 30s linear infinite;
+    }
+}

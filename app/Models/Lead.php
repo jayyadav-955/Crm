@@ -6,13 +6,10 @@ use App\Models\Category;
 use App\Observers\LeadObserver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Support\Facades\Auth;
 
 class Lead extends Model
 {
-    use LogsActivity;
-
     protected $table = 'leads';
 
     protected $fillable = [
@@ -23,8 +20,21 @@ class Lead extends Model
         'agent_id',
         'stage_id',
         'source_id',
-        // hot /cold
+        'type'
     ];
+
+    public static function findByPermission($lead)
+    {
+        $leadId = $lead instanceof self ? $lead->id : $lead;
+
+        $query = static::where('id', $leadId);
+
+        if (!cando('list-lead-others')) {
+            $query->where('agent_id', Auth::id());
+        }
+
+        return $query->firstOrFail();
+    }
 
     protected static function boot()
     {
@@ -44,7 +54,7 @@ class Lead extends Model
 
     public function timeline()
     {
-        return $this->morphMany(LeadTimeline::class, 'model');
+        return $this->morphMany(Timeline::class, 'model');
     }
 
     public function company()
@@ -84,13 +94,5 @@ class Lead extends Model
                         ->orWhere('a_phone', 'like', '%' . $term . '%');
                 });
         });
-    }
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        $fillable = $this->getFillable();
-        return LogOptions::defaults()
-            ->logOnly(array_diff($fillable, ['cformresponseid']))
-            ->logOnlyDirty();
     }
 }

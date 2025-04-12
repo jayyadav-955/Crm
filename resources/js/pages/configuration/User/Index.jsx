@@ -1,24 +1,23 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 
+import DataTable from '@/components/DataTable';
 import HeadingSmall from '@/components/heading-small';
-import { Button } from '@/components/ui/button';
-import ConfigurationLayout from '@/layouts/configuration/layout'
-import TableCard from '@/components/TableCard';
-import MultiSelectInput from '@/components/MultiSelectInput';
 import Modal from '@/components/Modal';
-import { AppContext } from '@/context/ContextProvider';
-import { useContext, useState } from 'react';
+import MultiSelectInput from '@/components/MultiSelectInput';
+import { Button } from '@/components/ui/button';
 import { DialogClose, DialogFooter } from '@/components/ui/dialog';
-import { PlusIcon } from 'lucide-react';
+import { AppContext } from '@/context/ContextProvider';
+import ConfigurationLayout from '@/layouts/configuration/layout';
 import useRolePermissions from '@/lib/permissionutils';
+import { PlusIcon } from 'lucide-react';
+import { useContext, useState } from 'react';
 
 const RoleForm = ({ user, roles }) => {
-
-    const { setOpenModal } = useContext(AppContext)
+    const { setOpenModal } = useContext(AppContext);
 
     const { data, setData, post, processing, errors } = useForm({
         user_id: user.id || '',
-        role_ids: user.roles?.map(role => role.id) || [],
+        role_ids: user.roles?.map((role) => role.id) || [],
     });
 
     const submit = (e) => {
@@ -40,9 +39,9 @@ const RoleForm = ({ user, roles }) => {
                     keys={{ valuekey: 'id', titlekey: 'name' }}
                     placeholder="Select Role/s"
                     options={roles}
-                    values={data.role_ids?.filter(id => !roles.includes(id))}
+                    values={data.role_ids?.filter((id) => !roles.includes(id))}
                     error={errors.role_ids}
-                    setdata={(values) => setData(prevData => ({ ...prevData, role_ids: values }))}
+                    setdata={(values) => setData((prevData) => ({ ...prevData, role_ids: values }))}
                     required
                 />
 
@@ -52,25 +51,34 @@ const RoleForm = ({ user, roles }) => {
                             Close
                         </Button>
                     </DialogClose>
-                    <Button type="submit" disabled={processing}>Submit</Button>
+                    <Button type="submit" disabled={processing}>
+                        Submit
+                    </Button>
                 </DialogFooter>
             </div>
         </form>
-    )
-}
+    );
+};
 
-export default function Index({ users, roles }) {
-
+export default function Index({ teams, roles }) {
     const { can } = useRolePermissions();
 
-    const { setOpenModal } = useContext(AppContext)
+    const { setOpenModal, setOpenAlertWarn, setAwData } = useContext(AppContext);
 
-    const [user, setUser] = useState('')
+    const [user, setUser] = useState('');
 
     const roleModify = (user) => {
-        setUser(user)
-        setOpenModal(true)
-    }
+        setUser(user);
+        setOpenModal(true);
+    };
+
+    const deleteUser = (id) => {
+        setAwData({
+            path: route('users.destroy', id),
+            action: 'explode'
+        })
+        setOpenAlertWarn(true)
+    };
 
     return (
         <ConfigurationLayout>
@@ -81,39 +89,48 @@ export default function Index({ users, roles }) {
             </Modal>
 
             <div className="space-y-2">
-                <div className="flex justify-between items-baseline">
+                <div className="flex items-baseline justify-between">
                     <HeadingSmall title="Users" />
                     <Button asChild>
                         <Link href={route('users.create')}>Add</Link>
                     </Button>
                 </div>
 
-                <TableCard
-                    columns={['Name', 'Email', 'Phone', 'Team', 'Manager', 'Role']}
-                    data={users}
-                    path="users"
-                    rows={[
-                        { cell: (user) => user.name },
-                        { cell: (user) => user.email },
-                        { cell: (user) => user.phone_no },
-                        { cell: (user) => user.team?.name },
-                        { cell: (user) => user.manager?.name },
-                        {
-                            cell: (user) => (
-                                <div className="flex gap-2 items-center">
-                                    {user.roles?.map((role) => role.name).join(', ')}
-                                    {can('roles-management') && <button onClick={() => roleModify(user)}>
-                                        <PlusIcon color="blue" />
-                                    </button>}
-                                </div>
-                            )
-                        },
-                    ]}
-                    action={{
-                        editlink: (id) => route('users.edit', id),
-                        delete: true,
-                    }}
-                />
+                <div>
+                    <DataTable
+                        dataurl={route('users.fetch')}
+                        tableid="users_table"
+                        columns={['Name', 'Email', 'Phone', 'Team', 'Manager', 'Role']}
+                        filters={[
+                            { name: 'team', options: teams, title: 'Team', type: 'select', keys: { valuekey: 'id', titlekey: 'name' }},
+                            { name: 'role', options: roles, title: 'Role', type: 'select', keys: { valuekey: 'id', titlekey: 'name' }}
+                        ]}
+                        rows={[
+                            { accessorKey: 'Name', cell: (user) => user.name },
+                            { accessorKey: 'Email', cell: (user) => user.email },
+                            { accessorKey: 'Phone', cell: (user) => user.phone_no },
+                            { accessorKey: 'Team', cell: (user) => user.team?.name },
+                            { accessorKey: 'Manager', cell: (user) => user.manager?.name },
+                            {
+                                accessorKey: 'Role',
+                                cell: (user) => (
+                                    <div className="flex items-center gap-2">
+                                        {user.roles?.map((role) => role.name).join(', ')}
+                                        {can('roles-management') && (
+                                            <button onClick={() => roleModify(user)}>
+                                                <PlusIcon color="blue" />
+                                            </button>
+                                        )}
+                                    </div>
+                                ),
+                            },
+                        ]}
+                        action={{
+                            editlink: (id) => route('users.edit', id),
+                            delete: (id) => deleteUser(id),
+                        }}
+                    />
+                </div>
             </div>
         </ConfigurationLayout>
     );

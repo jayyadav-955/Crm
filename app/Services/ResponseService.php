@@ -11,9 +11,9 @@ class ResponseService
         return redirect()->back()->with('success', $message);
     }
 
-    public static function successRedirectResponse(string $path, string $message = "Success"): RedirectResponse
+    public static function successRedirectResponse(string $path, $id = null, string $message = "Success"): RedirectResponse
     {
-        return redirect()->route($path)->with('success', $message);
+        return redirect()->route($path, $id)->with('success', $message);
     }
 
     public static function warningResponse(string $message)

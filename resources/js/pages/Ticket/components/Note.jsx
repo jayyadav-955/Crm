@@ -1,9 +1,8 @@
 import { useForm, usePage } from "@inertiajs/react";
-import { AppContext } from '@/context/ContextProvider';
 import { useContext, useState } from 'react';
 
 export default function Note() {
-    const { leadid, notes } = usePage().props;
+    const { ticketid, notes } = usePage().props;
 
     const [isExpanded, setIsExpanded] = useState(false);
     const [note, setNote] = useState('');
@@ -12,7 +11,7 @@ export default function Note() {
 
     const { data, setData, post, put, processing, reset } = useForm({
         id: note?.id || '',
-        lead_id: leadid,
+        ticket_id: ticketid,
         title: note?.title || '',
         description: note?.description || '',
     });
@@ -25,7 +24,7 @@ export default function Note() {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('lead.note'), {
+        post(route('ticket.note'), {
             only: ['notes', 'flash'],
             onSuccess: (page) => {
                 if (page.props.flash.success) {

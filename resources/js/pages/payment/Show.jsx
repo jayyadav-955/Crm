@@ -96,10 +96,10 @@ export default function Show({ order }) {
                             { cell: (item) => ((item.total_amount / (100 + parseFloat(item.tax_percent))) * parseFloat(item.tax_percent)).toFixed(2) },
                             { cell: (item) => item.total_amount }
                         ]}
-                        action={{
-                            edit: (item) => { console.log('Edit', item); },
-                            delete: true,
-                        }}
+                    // action={{
+                    //     edit: (item) => { console.log('Edit', item); },
+                    //     delete: true,
+                    // }}
                     />
                 </div>
 
@@ -123,12 +123,13 @@ export default function Show({ order }) {
                 <div className="space-y-4">
                     <h3 className="text-2xl font-bold text-gray-800">Transactions</h3>
                     <TableCard
-                        columns={['Transaction Id', 'Transaction Type', 'Amount', 'P. Screenshot', 'Invoice', 'Payment Date']}
+                        columns={['Transaction Id', 'Transaction Type', 'Bank', 'Amount', 'P. Screenshot', 'Invoice', 'Payment Date']}
                         data={order.transactions}
                         path="transaction"
                         rows={[
                             { cell: (item) => item.transaction_id || 'N/A' },
                             { cell: (item) => payment_methods.find(i => i.value === item.transaction_type)?.label || 'N/A' },
+                            { cell: (item) => item.bank?.bank_name },
                             { cell: (item) => item.amount || '0.00' },
                             {
                                 cell: (item) => (

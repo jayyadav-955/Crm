@@ -14,39 +14,33 @@ export default function Index({ pipeline }) {
 
     const { setOpenAlertWarn, setAwData } = useContext(AppContext)
 
-    const deleteCompany = (id) => {
-        setAwData({
-            path: route('company.destroy', id),
-            action: 'explode'
-        })
-        setOpenAlertWarn(true)
-    };
-
     return (
         <AppLayout
             headData={{
-                title: `${pipeline?.title} Leads`,
-                button: can('create-lead') && <Button className={headbuttonclass} onClick={() => router.get(route('lead.create', route().params.pipeline))}>Add New</Button>,
+                title: "Support Ticket",
+                button: can('create-ticket') && <Button className={headbuttonclass} onClick={() => router.get(route('ticket.create', route().params.pipeline))}>Add New</Button>,
             }}
         >
             <Head title="Company" />
             <DataTable
-                dataurl={route('lead.fetch', pipeline.id)}
-                tableid={`lead_table_${pipeline.id}`}
+                dataurl={route('ticket.fetch')}
+                tableid="ticket_table"
 
-                columns={['Title', 'Company Name', 'Company Phone', 'Agent', 'Stage']}
+                columns={['Ticket No.', 'Helptopic','Company Name', 'Company Phone', 'Agent', 'Stage']}
 
                 rows={[
-                    { accessorKey: "Title", cell: (lead) => <Link href={route('lead.show', lead.id)}>{lead.title}</Link> },
-                    { accessorKey: "Company Name", cell: (lead) => lead.company.company_name },
-                    { accessorKey: "Company Phone", cell: (lead) => lead.company.phone },
-                    { accessorKey: "Agent", cell: (lead) => lead.agent?.name },
-                    { accessorKey: "Stage", cell: (lead) => lead.stage.title }
+                    { accessorKey: "Ticket No.", cell: (ticket) => <Link href={route('ticket.show', ticket.id)}>{ticket.ticketno}</Link> },
+                    { accessorKey: "Subject", cell: (ticket) => <Link href={route('ticket.show', ticket.id)}>{ticket.subject}</Link> },
+                    { accessorKey: "Helptopic", cell: (ticket) => ticket.helptopic.title },
+                    { accessorKey: "Company Name", cell: (ticket) => ticket.company.company_name },
+                    { accessorKey: "Company Phone", cell: (ticket) => ticket.company.phone },
+                    { accessorKey: "Agent", cell: (ticket) => ticket.agent?.name },
+                    { accessorKey: "Stage", cell: (ticket) => ticket.stage.title }
                 ]}
 
                 action={{
-                    // editlink: can('edit-lead') ? (id) => route('lead.edit', id) : null,
-                    // delete: can('delete-lead') ? (id) => deleteCompany(id) : null
+                    // editlink: can('edit-ticket') ? (id) => route('ticket.edit', id) : null,
+                    // delete: can('delete-ticket') ? (id) => deleteCompany(id) : null
                 }}
             />
         </AppLayout >

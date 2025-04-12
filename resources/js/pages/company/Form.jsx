@@ -8,6 +8,8 @@ import axios from 'axios';
 import SelectInput from '@/components/SelectInput';
 import { credit_days, headbuttonclass, tnumber } from '@/lib/utils';
 import useRolePermissions from '@/lib/permissionutils';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 const CompanyForm = ({ company, businesstypes }) => {
 
@@ -26,13 +28,7 @@ const CompanyForm = ({ company, businesstypes }) => {
         city: '',
         state: '',
         country: 'India',
-        gst_no: '',
-        aadhar_no: '',
-        pan_no: '',
-
-        gst_file: '',
-        aadhar_file: '',
-        pan_file: '',
+        charge_tax: false,
 
         website: '',
         cp_name: '',
@@ -52,12 +48,8 @@ const CompanyForm = ({ company, businesstypes }) => {
         a_phone: { required: false, minLength: 10, maxLength: 10 },
 
         address_line: { maxLength: 255 },
-        pincode: { required: true, maxLength: 6 },
+        pincode: { required: false, maxLength: 6 },
         country: { required: true, maxLength: 50 },
-
-        gst_no: { minLength: 15, maxLength: 15 },
-        aadhar_no: { minLength: 12, maxLength: 12 },
-        pan_no: { minLength: 10, maxLength: 10 },
 
         website: { maxLength: 100 },
         cp_name: { maxLength: 100 }
@@ -115,29 +107,6 @@ const CompanyForm = ({ company, businesstypes }) => {
     useEffect(() => {
         fetchPostalData(data.pincode);
     }, [data.pincode]);
-
-    const handleFileChange = (e, fieldName) => {
-        const file = e.target.files[0];
-        const maxSize = 2 * 1024 * 1024; // 2MB
-        let allowedTypes = ['application/pdf', 'image/png', 'image/jpg', 'image/jpeg'];
-
-        if (file) {
-            if (file.size > maxSize) {
-                setError(fieldName, 'File size exceeds the 2MB limit.');
-                setData(fieldName, '');
-                return;
-            }
-
-            if (!allowedTypes.includes(file.type)) {
-                setError(fieldName, 'Only .pdf, .png, .jpg, .jpeg files are allowed.');
-                setData(fieldName, '');
-                return;
-            }
-
-            setData(fieldName, file);
-            return
-        }
-    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -256,57 +225,6 @@ const CompanyForm = ({ company, businesstypes }) => {
                         />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
-                        <TextInput
-                            label="GST No."
-                            value={data.gst_no}
-                            error={errors.gst_no}
-                            conditions={conditions.gst_no}
-                            onChange={(e) => setData('gst_no', e.target.value)}
-                        />
-                        <TextInput
-                            label="Aadhar No."
-                            value={data.aadhar_no}
-                            error={errors.aadhar_no}
-                            conditions={conditions.aadhar_no}
-                            onChange={(e) => setData('aadhar_no', e.target.value)}
-                        />
-                        <TextInput
-                            label="PAN No."
-                            value={data.pan_no}
-                            error={errors.pan_no}
-                            conditions={conditions.pan_no}
-                            onChange={(e) => setData('pan_no', e.target.value)}
-                        />
-                    </div>
-
-                    {!company && <div className="grid grid-cols-3 gap-2">
-                        <TextInput
-                            type="file"
-                            label="GST Certificate."
-                            // value={data.gst_file}
-                            error={errors.gst_file}
-                            onChange={(e) => handleFileChange(e, 'gst_file')}
-                            accept="application/pdf, image/png, image/jpg, image/jpeg"
-                        />
-                        <TextInput
-                            type="file"
-                            label="Aadhar Card"
-                            // value={data.aadhar_file}
-                            error={errors.aadhar_file}
-                            onChange={(e) => handleFileChange(e, 'aadhar_file')}
-                            accept="application/pdf, image/png, image/jpg, image/jpeg"
-                        />
-                        <TextInput
-                            type="file"
-                            label="PAN Card."
-                            // data={data.pan_file}
-                            error={errors.pan_file}
-                            onChange={(e) => handleFileChange(e, 'pan_file')}
-                            accept="application/pdf, image/png, image/jpg, image/jpeg"
-                        />
-                    </div>}
-
                     <div className="grid grid-cols-2 gap-2">
                         <TextInput
                             type="url"
@@ -328,7 +246,12 @@ const CompanyForm = ({ company, businesstypes }) => {
                     </div>
 
                     {can('company-finance') &&
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-3 gap-2">
+                            <div className="flex items-center space-x-3">
+                                <Checkbox id="charge_tax" name="charge_tax" checked={data.charge_tax} onClick={() => setData('charge_tax', !data.charge_tax)} />
+                                <Label htmlFor="charge_tax">Charge Tax?</Label>
+                            </div>
+
                             <TextInput
                                 type="text"
                                 label="Credit Limit"

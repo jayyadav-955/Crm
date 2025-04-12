@@ -9,7 +9,7 @@ import useRolePermissions from '@/lib/permissionutils';
 import SearchSelect from '@/components/SearchSelect';
 import MultiSelectInput from '@/components/MultiSelectInput';
 
-const LeadForm = ({ pipeline, lead, agents, stages, leadsources, categories }) => {
+export default function CreateForm({ pipeline, lead, agents, stages, leadsources, categories }) {
 
     const { can } = useRolePermissions()
 
@@ -44,12 +44,12 @@ const LeadForm = ({ pipeline, lead, agents, stages, leadsources, categories }) =
         <AppLayout
             headData={{
                 title: `${pipeline?.title} Leads`,
-                button: <Button className={headbuttonclass} type="submit" form="companyForm" disabled={processing}>Save</Button>,
+                button: <Button className={headbuttonclass} type="submit" form="leadForm" disabled={processing}>Save</Button>,
             }}
         >
-            <Head title="Create Company" />
+            <Head title="Create Lead" />
             <div className="w-full lg:w-3/4 bg-white shadow-md p-4 rounded-sm border">
-                <form onSubmit={submit} id="companyForm" className="space-y-4">
+                <form onSubmit={submit} id="leadForm" className="space-y-4">
                     <TextInput
                         label="Title"
                         value={data.title}
@@ -67,16 +67,6 @@ const LeadForm = ({ pipeline, lead, agents, stages, leadsources, categories }) =
                             error={errors.agent_id}
                             onValueChange={(value) => setData('agent_id', value)}
                         />
-
-                        {/* <SelectInput
-                            label="Stage"
-                            placeholder="Select Stage"
-                            options={stages}
-                            keys={{ valuekey: 'id', titlekey: 'title' }}
-                            value={data.stage_id.toString()}
-                            error={errors.stage_id}
-                            onValueChange={(value) => setData('stage_id', value)}
-                        /> */}
 
                         <div>
                             <SearchSelect
@@ -101,9 +91,9 @@ const LeadForm = ({ pipeline, lead, agents, stages, leadsources, categories }) =
                         />
 
                         <MultiSelectInput
-                            label="Category/s"
+                            label="Product/s"
                             keys={{ valuekey: 'id', titlekey: 'title' }}
-                            placeholder="Select Category/s"
+                            placeholder="Select Product/s"
                             options={categories}
                             values={data.category_ids}
                             error={errors.category_ids}
@@ -122,8 +112,5 @@ const LeadForm = ({ pipeline, lead, agents, stages, leadsources, categories }) =
                 </form>
             </div>
         </AppLayout>
-
     );
 };
-
-export default CompanyForm;

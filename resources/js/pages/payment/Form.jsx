@@ -92,7 +92,7 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
         Object.values(data.service_values).forEach(service => {
             const unit_price = parseFloat(service.unit_price) || 0;
             const quantity = parseFloat(service.quantity) || 0;
-            const gstAmt = company.gst_no ? (unit_price * quantity * 0.18) : 0;
+            const gstAmt = company.charge_tax ? (unit_price * quantity * 0.18) : 0;
 
             subtotal += (unit_price * quantity);
             gstSubtotal += gstAmt;
@@ -131,7 +131,7 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
 
     const submit = (e) => {
         e.preventDefault();
-        if (grandTotal > pendingCredits) {
+        if (company.credit_limit > 0 && (grandTotal - data.amount_paid) > pendingCredits) {
             // alert('Company does not have enough pending credits.');
             setOpenModal(true);
             return
@@ -213,8 +213,8 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
 
                             {servicelist?.map((service) => {
                                 const values = data.service_values[service.id] || { quantity: 0, unit_price: 0, extra_quantity: 0 };
-                                const gstAmt = company.gst_no ? (values.unit_price * values.quantity * 0.18).toFixed(2) : '-';
-                                const total = company.gst_no
+                                const gstAmt = company.charge_tax ? (values.unit_price * values.quantity * 0.18).toFixed(2) : '-';
+                                const total = company.charge_tax
                                     ? (parseFloat(values.unit_price) * parseFloat(values.quantity) + parseFloat(gstAmt)).toFixed(2)
                                     : (parseFloat(values.unit_price) * parseFloat(values.quantity)).toFixed(2);
 
@@ -248,7 +248,7 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
                                 <p>Subtotal</p>
                                 <p></p>
                                 <p></p>
-                                <p>{company.gst_no ? gstSubtotal : '-'}</p>
+                                <p>{company.charge_tax ? gstSubtotal : '-'}</p>
                                 <p>{grandTotal}</p>
                                 <p></p>
                             </div>

@@ -2,9 +2,12 @@ import { router, usePage } from "@inertiajs/react";
 import { PenIcon, CheckIcon, ChevronDownIcon, LoaderIcon, LoaderCircleIcon } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import useRolePermissions from "@/lib/permissionutils";
 
 export default function Agent() {
     const { leadid, agent, salesagents } = usePage().props;
+
+    const { can } = useRolePermissions()
 
     const [editing, setEditing] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -28,7 +31,7 @@ export default function Agent() {
                 data: {
                     agent_id: selectedAgent.id,
                 },
-                only: ['agent','flash'],
+                only: ['agent', 'flash'],
                 preserveState: true,
                 preserveScroll: true,
                 onFinish: () => {
@@ -115,7 +118,7 @@ export default function Agent() {
                     </AnimatePresence>
                 </div>
 
-                {!editing && (
+                {can('edit-lead') && !editing && (
                     <div
                         className="ml-4 rounded-full p-2 transition-all hover:bg-gray-200 cursor-pointer hidden group-hover:block"
                         onClick={handleEditClick}

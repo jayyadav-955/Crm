@@ -3,10 +3,8 @@ import { useContext } from 'react';
 import { AppContext } from '@/context/ContextProvider';
 import DataTable from '@/components/DataTable';
 import AppLayout from '@/layouts/app-layout';
-import { headbuttonclass } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { CreditCardIcon } from 'lucide-react';
 import useRolePermissions from '@/lib/permissionutils';
+import { status } from '@/lib/utils';
 
 export default function Index() {
     const { can } = useRolePermissions();
@@ -21,8 +19,6 @@ export default function Index() {
         setOpenAlertWarn(true)
     };
 
-    const columns = can('create-payment') ? ['Name', 'Email', 'Phone', 'City', 'Website', 'Payment +'] : ['Name', 'Email', 'Phone', 'City', 'Website']
-
     return (
         <AppLayout
             headData={{
@@ -34,7 +30,11 @@ export default function Index() {
             <DataTable
                 dataurl={route('payment.fetch')}
                 tableid="payment_table"
-                columns={['Company Name', 'Service', 'Platform', 'Approval Status', 'Payment Type', 'Total Amount', 'Amount Pending', 'Payment Status','Created At']}
+                columns={['Company Name', 'Service', 'Platform', 'Approval Status', 'Payment Type', 'Total Amount', 'Amount Pending', 'Payment Status', 'Created At']}
+
+                filters={[
+                    { name: 'accounts_status', options: status, keys: { valuekey: 'value', titlekey: 'label' }, title: 'Approval Status', type: 'select' },
+                ]}
 
                 rows={[
                     { accessorKey: "Company Name", cell: (order) => <Link href={route('payment.show', order.id)}>{order.company.company_name}</Link> },

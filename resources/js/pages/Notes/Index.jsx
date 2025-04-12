@@ -11,30 +11,37 @@ import {
 } from '@/components/ui/pagination';
 import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
-import { Head } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import axios from 'axios';
+import { Pencil, PinIcon } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
 import NoteForm from './Form';
-import { Pencil } from 'lucide-react';
 
-export default function Index({ filters = [] }) {
-
+export default function Index({ pinnedNotes }) {
     const [isExpanded, setIsExpanded] = useState(false);
-    const [note, setNote] = useState({ title: "", content: "" });
 
-    const handleExpand = () => setIsExpanded(true);
+    const { data, setData, post, processing, errors, reset, setError } = useForm({
+        title: '',
+        description: '',
+        notefile: '',
+    });
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setNote((prev) => ({ ...prev, [name]: value }));
+    const submit = (e) => {
+        e.preventDefault();
+        post(route('note.store'), {
+            onSuccess: (page) => {
+                if (page.props.flash.success) {
+                    reset();
+                    setIsExpanded(false);
+                    fetchNotes();
+                }
+            },
+        });
     };
 
-    const handleClose = () => {
-        // Here you can add logic to save the note (e.g., send to backend)
-        console.log("Note saved:", note);
-
-        // Reset
-        setNote({ title: "", content: "" });
+    const handleClose = (e) => {
+        e.preventDefault()
+        reset();
         setIsExpanded(false);
     };
 
@@ -42,14 +49,13 @@ export default function Index({ filters = [] }) {
     const [notes, setNotes] = useState([]);
     const [editingNote, setEditingNote] = useState('');
 
-    const addNote = () => {
-        setEditingNote('');
-        setOpenModal(true);
-    };
-
     const editNote = (note) => {
         setEditingNote(note);
         setOpenModal(true);
+    };
+
+    const pinNote = (noteId) => {
+        router.get(route('note.pin', noteId));
     };
 
     const fetchNotes = async () => {
@@ -87,70 +93,93 @@ export default function Index({ filters = [] }) {
                 <NoteForm note={editingNote} fetchNotes={fetchNotes} />
             </Modal>
 
-            <div className="w-full max-w-lg mx-auto">
-                <div className="bg-white p-4 rounded-2xl shadow-md transition-all duration-300">
-                    {isExpanded && (
-                        <input
-                            name="title"
-                            value={note.title}
-                            onChange={handleChange}
-                            placeholder="Title"
-                            className="w-full mb-2 text-lg font-semibold outline-none"
+            <div className="mx-auto mb-3 w-full max-w-lg">
+                <form onSubmit={submit}>
+                    <div className="rounded-2xl bg-white p-4 shadow-md transition-all duration-300">
+                        {isExpanded && (
+                            <input
+                                name="title"
+                                value={data.title}
+                                onChange={(e) => setData('title', e.target.value)}
+                                placeholder="Title"
+                                className="mb-2 w-full text-lg font-semibold outline-none"
+                                maxLength={50}
+                            />
+                        )}
+                        <textarea
+                            name="content"
+                            value={data.description}
+                            onChange={(e) => setData('description', e.target.value)}
+                            onFocus={() => setIsExpanded(true)}
+                            placeholder="Take a note..."
+                            rows={isExpanded ? 3 : 1}
+                            className="w-full resize-none text-gray-800 outline-none placeholder:text-gray-500"
+                            maxLength={1000}
                         />
-                    )}
-                    <textarea
-                        name="content"
-                        value={note.content}
-                        onChange={handleChange}
-                        onFocus={handleExpand}
-                        placeholder="Take a note..."
-                        rows={isExpanded ? 3 : 1}
-                        className="w-full resize-none outline-none text-gray-800 placeholder:text-gray-500"
-                    />
-                    {isExpanded && (
-                        <div className="flex justify-end mt-2">
-                            <button
-                                onClick={handleClose}
-                                className="text-sm text-blue-600 font-medium hover:underline"
-                            >
-                                Close
-                            </button>
-                        </div>
-                    )}
-                </div>
+                        {isExpanded && (
+                            <div className="space-x-2 mt-2 flex justify-end">
+                                <button onClick={handleClose} className="text-sm font-medium text-red-600 hover:underline">
+                                    Close
+                                </button>
+                                <button className="text-sm font-medium text-blue-600 hover:underline">
+                                    Submit
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </form>
             </div>
 
-            {/* Notes Grid (Google Keep Style) */}
-            <div
-                className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4"
-                style={{ gridAutoRows: "auto" }}
-            >
-                {notes?.items?.map((note) => (
-                    <div
-                        key={note.id}
-                        className="group relative cursor-pointer rounded-xl bg-yellow-100 p-4 shadow-sm transition duration-200 hover:shadow-md"
-                    >
-                        {/* Edit icon shown on hover */}
-                        <div className="absolute top-2 right-2 hidden group-hover:block">
-                            <button onClick={() => editNote(note)} className="p-1">
-                                <Pencil className="text-yellow-900" size={18} />
-                            </button>
+            {/* pinnedNotes */}
+            <div>
+                <div className="inline-block rounded bg-blue-200 px-2 py-0.5 text-xs font-semibold text-blue-500">Pinned</div>
+            </div>
+
+            <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 p-4">
+                {pinnedNotes?.map((note) => (
+                    <div key={note.id} className="group break-inside-avoid relative rounded-2xl bg-blue-100 p-4 shadow-sm transition-all duration-200 hover:shadow-md">
+                        <div className="flex flex-col gap-2">
+                            <h3 className="text-lg font-semibold text-blue-950">{note.title}</h3>
+                            <p className="break-all text-gray-700">{note.description}</p>
                         </div>
 
-                        <h3 className="text-lg font-semibold">{note.title}</h3>
-                        <p className="mt-1 text-gray-700">{note.description}</p>
+                        {/* Icons container */}
+                        <div className="absolute top-2 right-2 flex gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+                            <button onClick={() => pinNote(note.id)} className="rounded-full bg-yellow-100 p-1 shadow hover:bg-yellow-200">
+                                <PinIcon className="text-yellow-800" fill="currentColor" size={18} />
+                            </button>
+                            <button onClick={() => editNote(note)} className="rounded-full bg-yellow-100 p-1 shadow hover:bg-yellow-200">
+                                <Pencil className="text-yellow-800" size={18} />
+                            </button>
+                        </div>
                     </div>
                 ))}
             </div>
 
-            {/* <div>
-                <button
-                    className="fixed right-6 bottom-6 rounded-full bg-blue-600 p-4 text-white shadow-lg transition duration-200 hover:bg-blue-500"
-                    onClick={() => addNote()}
-                >
-                    ➕
-                </button>
-            </div> */}
+            <div>
+                <div className="inline-block rounded bg-blue-200 px-2 py-0.5 text-xs font-semibold text-blue-500">Others</div>
+            </div>
+            {/* Other Notes */}
+            <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 p-4">
+                {notes?.items?.map((note) => (
+                    <div key={note.id} className="group break-inside-avoid relative rounded-2xl bg-blue-100 p-4 shadow-sm transition-all duration-200 hover:shadow-md">
+                        <div className="flex flex-col gap-2">
+                            <h3 className="text-lg font-semibold text-blue-950">{note.title}</h3>
+                            <p className="break-all text-gray-700">{note.description}</p>
+                        </div>
+
+                        {/* Icons container */}
+                        <div className="absolute top-2 right-2 flex gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+                            <button onClick={() => pinNote(note.id)} className="rounded-full bg-yellow-100 p-1 shadow hover:bg-yellow-200">
+                                <PinIcon className="text-yellow-800" size={18} />
+                            </button>
+                            <button onClick={() => editNote(note)} className="rounded-full bg-yellow-100 p-1 shadow hover:bg-yellow-200">
+                                <Pencil className="text-yellow-800" size={18} />
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
 
             {notes?.pagination && (
                 <div className="flex items-center justify-end space-x-2">

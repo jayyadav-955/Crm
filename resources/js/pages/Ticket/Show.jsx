@@ -8,15 +8,15 @@ import Agent from './components/Agent';
 import Note from './components/Note';
 import Stage from './components/Stage';
 
-export default function Show({ lead, model_type }) {
+export default function Show({ ticket, model_type }) {
 
     return (
         <AppLayout
             headData={{
-                title: lead.title,
+                title: ticket.subject,
             }}
         >
-            <Head title={lead.title} />
+            <Head title={ticket.subject} />
 
             <div className="flex flex-col gap-4 lg:flex-row">
                 <div className="flex-1 space-y-4">
@@ -26,21 +26,16 @@ export default function Show({ lead, model_type }) {
                             <div className="md:flex md:items-center md:justify-between">
                                 <div className="min-w-0 flex-1">
                                     <h1 className="text-2xl leading-7 font-bold text-gray-900 sm:truncate">
-                                        {lead.company.company_name}
+                                        {ticket.company.company_name}
                                     </h1>
                                     <div className="mt-1 flex flex-col sm:mt-0 sm:flex-row sm:flex-wrap sm:space-x-6">
                                         <div className="mt-2 flex items-center space-x-2 text-sm text-gray-500">
                                             <MapPin size={16} />
-                                            <span>{lead.company.city_state?.district}</span>
-                                        </div>
-                                        <div className="mt-2 flex items-center text-sm text-gray-500">
-                                            <span className="inline-flex rounded-full bg-green-100 px-2 text-xs leading-5 font-semibold text-green-800">
-                                                Hot Lead
-                                            </span>
+                                            <span>{ticket.company.city_state?.district}</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="mt-5 flex lg:mt-0 lg:ml-4">
+                                {/* <div className="mt-5 flex lg:mt-0 lg:ml-4">
                                     <span className="ml-3 hidden sm:block">
                                         <button
                                             type="button"
@@ -68,40 +63,27 @@ export default function Show({ lead, model_type }) {
                                             <span>Convert to Deal</span>
                                         </button>
                                     </span>
-                                </div>
+                                </div> */}
                             </div>
                         </div>
                     </div>
                     {/* company details */}
 
-                    {/* lead details opened */}
+                    {/* ticket details opened */}
                     <div className="rounded-md bg-white shadow">
                         <div className="border-b px-6 py-4">
-                            <h2 className="text-xl font-bold text-gray-800">Lead Information</h2>
+                            <h2 className="text-xl font-bold text-gray-800">Ticket Information</h2>
                         </div>
 
                         <div className="px-6 py-2">
                             {[
-                                { 'Title': lead.title },
-                                { 'Contact Person': lead.company.cp_name },
-                                { 'Email': lead.company.email },
-                                { 'Phone': lead.company.phone },
-                                { 'Source': lead.source?.title },
-                                { 'Description': <p>{lead.description}</p> },
-                                {
-                                    'Services': (
-                                        <div className="gap-2">
-                                            {lead.categories.map((item, index) => (
-                                                <div key={index} className="flex items-center justify-between py-2 gap-4">
-                                                    <div className="rounded bg-gray-100 px-2 py-0.5">
-                                                        {item.title}
-                                                    </div>
-                                                    <button className="text-sm text-blue-500 hover:underline">Create Ticket</button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ),
-                                },
+                                { 'Subject': ticket.subject },
+                                { 'Contact Person': ticket.company.cp_name },
+                                { 'Email': ticket.company.email },
+                                { 'Phone': ticket.company.phone },
+                                { 'Source': ticket.source?.title },
+                                { 'Description': <p>{ticket.description}</p> },
+                                { 'Service': <p>{ticket.service.title}</p> },
                             ].map((item, index) => {
                                 const key = Object.keys(item)[0];
                                 const value = item[key];
@@ -114,10 +96,10 @@ export default function Show({ lead, model_type }) {
                             })}
                         </div>
                     </div>
-                    {/* lead details closed */}
+                    {/* ticket details closed */}
 
                     <WhenVisible data="notes" lazy>
-                        <Note notes={lead.notes} />
+                        <Note notes={ticket.notes} />
                     </WhenVisible>
                 </div>
 

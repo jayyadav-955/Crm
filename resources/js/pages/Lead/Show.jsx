@@ -1,14 +1,54 @@
 import Modal from '@/components/Modal';
 import AppLayout from '@/layouts/app-layout';
-import { Head, WhenVisible } from '@inertiajs/react';
-import { Check, Mail, MapPin, Phone } from 'lucide-react';
-import { useState } from 'react';
-import NoteForm from '../Notes/Form';
+import { Head, Link, router, WhenVisible } from '@inertiajs/react';
+import { Check, Mail, MapPin, PenIcon, Phone } from 'lucide-react';
+import { useContext, useState } from 'react';
 import Agent from './components/Agent';
 import Note from './components/Note';
 import Stage from './components/Stage';
+import LeadEdit from './Edit';
+import { AppContext } from '@/context/ContextProvider';
+import useRolePermissions from '@/lib/permissionutils';
+import { motion, AnimatePresence } from 'framer-motion';
 
-export default function Show({ lead, model_type }) {
+export default function Show({ lead, leadsources, categories }) {
+
+    const { setOpenModal } = useContext(AppContext)
+
+    const { can } = useRolePermissions();
+
+    const editLead = () => {
+        setOpenModal(true)
+    }
+
+    const [expanded, setExpanded] = useState(false);
+
+    const typeOptions = [
+        { value: 'Hot', color: 'bg-red-100 text-red-800' },
+        { value: 'Warm', color: 'bg-yellow-100 text-yellow-800' },
+        { value: 'Cold', color: 'bg-blue-100 text-blue-800' },
+    ];
+
+    const currentType = typeOptions.find((opt) => opt.value === lead.type);
+    const otherTypes = typeOptions.filter((opt) => opt.value !== lead.type);
+
+    const handleSelect = (type) => {
+        if (type != lead.type) {
+            // setProcessing(true)
+            router.visit(route('lead.typeupdate', lead.id), {
+                method: 'patch',
+                data: {
+                    type: type,
+                },
+                only: ['lead','flash'],
+                preserveState: true,
+                preserveScroll: true,
+                onFinish: () => {
+                    setExpanded(false);
+                },
+            })
+        }
+    };
 
     return (
         <AppLayout
@@ -17,6 +57,14 @@ export default function Show({ lead, model_type }) {
             }}
         >
             <Head title={lead.title} />
+
+            <Modal title="Edit Lead">
+                <WhenVisible data={['leadsources', 'categories']} buffer={500} fallback={
+                    <div>Loading...</div>
+                }>
+                    <LeadEdit lead={lead} />
+                </WhenVisible>
+            </Modal>
 
             <div className="flex flex-col gap-4 lg:flex-row">
                 <div className="flex-1 space-y-4">
@@ -33,14 +81,43 @@ export default function Show({ lead, model_type }) {
                                             <MapPin size={16} />
                                             <span>{lead.company.city_state?.district}</span>
                                         </div>
-                                        <div className="mt-2 flex items-center text-sm text-gray-500">
-                                            <span className="inline-flex rounded-full bg-green-100 px-2 text-xs leading-5 font-semibold text-green-800">
-                                                Hot Lead
-                                            </span>
+                                        <div className="mt-2 relative text-sm w-40">
+                                            <div className="flex items-center space-x-2">
+                                                <motion.button
+                                                    layout
+                                                    onClick={() => setExpanded((prev) => !prev)}
+                                                    className={`px-2 py-1 rounded-full text-xs font-semibold border ${currentType?.color} border-transparent cursor-pointer`}
+                                                >
+                                                    {currentType?.value}
+                                                </motion.button>
+                                            </div>
+
+                                            <AnimatePresence>
+                                                {expanded && (
+                                                    <motion.div
+                                                        key="options"
+                                                        initial={{ opacity: 0, x: 20 }}
+                                                        animate={{ opacity: 1, x: 0 }}
+                                                        exit={{ opacity: 0, x: 20 }}
+                                                        transition={{ duration: 0.2 }}
+                                                        className="absolute top-10 left-0 z-10 flex space-x-2 bg-white p-2 rounded-lg shadow"
+                                                    >
+                                                        {otherTypes.map((opt) => (
+                                                            <button
+                                                                key={opt.value}
+                                                                onClick={() => handleSelect(opt.value)}
+                                                                className={`px-3 py-1 rounded-full text-xs font-semibold border ${opt.color} border-transparent hover:brightness-90 transition`}
+                                                            >
+                                                                {opt.value}
+                                                            </button>
+                                                        ))}
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="mt-5 flex lg:mt-0 lg:ml-4">
+                                {/* <div className="mt-5 flex lg:mt-0 lg:ml-4">
                                     <span className="ml-3 hidden sm:block">
                                         <button
                                             type="button"
@@ -68,7 +145,8 @@ export default function Show({ lead, model_type }) {
                                             <span>Convert to Deal</span>
                                         </button>
                                     </span>
-                                </div>
+                                </div> */}
+                                {can('edit-lead') && <button onClick={editLead} className="text-blue-500"><PenIcon size={18} /></button>}
                             </div>
                         </div>
                     </div>
@@ -96,7 +174,8 @@ export default function Show({ lead, model_type }) {
                                                     <div className="rounded bg-gray-100 px-2 py-0.5">
                                                         {item.title}
                                                     </div>
-                                                    <button className="text-sm text-blue-500 hover:underline">Create Ticket</button>
+
+                                                    <Link href={route('ticket.lead')} method="get" data={{ 'lead': lead.id, 'service': item.id }} className="text-sm text-blue-500 hover:underline">Create Ticket</Link>
                                                 </div>
                                             ))}
                                         </div>
@@ -130,6 +209,6 @@ export default function Show({ lead, model_type }) {
                     </div>
                 </div>
             </div>
-        </AppLayout>
+        </AppLayout >
     );
 }

@@ -1,13 +1,13 @@
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { useContext, useState } from 'react';
-import { File } from 'lucide-react';
 import Modal from '@/components/Modal';
 import { Button } from '@/components/ui/button';
 import { AppContext } from '@/context/ContextProvider';
-import ServiceForm from './ServiceForm';
+import ServiceForm from './component/ServiceForm';
 import TableCard from '@/components/TableCard';
 import Status from '@/components/Status';
+import Documents from './component/Documents';
 
 export default function Show({ company }) {
 
@@ -39,9 +39,7 @@ export default function Show({ company }) {
             }}
         >
             <Head title="Company Details" />
-            <Modal title='Service'>
-                <ServiceForm service={service} />
-            </Modal>
+
             <div className="rounded-lg shadow-md">
                 {/* Tab Buttons */}
                 <div className="flex border-b">
@@ -113,6 +111,10 @@ export default function Show({ company }) {
                                 <p>{company.cp_name}</p>
                             </div>
                             <div>
+                                <h2 className="text-lg font-semibold">Charge Tax?</h2>
+                                <p>{company.charge_tax ? 'Yes' : 'No'}</p>
+                            </div>
+                            <div>
                                 <h2 className="text-lg font-semibold">Credit Limit:</h2>
                                 <p>₹ {company.credit_limit}/-</p>
                             </div>
@@ -149,50 +151,7 @@ export default function Show({ company }) {
                     )}
 
                     {activeTab === 'documents' && (
-
-                        // <div>
-                        //     <div className="flex justify-between mb-2">
-                        //         <h3 className="text-lg font-bold">Documents</h3>
-                        //         <Button onClick={() => addService()}>Add</Button>
-                        //     </div>
-                        //     <TableCard
-                        //         columns={['Title', 'Document Id', 'Document File']}
-                        //         data={company.services}
-                        //         path="company.service"
-                        //         rows={[
-                        //             { cell: (service) => service.category?.title },
-                        //             { cell: (service) => service.platform?.link },
-                        //             { cell: (service) => service.username }
-                        //         ]}
-                        //         action={{
-                        //             edit: (service) => { editService(service) }
-                        //         }}
-                        //     />
-                        // </div>
-                        <div className="grid grid-cols-2 gap-4 items-center">
-                            <div>
-                                <h2 className="text-lg font-semibold">GST No:</h2>
-                                <p>{company.gst_no}</p>
-                            </div>
-                            <div>
-                                {company.attachments?.gst_certificates?.url && <a href={company.attachments?.gst_certificates?.url} target='_blank' className="text-primary"><File /></a>}
-                            </div>
-
-                            <div>
-                                <h2 className="text-lg font-semibold">Aadhar No:</h2>
-                                <p>{company.aadhar_no}</p>
-                            </div>
-                            <div>
-                                {company.attachments?.aadhar_cards?.url && <a href={company.attachments?.aadhar_cards?.url} target='_blank' className="text-primary"><File /></a>}
-                            </div>
-                            <div>
-                                <h2 className="text-lg font-semibold">PAN No:</h2>
-                                <p>{company.pan_no}</p>
-                            </div>
-                            <div>
-                                {company.attachments?.pan_cards?.url && <a href={company.attachments?.pan_cards?.url} target='_blank' className="text-primary"><File /></a>}
-                            </div>
-                        </div>
+                        <Documents company={company} />
                     )}
 
                     {activeTab === 'services' && (
@@ -201,6 +160,9 @@ export default function Show({ company }) {
                                 <h3 className="text-lg font-bold">Services</h3>
                                 <Button size="sm" onClick={() => addService()}>Add</Button>
                             </div>
+                            <Modal title='Service'>
+                                <ServiceForm service={service} />
+                            </Modal>
                             <TableCard
                                 columns={['Name', 'Platform', 'Username', 'Status']}
                                 data={company.services}

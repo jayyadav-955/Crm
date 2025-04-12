@@ -4,36 +4,27 @@ import { AppContext } from '@/context/ContextProvider';
 import useRolePermissions from '@/lib/permissionutils';
 import { useForm } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
-import { Image, UserPlus } from 'lucide-react';
 import { useContext, useState } from 'react';
 
 const NoteForm = ({ note, model_type, model_id, fetchNotes }) => {
-
     const { can } = useRolePermissions();
 
     const { setOpenModal } = useContext(AppContext);
 
     const [showCollaborator, setShowCollaborator] = useState(false);
 
-    const { data, setData, post, put, processing, errors, setError } = useForm({
-        model_type: model_type,
-        model_id: model_id,
+    const { data, setData, put, processing, errors, setError } = useForm({
         title: note?.title || '',
         description: note?.description || '',
         pinned: Boolean(note?.pinned) || false,
         notefile: note?.notefile || '',
     });
 
-    const conditions = {
-        title: { required: true, maxLength: 50 },
-        description: { required: true },
-    };
-
     const addCollaborator = (e) => {
         e.preventDefault();
         // Add logic to add collaborator
-        console.log("Collaborator added:", e.target.value);
-    }
+        console.log('Collaborator added:', e.target.value);
+    };
 
     const handleFileChange = (e, fieldName) => {
         const file = e.target.files[0];
@@ -73,52 +64,44 @@ const NoteForm = ({ note, model_type, model_id, fetchNotes }) => {
 
     const submit = (e) => {
         e.preventDefault();
-        if (note) {
-            put(route('note.update', note.id), {
-                onSuccess: (page) => {
-                    if (page.props.flash.success) {
-                        fetchNotes();
-                        setOpenModal(false);
-                    }
-                },
-            });
-        } else {
-            post(route('note.store'), {
-                onSuccess: (page) => {
-                    if (page.props.flash.success) {
-                        setOpenModal(false);
-                    }
-                },
-            });
-        }
+        put(route('note.update', note.id), {
+            onSuccess: (page) => {
+                if (page.props.flash.success) {
+                    fetchNotes();
+                    setOpenModal(false);
+                }
+            },
+        });
     };
 
     return (
         <form onSubmit={submit}>
             <div className="space-y-2">
-                <div className="bg-white border p-4 rounded-2xl transition-all duration-300">
+                <div className="rounded-2xl border bg-white p-4 transition-all duration-300">
                     <input
                         name="title"
                         value={data.title}
                         onChange={(e) => setData('title', e.target.value)}
                         placeholder="Title"
-                        className="w-full mb-2 text-lg font-semibold outline-none"
+                        maxLength={50}
+                        className="mb-2 w-full text-lg font-semibold outline-none"
                     />
                     <textarea
                         name="description"
                         value={data.description}
                         onChange={(e) => setData('description', e.target.value)}
                         rows={5}
-                        className="w-full resize-none outline-none text-gray-800 placeholder:text-gray-500"
+                        maxLength={1000}
+                        className="w-full resize-none text-gray-800 outline-none placeholder:text-gray-500"
                     />
-                    <div className="flex justify-between items-center mt-3">
+                    <div className="mt-3 flex items-center justify-between">
                         <div className="flex space-x-3 text-gray-500">
                             {/* <button className="hover:text-black" onClick={() => setShowCollaborator((prev) => !prev)}>
                                 <UserPlus size={18} />
                             </button> */}
-                            <button className="hover:text-black">
+                            {/* <button className="hover:text-black">
                                 <Image size={18} />
-                            </button>
+                            </button> */}
                             {/* <button className="hover:text-black">
                                 <BellPlus size={18} />
                             </button> */}

@@ -87,7 +87,6 @@ const Form = ({ service, categories }) => {
         </form>
     )
 }
-
 export default function Service({ services, categories }) {
 
     const { setOpenModal } = useContext(AppContext)

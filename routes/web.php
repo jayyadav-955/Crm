@@ -49,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/roles/assign', [RoleController::class, 'assign'])->name('roles.assign');
     });
 
+    Route::get('/users/fetch', [UserController::class, 'fetch'])->name("users.fetch")->middleware('permission:users-management');
     Route::resource('users', UserController::class)->middleware('permission:users-management');
 
     Route::inertia('/configuration', 'configuration/Index');
@@ -101,6 +102,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     $extendedResource('ticket', TicketController::class);
     // Tickets
 
+    Route::get('/note/{note_id}/pin', [NoteController::class, 'pin'])->name('note.pin');
     $extendedResource('note', NoteController::class);
 
     $extendedResource('task', TaskController::class, ['fetch', 'index', 'show']);

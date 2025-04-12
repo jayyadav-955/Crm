@@ -11,17 +11,34 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class UserController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+
+    public function fetch(Request $request)
+    {
+        $perPage = $request->input('perpage', 10);
+  
+        $users = QueryBuilder::for(User::class)
+        ->allowedFilters([
+            AllowedFilter::partial('search','name'),
+            AllowedFilter::exact('team','team_id'),
+            AllowedFilter::exact('role','roles.id'),
+        ])->with(['team:id,name','roles:id,name', 'manager:id,name']);
+ 
+        return response()->json(paginateResponse($users, $perPage));
+    }
+
     public function index()
     {
         $roles = NewRole::get();
-        $users = User::with(['team:id,name','roles:id,name', 'manager:id,name'])->get();
-        return Inertia::render('configuration/User/Index', compact('roles', 'users'));
+        $teams = Team::select('id', 'name')->get();
+        return Inertia::render('configuration/User/Index', compact('teams','roles'));
     }
 
     public function create()
@@ -56,7 +73,7 @@ class UserController extends Controller
                 'status' => $request->status,
                 'password' => Hash::make($request->password),
             ]);
-            return ResponseService::successRedirectResponse('users.index', 'userStore');
+            return ResponseService::successRedirectResponse('users.index', null, 'userStore');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }
@@ -98,7 +115,7 @@ class UserController extends Controller
                     : $user->password,
             ]);
 
-            return ResponseService::successRedirectResponse('users.index', 'userUpdate');
+            return ResponseService::successRedirectResponse('users.index', null, 'userUpdate');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }

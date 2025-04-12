@@ -6,11 +6,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class LeadTimeline extends Model
+class Timeline extends Model
 {
     use HasFactory;
-
-    protected $table = 'lead_timeline';
 
     protected $fillable = [
         'id',

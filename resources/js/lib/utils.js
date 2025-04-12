@@ -13,6 +13,13 @@ export const capitalize = (s) => {
     return s && String(s[0]).toUpperCase() + String(s).slice(1);
 };
 
+export const document_types = [
+    { value: 'aadhar', label: 'Aadhar' },
+    { value: 'pan', label: 'Pan' },
+    { value: 'gst', label: 'GST' },
+    { value: 'dlt', label: 'DLT' }
+];
+
 export const payment_types = [
     { value: 'prepaid', label: 'Prepaid' },
     { value: 'postpaid', label: 'Postpaid' },

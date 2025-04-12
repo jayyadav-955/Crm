@@ -21,11 +21,16 @@ class Transaction extends Model implements HasMedia
 
     protected $hidden = ['media'];
 
-    protected $appends = ['screen_shot','invoice'];
+    protected $appends = ['screen_shot', 'invoice'];
 
     public function payments()
     {
-        return $this->belongsToMany(Order::class, 'order_transaction', 'transaction_id', 'payment_id');
+        return $this->belongsToMany(Order::class, 'order_transaction', 'transaction_id', 'order_id');
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(Bank::class);
     }
 
     protected function getScreenShotAttribute()
@@ -58,5 +63,12 @@ class Transaction extends Model implements HasMedia
         }
 
         return $media;
+    }
+
+    public function scopeSearch($query, $search)
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('transaction_id', 'like', "%{$search}%");
+        });
     }
 }

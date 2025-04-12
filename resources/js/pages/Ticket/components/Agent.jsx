@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Agent() {
-    const { leadid, agent, salesagents } = usePage().props;
+    const { ticketid, agent, supportagents } = usePage().props;
 
     const [editing, setEditing] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -23,7 +23,7 @@ export default function Agent() {
 
         if (agent.id != selectedAgent.id) {
             setProcessing(true)
-            router.visit(route('lead.agentupdate', leadid), {
+            router.visit(route('ticket.agentupdate', ticketid), {
                 method: 'patch',
                 data: {
                     agent_id: selectedAgent.id,
@@ -82,7 +82,7 @@ export default function Agent() {
                                             transition={{ duration: 0.15 }}
                                             className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                                         >
-                                            {salesagents.map((sa) => (
+                                            {supportagents.map((sa) => (
                                                 <li
                                                     key={sa.id}
                                                     onClick={() => handleSelect(sa)}

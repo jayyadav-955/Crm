@@ -11,15 +11,27 @@ use App\Models\Stage;
 use App\Models\User;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
-class LeadController extends Controller
+class LeadController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            'auth',
+            new Middleware('permission:list-lead|create-lead|edit-lead|delete-lead', only: ['index', 'fetch', 'show']),
+            new Middleware('permission:create-lead', only: ['create', 'store']),
+            new Middleware('permission:edit-lead', only: ['agentupdate','stageupdate','update','note']),
+            new Middleware('permission:delete-lead', only: ['destroy']),
+        ];
+    }
     public function fetch(Request $request, $pipeline_id)
     {
-        // $user = Auth::user();
         $perPage = $request->input('perpage', 10);
 
         $leads = QueryBuilder::for(Lead::class)
@@ -35,6 +47,11 @@ class LeadController extends Controller
                 'source:id,title',
                 'categories:id,title',
             ]);
+
+        if (!cando('list-lead-others')) {
+            $userid = Auth::id();
+            $leads->where('agent_id', $userid);
+        }
 
         return response()->json(paginateResponse($leads, $perPage));
     }
@@ -52,13 +69,13 @@ class LeadController extends Controller
     {
         $pipeline = Pipeline::where('slug', $slug)->firstOrFail();
 
-        $agents = User::where('team_id', config('services.teams.sales_team_id'))->get();
+        $agents = User::where('team_id', config('services.ids.teams.sales'))->get();
         $leadsources = LeadSource::select('id', 'title')->get();
         $stages = Stage::select('id', 'pipeline_id', 'title', 'type')->where('pipeline_id', $pipeline->id)->where('type', 'open')->get();
 
         $categories = Category::select('id', 'title')->get();
 
-        return Inertia::render('Lead/Form', compact('pipeline', 'agents', 'stages', 'leadsources', 'categories'));
+        return Inertia::render('Lead/Create', compact('pipeline', 'agents', 'stages', 'leadsources', 'categories'));
     }
 
     /**
@@ -95,7 +112,7 @@ class LeadController extends Controller
 
             $lead->categories()->sync($request->category_ids);
 
-            ResponseService::successResponse('leadStore');
+            return ResponseService::successRedirectResponse('lead.show', $lead->id, 'leadStore');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }
@@ -104,8 +121,12 @@ class LeadController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Lead $lead)
+    public function show($lead_id)
     {
+        // $user=User::find(1);
+        // Notification::send($user, new UserNotification( "New Order has been created.","yiyu" ));
+        $lead = Lead::findByPermission($lead_id);
+
         return Inertia::render('Lead/Show', [
             'leadid' => Inertia::always($lead->id),
             'lead' => fn() => $lead->load([
@@ -117,31 +138,24 @@ class LeadController extends Controller
             ]),
             'agent' => fn() => $lead->agent()->select('id', 'name')->first(),
             'stage' => fn() => $lead->stage()->select('id', 'title', 'indexno')->first(),
-            'notes' => Inertia::lazy(fn() => $lead->notes),
+            'notes' => Inertia::lazy(fn() => $lead->notes()->latest()->get()),
             'model_type' => get_class($lead),
-            'salesagents' => fn() => User::where('team_id', config('services.teams.sales_team_id'))->get(),
+            'salesagents' => fn() => User::where('team_id', config('services.ids.teams.sales'))->get(),
             'timeline' => fn() => $lead->timeline()->where('field_name', 'stage_id')->get(),
-            'stagelist' => fn() => Stage::select('id', 'pipeline_id', 'indexno', 'title', 'type')->where('pipeline_id', $lead->pipeline_id)->get()
+            'stagelist' => fn() => Stage::select('id', 'pipeline_id', 'indexno', 'title', 'type')->where('pipeline_id', $lead->pipeline_id)->get(),
+            'leadsources' => Inertia::lazy(fn() => LeadSource::select('id', 'title')->get()),
+            'categories' => Inertia::lazy(fn() => Category::select('id', 'title')->get())
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Lead $lead)
-    {
-        //
-    }
-
-    public function agentupdate(Request $request, $leadid)
+    public function agentupdate(Request $request, $lead_id)
     {
         $request->validate([
             'agent_id' => 'required|exists:users,id'
         ]);
-        $lead = Lead::findOrFail($leadid);
-        // if (!$ticket->permissions['canReassign']) {
-        //     abort(403);
-        // }
+
+        $lead = Lead::findByPermission($lead_id);
+
         try {
             $lead->update(['agent_id' => $request->input('agent_id')]);
             return ResponseService::successResponse('agentUpdated');
@@ -150,15 +164,14 @@ class LeadController extends Controller
         }
     }
 
-    public function stageupdate(Request $request, $leadid)
+    public function stageupdate(Request $request, $lead_id)
     {
         $request->validate([
             'stage_id' => 'required|exists:stages,id'
         ]);
-        $lead = Lead::findOrFail($leadid);
-        // if (!$ticket->permissions['canReassign']) {
-        //     abort(403);
-        // }
+
+        $lead = Lead::findByPermission($lead_id);
+
         try {
             $lead->update(['stage_id' => $request->input('stage_id')]);
             return ResponseService::successResponse('stageUpdated');
@@ -166,10 +179,27 @@ class LeadController extends Controller
             return ResponseService::errorResponse($e);
         }
     }
-    // 'model_type'=>'App\Models\Lead',
+
+    public function typeupdate(Request $request, $lead_id)
+    {
+        $request->validate([
+            'type' => 'required|in:Hot,Warm,Cold'
+        ]);
+
+        $lead = Lead::findByPermission($lead_id);
+
+        try {
+            $lead->update(['type' => $request->input('type')]);
+            return ResponseService::successResponse('typeUpdated');
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
+    }
 
     public function note(Request $request)
     {
+        Lead::findByPermission($request->lead_id);
+
         $request->validate([
             'id' => 'nullable|exists:notes,id',
             'lead_id' => 'required|exists:leads,id',
@@ -201,16 +231,45 @@ class LeadController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Lead $lead)
+    public function update(Request $request, $lead_id)
     {
-        //
+        $lead = Lead::findByPermission($lead_id);
+
+        $request->validate([
+            'title' => 'required|string|max:50',
+            'source_id' => 'required|exists:lead_sources,id',
+            'category_ids' => 'required|array',
+            'category_ids.*' => 'exists:categories,id',
+            'description' => 'required|string|max:250',
+        ]);
+
+        try {
+            $lead->update([
+                'title' => $request->title,
+                'source_id' => $request->source_id,
+                'description' => $request->description,
+            ]);
+
+            $lead->categories()->sync($request->category_ids);
+
+            ResponseService::successResponse('leadUpdate');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Lead $lead)
+    public function destroy($lead_id)
     {
-        //
+        $lead = Lead::findByPermission($lead_id);
+
+        try {
+            $lead->delete();
+            ResponseService::successResponse('leadDelete');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
     }
 }

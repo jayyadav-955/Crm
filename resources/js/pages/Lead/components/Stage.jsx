@@ -2,9 +2,12 @@ import { router, usePage } from "@inertiajs/react";
 import { CheckIcon, ChevronDownIcon, LoaderCircleIcon, PenIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import useRolePermissions from "@/lib/permissionutils";
 
 export default function Stage() {
     const { leadid, stage, stagelist, timeline } = usePage().props;
+
+    const { can } = useRolePermissions()
 
     const stageDates = timeline.reduce((acc, entry) => {
         const existing = acc[entry.new_value];
@@ -13,7 +16,6 @@ export default function Stage() {
         }
         return acc;
     }, {});
-
 
     const today = new Date().toISOString().slice(0, 10);
 
@@ -145,18 +147,18 @@ export default function Stage() {
                                     <div className="relative inline-flex items-center gap-2">
                                         <span
                                             className="inline-block rounded-full bg-blue-100 px-4 py-1 text-sm font-medium text-blue-800 cursor-pointer hover:bg-blue-200 transition-all"
-                                            onClick={handleEditClick}
                                         >
                                             {stage?.title}
                                         </span>
-
-                                        <button
-                                            className="hidden group-hover:inline-flex rounded-full p-1 hover:bg-gray-200 transition-all absolute -right-6"
-                                            onClick={handleEditClick}
-                                            aria-label="Edit Stage"
-                                        >
-                                            <PenIcon size={16} className="text-gray-600" />
-                                        </button>
+                                        {can('edit-lead') && (
+                                            <button
+                                                className="hidden group-hover:inline-flex rounded-full p-1 hover:bg-gray-200 transition-all absolute -right-6"
+                                                onClick={handleEditClick}
+                                                aria-label="Edit Stage"
+                                            >
+                                                <PenIcon size={16} className="text-gray-600" />
+                                            </button>
+                                        )}
                                     </div>
                                 )}
                             </motion.div>

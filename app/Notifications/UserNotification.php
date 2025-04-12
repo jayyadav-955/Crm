@@ -26,8 +26,7 @@ class UserNotification extends Notification
     public function toDatabase($notifiable)
     {
         return [
-            'message' => $this->message,
-            'url' => route('notifications.index'),
+            'message' => $this->message
         ];
     }
 }

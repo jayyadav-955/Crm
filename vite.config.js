@@ -10,7 +10,6 @@ export default defineConfig({
             input: [
                 'resources/css/app.css', 
                 'resources/js/app.jsx', 
-                'resources/js/layouts/app/*.jsx'  // Include layouts
             ],
             ssr: 'resources/js/ssr.jsx',
             // refresh: [
