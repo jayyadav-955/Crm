@@ -99,7 +99,7 @@ export function AppSidebar() {
                     permission: hasAnyPermission(['approve-payment']),
                 }
             ],
-            permission: hasAnyPermission(['approve-payment']),
+            permission: hasAnyPermission(['list-payment','approve-payment']),
         }
     ];
     const footerNavItems = [
