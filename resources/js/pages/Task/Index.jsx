@@ -1,16 +1,34 @@
-import DataTable from '@/components/DataTable';
+import Modal from '@/components/Modal';
+import SelectInput from '@/components/SelectInput';
 import { Button } from '@/components/ui/button';
+import {
+    Pagination,
+    PaginationContent,
+    PaginationEllipsis,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from '@/components/ui/pagination';
 import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
 import useRolePermissions from '@/lib/permissionutils';
-import { headbuttonclass, task_status } from '@/lib/utils';
-import { Head, Link } from '@inertiajs/react';
-import { useContext, useState } from 'react';
+import { cn, headbuttonclass, task_status } from '@/lib/utils';
+import { Head } from '@inertiajs/react';
+import { Separator } from '@radix-ui/react-dropdown-menu';
+import axios from 'axios';
+import { FileEditIcon } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
 import TaskForm from './Form';
-import Modal from '@/components/Modal';
 
-export default function Index() {
-    const task_type = route().params.task_type;
+const NewIndex = ({ tasks }) => {
+    // console.log("tasks",tasks);
+    const [taskdata, setTaskdata] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [taskType, setTaskType] = useState('assignor');
+    // const [taskData,setTaskData] = useState([]);
+
+    // console.log('taskType', taskdata);
 
     const { can } = useRolePermissions();
     const { setOpenModal } = useContext(AppContext);
@@ -24,7 +42,7 @@ export default function Index() {
         setOpenModal(true);
     };
 
-    const editTask = (task) => { 
+    const editTask = (task) => {
         setTask(task);
         setOpenModal(true);
     };
@@ -37,54 +55,243 @@ export default function Index() {
         setOpenAlertWarn(true);
     };
 
+    const [parameters, setParameters] = useState({
+        page: 1,
+        perpage: 12,
+        filter: {
+            search: '',
+        },
+        sort: [],
+    });
+
+    useEffect(() => {
+        fetchdata();
+        // console.log('fetchdata items \n', taskdata.items);
+    }, [taskType, parameters]);
+
+    const fetchdata = async (e) => {
+        setLoading(true);
+        try {
+            const response = await axios.get(route('task.fetch', taskType), {
+                params: parameters, // Set per_page to 12
+            });
+            console.log('console \n', response.data);
+            // setTaskdata(response.data.items);
+            setTaskdata(response.data);
+        } catch (error) {
+            console.error('Error fetching Tasks:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const getStatusColorAndLabel = (status) => {
-        const statusObj = task_status.find(item => item.value === status);
-        return statusObj ? { color: statusObj.color, label: statusObj.label } : { color: 'bg-gray-500', label: 'Unknown' }; 
+        const statusObj = task_status.find((item) => item.value === status);
+        return statusObj ? { color: statusObj.color, label: statusObj.label } : { color: 'bg-gray-500', label: 'Unknown' };
+    };
+
+    const taskViews = [
+        {
+            title: 'Created By Me',
+            value: 'assignor',
+        },
+        // {
+        //     title: "Today's Task",
+        //     value:'today'
+        // },
+        // {
+        //     title: 'Delayed Task',
+        //     href: route('task.index', 'overdue'),
+        // },
+        // {
+        //     title: 'This week Task',
+        //     href: route('task.index', 'week'),
+        // },
+        // {
+        //     title: 'This Month Task',
+        //     href: route('task.index', 'month'),
+        // },
+        {
+            title: 'Assigined To Me',
+            value: 'assignee',
+        },
+    ];
+
+    const getTitleByValue = (value) => {
+        const view = taskViews.find((item) => item.value === value);
+        return view ? view.title : 'Unknown';
     };
 
     return (
         <AppLayout
             headData={{
-                title: 'Tasks',
+                title: 'New Tasks',
                 button: (
                     <Button className={headbuttonclass} onClick={() => addTask()}>
-                        Add New
+                        Add New Task
                     </Button>
                 ),
             }}
         >
-            <Head title="Task" />
+            <Head title="New Task page" />
             <Modal title={task ? 'Edit Task' : 'Add Task'}>
-                <TaskForm task={task} />
+                <TaskForm task={task} fetchTasks={fetchdata} />
             </Modal>
-            <DataTable
-                dataurl={route('task.fetch',task_type)}
-                tableid="task_table"
-                columns={['Title','Descrption','Start Time','End Time','Assignee','Assiginor','Status']}
-                rows={[
-                    { accessorKey: 'Title', cell: (task) =>task.title },
-                    { accessorKey: 'Descrption', cell: (task) => task.description },
-                    { accessorKey: 'Start Time', cell: (task) => task.start_time },
-                    { accessorKey: 'End Time', cell: (task) => task.end_time },
-                    { accessorKey: 'Assignee', cell: (task) => task.assignee_user?.name },
-                    { accessorKey: 'Assiginor', cell: (task) => task.assignor_user?.name },
-                    { 
-                        accessorKey: 'Status', 
-                        cell: (task) => {
-                            const { color, label } = getStatusColorAndLabel(task.status);
-                            return (
-                                <div className={`${color} w-20 text-white text-center px-2 py-1 rounded-full text-xs`}>
-                                    {label}
-                                </div>
-                            );
-                        }
-                    },
-                ]}
-                action={{
-                    edit: (task) => { editTask(task) },
-                    delete: (task) => { deleteTask(task) },
-                }}
-            />
+            {/* New div for displaying task filters */}
+            <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-2">
+                <div className="cols-1 space-y-2 rounded rounded-xl border border-gray-200 bg-white p-6 shadow-md">
+                    <aside className="w-full max-w-xl lg:w-40">
+                        <nav className="flex flex-col space-y-1 space-x-0">
+                            {taskViews.map((item) => (
+                                <Button
+                                    key={item.value}
+                                    size="sm"
+                                    variant="ghost"
+                                    className={cn('w-full justify-start hover:bg-gray-300', {
+                                        'bg-gray-300': taskType === item.value,
+                                    })}
+                                    onClick={() => setTaskType(item.value)}
+                                >
+                                    {item.title}
+                                </Button>
+                            ))}
+                        </nav>
+                    </aside>
+                </div>
+
+                <Separator className="my-6 md:hidden" />
+
+                <div className="flex-1 gap-2">
+                    <div className="rounded-xl border border-gray-200 bg-white p-8 shadow-md">
+                        <section className="space-y-2">
+                            <div className="mb-6 flex items-center justify-between">
+                                <h1 className="text-2xl font-bold">{getTitleByValue(taskType)}</h1>
+                            </div>
+
+                            {/* Task List */}
+                            <div className="space-y-2">
+                                {taskdata?.items?.map((item, index) => {
+                                    const { color, label } = getStatusColorAndLabel(item.status);
+
+                                    return (
+                                        <div className="group flex items-start justify-between rounded-lg bg-white p-4 shadow" key={index}>
+                                            <div>
+                                                <h3 className="text-lg font-semibold">{item.title}</h3>
+                                                <div className="mt-1 text-sm text-gray-500">
+                                                    <span className={`${color} w-20 rounded-full px-2 py-1 text-center text-xs text-white`}>
+                                                        {label}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-1 text-gray-600">{item.description}</p>
+                                            </div>
+                                            <div className="flex items-center space-x-2">
+                                                {/* <a href="#" className="text-gray-400 hover:text-gray-600">
+                                                    <i className="fas fa-link"></i>
+                                                </a> */}
+                                                <button className="text-gray-400 hover:text-gray-600 hidden group-hover:inline-block">
+                                                    <FileEditIcon
+                                                        onClick={() => {
+                                                            editTask(item);
+                                                        }}
+                                                    />
+                                                </button>
+                                                {/* <button className="text-red-500 hover:text-red-700">
+                                                    <i className="fas fa-trash"></i>
+                                                </button> */}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+            {taskdata?.pagination && (
+                <div className="flex items-center justify-end space-x-2">
+                    <div className="text-muted-foreground flex-1 text-sm">
+                        Showing {taskdata.pagination.from} to {taskdata.pagination.to} of {taskdata.pagination.total}
+                    </div>
+                    <SelectInput
+                        variable="pageno"
+                        options={Array.from({ length: taskdata.pagination.total_pages }, (_, index) => index + 1)}
+                        value={parameters.page}
+                        onValueChange={(value) => {
+                            setParameters({ ...parameters, page: value });
+                        }}
+                    />
+                    <div>
+                        <Pagination>
+                            <PaginationContent>
+                                {taskdata.pagination.prev_page && (
+                                    <PaginationItem>
+                                        <PaginationPrevious
+                                            className="cursor-pointer"
+                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.prev_page })}
+                                        />
+                                    </PaginationItem>
+                                )}
+
+                                {taskdata.pagination.prev_page && (
+                                    <PaginationItem>
+                                        <PaginationEllipsis />
+                                    </PaginationItem>
+                                )}
+
+                                {taskdata.pagination.prev_page && (
+                                    <PaginationItem>
+                                        <PaginationLink
+                                            className="cursor-pointer"
+                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.prev_page })}
+                                        >
+                                            {taskdata.pagination.prev_page}
+                                        </PaginationLink>
+                                    </PaginationItem>
+                                )}
+
+                                {taskdata.pagination.current_page && (
+                                    <PaginationItem>
+                                        <PaginationLink
+                                            isActive
+                                            className="rounded-sm border-[#cfd7df] bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff] to-[#f3f5f7]"
+                                        >
+                                            {taskdata.pagination.current_page}
+                                        </PaginationLink>
+                                    </PaginationItem>
+                                )}
+
+                                {taskdata.pagination.next_page && (
+                                    <PaginationItem>
+                                        <PaginationLink
+                                            className="cursor-pointer"
+                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.next_page })}
+                                        >
+                                            {taskdata.pagination.next_page}
+                                        </PaginationLink>
+                                    </PaginationItem>
+                                )}
+
+                                {taskdata.pagination.has_more_pages && (
+                                    <PaginationItem>
+                                        <PaginationEllipsis />
+                                    </PaginationItem>
+                                )}
+
+                                {taskdata.pagination.next_page && (
+                                    <PaginationItem>
+                                        <PaginationNext
+                                            className="cursor-pointer"
+                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.next_page })}
+                                        />
+                                    </PaginationItem>
+                                )}
+                            </PaginationContent>
+                        </Pagination>
+                    </div>
+                </div>
+            )}
         </AppLayout>
     );
-}
+};
+
+export default NewIndex;

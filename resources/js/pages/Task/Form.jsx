@@ -8,9 +8,9 @@ import useRolePermissions from '@/lib/permissionutils';
 import { task_status } from '@/lib/utils';
 import { useForm, usePage } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 
-const TaskForm = ({ task }) => {
+const TaskForm = ({ task, fetchTasks }) => {
     // console.log(task);
     const { can } = useRolePermissions();
 
@@ -26,6 +26,8 @@ const TaskForm = ({ task }) => {
         start_time: task?.start_time || '',
         end_time: task?.end_time || '',
         status: task?.status || '',
+       
+
     });
 
     const conditions = {
@@ -42,6 +44,7 @@ const TaskForm = ({ task }) => {
                 onSuccess: (page) => {
                     if (page.props.flash.success) {
                         setOpenModal(false);
+                        fetchTasks();
                     }
                 },
             });
@@ -50,11 +53,14 @@ const TaskForm = ({ task }) => {
                 onSuccess: (page) => {
                     if (page.props.flash.success) {
                         setOpenModal(false);
+                        fetchTasks();
                     }
                 },
             });
         }
     };
+
+    const [loading, setLoading] = useState(false);
 
     return (
         <form onSubmit={submit}>

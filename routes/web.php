@@ -22,6 +22,7 @@ use App\Http\Controllers\StageAutomationController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\EventController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -115,6 +116,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Target
     $extendedResource('target', TargetController::class);
+    
+    // Calander
+    $extendedResource('calander', EventController::class);
+
+
 
 
 

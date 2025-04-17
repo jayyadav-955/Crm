@@ -18,7 +18,7 @@ class TaskController extends Controller
 
     public function fetch(Request $request, $task_type)
     {
-        $perPage = $request->input('perpage', 10);
+        $perPage = $request->input('perpage', 12);
 
         $tasks = Task::with('assignorUser:id,name', 'assigneeUser:id,name')
             ->when($task_type == 'assignor', function ($query) {
