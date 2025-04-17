@@ -131,7 +131,7 @@ export function AppSidebar() {
                         {/* <div>
                             <button className="text-md mb-4 flex items-center rounded bg-[#4a3727] px-3 py-1 font-medium text-[#f2970e]">
                                 <span className="mr-1">-</span> GENERAL
-                            </button>
+                            </button> 
                         </div> */}
 
                         <div className="space-y-4 font-extrabold text-gray-400">
