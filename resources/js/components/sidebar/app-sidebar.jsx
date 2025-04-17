@@ -37,6 +37,7 @@ export function AppSidebar() {
             submenu: pipelines.map((pipeline) => ({
                 title: pipeline.title,
                 href: route('lead.index', pipeline.slug),
+                permission:true
             })),
             permission: hasAnyPermission(['list-lead', 'create-lead', 'edit-lead', 'delete-lead']),
         },
