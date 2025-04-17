@@ -16,9 +16,21 @@ use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class TicketController extends Controller
+class TicketController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            'auth',
+            new Middleware('permission:list-ticket|create-ticket|edit-ticket|delete-ticket', only: ['index', 'fetch', 'show']),
+            new Middleware('permission:create-ticket', only: ['create', 'store']),
+            new Middleware('permission:edit-ticket', only: ['agentupdate', 'stageupdate', 'update', 'note']),
+            new Middleware('permission:delete-ticket', only: ['destroy']),
+        ];
+    }
     /**
      * Display a listing of the resource.
      */
@@ -39,10 +51,15 @@ class TicketController extends Controller
                 'service:id,title',
             ]);
 
-            if (!cando('list-ticket-others')) {
-                $userid = Auth::id();
-                $tickets->where('agent_id', $userid);
-            }
+        $user = Auth::user();
+
+        if (cando('list-ticket') && $user->team_id == config('services.ids.teams.sales')) {
+            $tickets->whereHas('lead', function ($query) use ($user) {
+                $query->where('agent_id', $user->id);
+            });
+        } elseif (!cando('list-ticket-others')) {
+            $tickets->where('agent_id', $user->id);
+        }
 
         return response()->json(paginateResponse($tickets, $perPage));
     }
@@ -76,7 +93,7 @@ class TicketController extends Controller
             $requiredDocs = [];
 
             $help_topic_id = config('services.ids.servicehelptopic.' . $request->input('service'));
-            
+
             if (config('services.ids.service_categories.whatsapp') == $request->input('service')) {
                 if (!$documents->contains('document_type', 'gst')) {
                     return ResponseService::warningResponse('Please upload GST document.');

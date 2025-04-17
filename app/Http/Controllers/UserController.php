@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -23,14 +24,14 @@ class UserController extends Controller
     public function fetch(Request $request)
     {
         $perPage = $request->input('perpage', 10);
-  
+
         $users = QueryBuilder::for(User::class)
-        ->allowedFilters([
-            AllowedFilter::partial('search','name'),
-            AllowedFilter::exact('team','team_id'),
-            AllowedFilter::exact('role','roles.id'),
-        ])->with(['team:id,name','roles:id,name', 'manager:id,name']);
- 
+            ->allowedFilters([
+                AllowedFilter::partial('search', 'name'),
+                AllowedFilter::exact('team', 'team_id'),
+                AllowedFilter::exact('role', 'roles.id'),
+            ])->with(['team:id,name', 'roles:id,name', 'manager:id,name']);
+
         return response()->json(paginateResponse($users, $perPage));
     }
 
@@ -38,7 +39,7 @@ class UserController extends Controller
     {
         $roles = NewRole::get();
         $teams = Team::select('id', 'name')->get();
-        return Inertia::render('configuration/User/Index', compact('teams','roles'));
+        return Inertia::render('configuration/User/Index', compact('teams', 'roles'));
     }
 
     public function create()
@@ -121,6 +122,29 @@ class UserController extends Controller
         }
     }
 
+    public function createmglink(Request $request)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id'
+        ]);
+
+        $user = User::find($request->user_id);
+
+        try {
+            $ot_uuid = Str::uuid();
+            $user->update([
+                'ot_uuid' => $ot_uuid
+            ]);
+            $loginLink = url('/mglink/' . $ot_uuid);
+
+            return redirect()->back()->with('response', [
+                'message' => 'One-time login link created successfully.',
+                'login_link' => $loginLink
+            ]);
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
+    }
 
     /**
      * Remove the specified resource from storage.

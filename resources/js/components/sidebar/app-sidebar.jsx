@@ -99,7 +99,7 @@ export function AppSidebar() {
                     permission: hasAnyPermission(['approve-payment']),
                 }
             ],
-            permission: hasAnyPermission(['list-payment','approve-payment']),
+            permission: hasAnyPermission(['list-payment', 'approve-payment']),
         }
     ];
     const footerNavItems = [
@@ -162,16 +162,18 @@ export function AppSidebar() {
                                                 <div className="absolute top-0 left-6 h-[80%] border-l border-gray-500"></div>
 
                                                 <div className="space-y-1">
-                                                    {submenu.map((subItem, subIndex) => (
-                                                        <Link
-                                                            key={subIndex}
-                                                            href={subItem.href}
-                                                            className="relative flex cursor-pointer items-center px-6 py-1 hover:text-cyan-500"
-                                                        >
-                                                            <span className="ml-3">{subItem.title}</span>
-                                                            <span className="absolute top-0 left-5 h-4 w-3 rounded-bl-lg border-b border-gray-500"></span>
-                                                        </Link>
-                                                    ))}
+                                                    {submenu.map((subItem) =>
+                                                        subItem.permission ? (
+                                                            <Link
+                                                                key={subItem.href}
+                                                                href={subItem.href}
+                                                                className="relative flex cursor-pointer items-center px-6 py-1 hover:text-cyan-500 transition-colors"
+                                                            >
+                                                                <span className="ml-3">{subItem.title}</span>
+                                                                <span className="absolute top-0 left-5 h-4 w-3 rounded-bl-lg border-b border-gray-500"></span>
+                                                            </Link>
+                                                        ) : null
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>

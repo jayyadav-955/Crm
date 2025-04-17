@@ -14,7 +14,6 @@ use App\Http\Controllers\TicketSourceController;
 use App\Http\Controllers\TicketHelpTopicController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\TargetController;
-
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PipelineController;
 use App\Http\Controllers\PlatformUrlController;
@@ -49,6 +48,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/roles/assign', [RoleController::class, 'assign'])->name('roles.assign');
     });
 
+    Route::post('/users/createmglink', [UserController::class, 'createmglink'])->name("users.createmglink")->middleware('permission:users-management');
     Route::get('/users/fetch', [UserController::class, 'fetch'])->name("users.fetch")->middleware('permission:users-management');
     Route::resource('users', UserController::class)->middleware('permission:users-management');
 

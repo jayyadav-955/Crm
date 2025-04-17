@@ -21,7 +21,7 @@ export default function Index({ pipeline }) {
                 button: can('create-ticket') && <Button className={headbuttonclass} onClick={() => router.get(route('ticket.create', route().params.pipeline))}>Add New</Button>,
             }}
         >
-            <Head title="Company" />
+            <Head title="Tickets" />
             <DataTable
                 dataurl={route('ticket.fetch')}
                 tableid="ticket_table"

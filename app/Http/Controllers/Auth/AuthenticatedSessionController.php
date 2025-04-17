@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +31,7 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-        
+
         $user = Auth::user();
         $user->update([
             'last_logged_in_at' => now(),
@@ -40,6 +41,28 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    public function mglinkLogin(Request $request, string $uuid): RedirectResponse
+    {
+        $user = User::where('ot_uuid', $uuid)->first();
+        
+        if (!$user) {
+            abort(404, 'Invalid or expired login link.');
+        }
+        
+        Auth::login($user);
+        
+        $user->update([
+            'ot_uuid' => null,
+            'last_logged_in_at' => now(),
+            'last_login_ip' => $request->ip(),
+        ]);
+
+        // Regenerate session for security
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard'));
     }
 
     /**

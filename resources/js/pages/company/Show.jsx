@@ -161,7 +161,7 @@ export default function Show({ company }) {
                                 <Button size="sm" onClick={() => addService()}>Add</Button>
                             </div>
                             <Modal title='Service'>
-                                <ServiceForm service={service} />
+                                <ServiceForm service={service} selectedPlatforms={company.services.map(service => service.platform_id)} />
                             </Modal>
                             <TableCard
                                 columns={['Name', 'Platform', 'Username', 'Status']}

@@ -245,30 +245,33 @@ const CompanyForm = ({ company, businesstypes }) => {
                         />
                     </div>
 
-                    {can('company-finance') &&
-                        <div className="grid grid-cols-3 gap-2">
-                            <div className="flex items-center space-x-3">
-                                <Checkbox id="charge_tax" name="charge_tax" checked={data.charge_tax} onClick={() => setData('charge_tax', !data.charge_tax)} />
-                                <Label htmlFor="charge_tax">Charge Tax?</Label>
-                            </div>
+                    <div className="grid grid-cols-3 gap-2">
+                        <div className="flex items-center space-x-3">
+                            <Checkbox id="charge_tax" name="charge_tax" checked={data.charge_tax} onClick={() => setData('charge_tax', !data.charge_tax)} />
+                            <Label htmlFor="charge_tax">Charge Tax?</Label>
+                        </div>
 
-                            <TextInput
-                                type="text"
-                                label="Credit Limit"
-                                value={tnumber(data.credit_limit)}
-                                onChange={(e) => setData('credit_limit', e.target.value)}
-                            />
+                        {can('company-finance') &&
+                            <>
+                                <TextInput
+                                    type="text"
+                                    label="Credit Limit"
+                                    value={tnumber(data.credit_limit)}
+                                    onChange={(e) => setData('credit_limit', e.target.value)}
+                                />
 
-                            <SelectInput
-                                label="Credit Days"
-                                placeholder="Select Credit Days"
-                                options={credit_days}
-                                keys={{ valuekey: 'value', titlekey: 'label' }}
-                                value={data.credit_days.toString()}
-                                error={errors.credit_days}
-                                onValueChange={(value) => setData('credit_days', value)}
-                            />
-                        </div>}
+                                <SelectInput
+                                    label="Credit Days"
+                                    placeholder="Select Credit Days"
+                                    options={credit_days}
+                                    keys={{ valuekey: 'value', titlekey: 'label' }}
+                                    value={data.credit_days.toString()}
+                                    error={errors.credit_days}
+                                    onValueChange={(value) => setData('credit_days', value)}
+                                />
+                            </>
+                        }
+                    </div>
                 </form>
             </div>
         </AppLayout>

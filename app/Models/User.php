@@ -30,6 +30,7 @@ class User extends Authenticatable
         'is_otp_auth',
         'last_logged_in_at',
         'last_login_ip',
+        'ot_uuid',
         'password',
         'status'
     ];
@@ -41,6 +42,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'ot_uuid',
         'remember_token',
     ];
 

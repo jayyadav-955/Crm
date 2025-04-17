@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import TextInput from '@/components/TextInput';
 import AppLayout from '@/layouts/app-layout';
@@ -8,8 +8,11 @@ import { headbuttonclass } from '@/lib/utils';
 import useRolePermissions from '@/lib/permissionutils';
 import SearchSelect from '@/components/SearchSelect';
 import MultiSelectInput from '@/components/MultiSelectInput';
+import { useEffect } from 'react';
 
-export default function CreateForm({ pipeline, lead, agents, stages, leadsources, categories }) {
+export default function CreateForm({ pipeline, lead, agents, leadsources, categories }) {
+
+    const { user } = usePage().props?.auth
 
     const { can } = useRolePermissions()
 
@@ -17,7 +20,7 @@ export default function CreateForm({ pipeline, lead, agents, stages, leadsources
         title: '',
         pipeline_id: pipeline.id,
         company_id: '',
-        agent_id: '',
+        agent_id: agents.some(agent => agent.id === user.id) ? user.id : '',
         stage_id: '',
         source_id: '',
         category_ids: [],
@@ -66,6 +69,7 @@ export default function CreateForm({ pipeline, lead, agents, stages, leadsources
                             value={data.agent_id.toString()}
                             error={errors.agent_id}
                             onValueChange={(value) => setData('agent_id', value)}
+                            disabled={!can('assign-lead')}
                         />
 
                         <div>

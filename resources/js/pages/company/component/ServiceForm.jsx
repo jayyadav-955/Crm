@@ -8,7 +8,7 @@ import { AppContext } from '@/context/ContextProvider';
 import { useForm, usePage } from '@inertiajs/react';
 import { useContext, useEffect, useState } from 'react'
 
-export default function ServiceForm({ service }) {
+export default function ServiceForm({ service, selectedPlatforms }) {
 
   const hdata = usePage().props
 
@@ -29,9 +29,19 @@ export default function ServiceForm({ service }) {
 
   useEffect(() => {
     if (data.category_id) {
-      setFilteredPlatforms(platforms.filter(platform => platform.category_id == data.category_id))
+      let categoryPlatforms = platforms.filter(
+        platform => platform.category_id == data.category_id
+      );
+
+      if (!service) {
+        categoryPlatforms = categoryPlatforms.filter(
+          platform => !selectedPlatforms.includes(platform.id)
+        );
+      }
+
+      setFilteredPlatforms(categoryPlatforms);
     }
-  }, [data.category_id])
+  }, [data.category_id, platforms, selectedPlatforms]);
 
   const submit = (e) => {
     e.preventDefault();

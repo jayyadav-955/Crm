@@ -33,6 +33,11 @@ class Ticket extends Model
         return $this->morphMany(Note::class, 'model');
     }
 
+    public function lead()
+    {
+        return $this->belongsTo(Lead::class, 'lead_id');
+    }
+
     public function helptopic()
     {
         return $this->belongsTo(TicketHelpTopic::class, 'help_topic_id');

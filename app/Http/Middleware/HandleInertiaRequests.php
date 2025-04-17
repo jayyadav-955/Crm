@@ -69,7 +69,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn() => $request->session()->get('error'),
                 'downloadsuccessfile' => fn() => $request->session()->get('downloadsuccessfile'),
                 'downloaderrorfile' => fn() => $request->session()->get('downloaderrorfile'),
-                'customdata' => fn() => $request->session()->get('customdata'),
+                'response' => fn() => $request->session()->get('response'),
             ]
         ];
     }
