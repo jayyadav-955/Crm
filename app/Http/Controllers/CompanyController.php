@@ -44,14 +44,17 @@ class CompanyController extends Controller implements HasMiddleware
             ]))
             ->with([
                 'businessType:id,title',
+                'accountManager:id,name',
+                'services',
+                'services.category:id,title',
                 'cityState'
             ])
             ->whereIn('id', $accessibleCompanyIds);
-            
-            // if (!cando('list-company-others')) {
-            //     $userid = Auth::id();
-            //     $companies->where('account_manager', $userid);
-            // }
+
+        // if (!cando('list-company-others')) {
+        //     $userid = Auth::id();
+        //     $companies->where('account_manager', $userid);
+        // }
 
         return response()->json(paginateResponse($companies, $perPage));
     }

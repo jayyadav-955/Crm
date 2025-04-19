@@ -1,7 +1,5 @@
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-
-export function SheetDemo({ open, onOpenChange, eventData }) {
-    console.log('eventData ', eventData);
+export function Show({ open, onOpenChange, eventData }) {
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             {/* No SheetTrigger needed if the parent controls open state */}

@@ -10,7 +10,6 @@ import { useForm } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
 import { useContext, useState } from 'react';
 const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
-    console.log('selecteddate ', selecteddate);
 
     const { can } = useRolePermissions();
 
@@ -39,7 +38,7 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
         e.preventDefault();
         console.log('submit click event ', event);
         if (event) {
-            put(route('calander.update', event.id), {
+            put(route('calendar.update', event.id), {
                 onSuccess: (page) => {
                     if (page.props.flash.success) {
                         setOpenModal(false);
@@ -48,7 +47,7 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
                 },
             });
         } else {
-            post(route('calander.store'), {
+            post(route('calendar.store'), {
                 onSuccess: (page) => {
                     if (page.props.flash.success) {
                         setOpenModal(false);
@@ -58,8 +57,6 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
             });
         }
     };
-
-    const [loading, setLoading] = useState(false);
 
     return (
         <form onSubmit={submit}>

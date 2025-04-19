@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { AppContext } from '@/context/ContextProvider';
 import useRolePermissions from '@/lib/permissionutils';
-import { task_status } from '@/lib/utils';
+import { task_status, tnumber } from '@/lib/utils';
 import { useForm, usePage } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
 import { useContext } from 'react';
@@ -30,7 +30,7 @@ const TargetForm = ({ target }) => {
 
     const conditions = {
         amount: { required: true, maxLength: 50 },
-        description: { maxLength:1000 },
+        description: { maxLength: 1000 },
         start_date: { required: true },
         assignee: { required: true },
         end_date: { required: true, min: data.start_date },
@@ -64,21 +64,13 @@ const TargetForm = ({ target }) => {
                     type="text"
                     label="Amount"
                     variable="amount"
-                    value={data.amount}
+                    value={tnumber(data.amount)}
                     error={errors.amount}
                     conditions={conditions.amount}
                     onChange={(e) => setData('amount', e.target.value)}
                 />
-                <TextareaInput
-                    label="Description"
-                    value={data.description}
-                    error={errors.description}
-                    conditions={conditions.description}
-                    onChange={(e) => setData('description', e.target.value)}
-                />
-
                 <TextInput
-                    type="datetime-local"
+                    type="date"
                     label="Start Date"
                     variable="start_date"
                     value={data.start_date}
@@ -87,7 +79,7 @@ const TargetForm = ({ target }) => {
                     onChange={(e) => setData('start_date', e.target.value)}
                 />
                 <TextInput
-                    type="datetime-local"
+                    type="date"
                     label="End Date"
                     variable="end_date"
                     value={data.end_date}
@@ -97,15 +89,20 @@ const TargetForm = ({ target }) => {
                 />
                 <SelectInput
                     label="Assign To"
+                    placeholder="Select User"
                     options={users}
                     keys={{ valuekey: 'id', titlekey: 'name' }}
                     value={data.assignee?.toString()}
                     error={errors.assignee}
                     onValueChange={(value) => setData('assignee', value)}
                 />
-
-              
-
+                <TextareaInput
+                    label="Description"
+                    value={data.description}
+                    error={errors.description}
+                    conditions={conditions.description}
+                    onChange={(e) => setData('description', e.target.value)}
+                />
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button type="button" variant="outline">

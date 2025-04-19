@@ -235,6 +235,6 @@
     }
 
     .animate-bg-scroll {
-        animation: bgScroll 30s linear infinite;
+        animation: bgScroll 15s linear infinite;
     }
 }

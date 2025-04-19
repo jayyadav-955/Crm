@@ -2,17 +2,19 @@ import Modal from '@/components/Modal';
 import { AppContext } from '@/context/ContextProvider';
 import { Calendar } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
-import interactionPlugin from '@fullcalendar/interaction'; // required for enabling dateClick event
+import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import { usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { Handshake, Pen, PhoneCall, PlusCircleIcon, Trash } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import CallForm from '../CallForm';
-import { SheetDemo } from './SheetDemo';
+import Form from './Form';
+import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { Show } from './Show';
 
-const EventCalendar = ({ events, fetchEvents }) => {
+export default function Index() {
     const { flash } = usePage().props;
     const { setOpenModal, setOpenAlertWarn, setAwData } = useContext(AppContext);
     const [formType, setFormType] = useState('');
@@ -22,6 +24,39 @@ const EventCalendar = ({ events, fetchEvents }) => {
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [selectedDate, setSelectedDate] = useState('');
 
+    const [events, setEvents] = useState([]);
+
+    const fetchEvents = async () => {
+        try {
+            const { data } = await axios.get(route('calendar.fetch'), {
+                params: parameters,
+            });
+            const eventsArray = data.items.map((item) => ({
+                ...item, // keeps all original keys including start_time and end_time
+                // start: item.start_time, 
+                // end: item.end_time,
+                date: item.start_time.split(' ')[0],
+                color: item.type === 'meeting' ? '#FFD93D' : item.type === 'call' ? '#4ECDC4' : '#ccc',
+            }));
+            setEvents(eventsArray);
+        } catch (error) {
+            console.error('Error loading events:', error);
+        }
+    };
+
+    const [parameters, setParameters] = useState({
+        page: 1,
+        perpage: 30,
+        filter: {
+            search: '',
+        },
+        sort: [],
+    });
+
+    useEffect(() => {
+        fetchEvents();
+    }, [parameters]);
+
     const editEvent = (event) => {
         setEditingEvent(event);
         setFormType(event.type);
@@ -30,7 +65,7 @@ const EventCalendar = ({ events, fetchEvents }) => {
 
     const deleteEvent = (id) => {
         setAwData({
-            path: route('calander.destroy', id),
+            path: route('calendar.destroy', id),
             action: 'explode',
         });
         setOpenAlertWarn(true);
@@ -217,17 +252,15 @@ const EventCalendar = ({ events, fetchEvents }) => {
     }, [events]);
 
     return (
-        <>
+        <AppLayout>
+            <Head title="Event Calendar" />
             <div className="grid grid-cols-4 gap-4">
-                <div id="calendar" className="col-span-4 rounded rounded-xl border bg-white p-4 shadow-md" />
-                {/* <div id="" className="rounded rounded-xl border bg-white p-4 shadow-md"></div> */}
+                <div id="calendar" className="col-span-4 rounded border bg-white p-4 shadow-md" />
                 <Modal title={editingEvent ? 'Edit Event' : 'Add Event'}>
-                    <CallForm formType={formType} event={editingEvent} fetchEvents={fetchEvents} selecteddate={selectedDate} />
+                    <Form formType={formType} event={editingEvent} fetchEvents={fetchEvents} selecteddate={selectedDate} />
                 </Modal>
-                <SheetDemo open={openSheet} onOpenChange={setOpenSheet} eventData={selectedEvent} />
+                <Show open={openSheet} onOpenChange={setOpenSheet} eventData={selectedEvent} />
             </div>
-        </>
+        </AppLayout>
     );
 };
-
-export default EventCalendar;

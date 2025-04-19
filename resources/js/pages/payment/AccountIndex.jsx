@@ -53,11 +53,6 @@ export default function Index() {
                     },
                     { accessorKey: "Created At", cell: (order) => new Date(order.created_at).toLocaleString() },
                 ]}
-
-                action={{
-                    editlink: can('edit-company') ? (id) => route('company.edit', id) : null,
-                    delete: can('delete-company') ? (id) => deleteCompany(id) : null
-                }}
             />
         </AppLayout >
     );

@@ -12,6 +12,7 @@ import {
     NotebookIcon,
     Settings,
     ShieldCheck,
+    Target,
 } from 'lucide-react';
 import { useState } from 'react';
 import { NavUser } from '../nav-user';
@@ -59,21 +60,18 @@ export function AppSidebar() {
             icon: NotebookIcon,
             // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
         },
-        // {
-        //     title: 'Tasks',
-        //     icon: LucideThermometerSnowflake,
-        //     submenu: [
-        //         {
-        //             title: 'My Tasks',
-        //             href: route('task.index', 'assignee'),
-        //         },
-        //         {
-        //             title: 'Assigined by Me',
-        //             href: route('task.index', 'assignor'),
-        //         },
-        //     ],
-        //     permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
-        // },
+        {
+            title: 'Tasks',
+            href: route('task.index'),
+            icon: LucideThermometerSnowflake,
+            permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
+        },
+        {
+            title: 'Target',
+            href: route('target.index'),
+            icon: Target,
+            permission: hasAnyPermission(['list-target', 'create-target', 'edit-target', 'delete-target']),
+        },
         {
             title: 'Finance',
             href: route('payment.pending'),

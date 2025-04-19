@@ -3,16 +3,16 @@ import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
-// import { requestNotificationPermission } from '@/lib/firebase';
+import { requestNotificationPermission } from '@/lib/firebase';
 import { useEffect } from 'react';
 
 export default ({ children, headData }) => {
 
     const { title, button } = headData || {};
 
-    // useEffect(() => {
-    //     requestNotificationPermission();
-    // }, [])
+    useEffect(() => {
+        requestNotificationPermission();
+    }, [])
 
     return (
         <AppShell variant="sidebar">

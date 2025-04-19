@@ -95,7 +95,10 @@ class OrderController extends Controller implements HasMiddleware
             ]))->select('company_id', DB::raw('SUM(amount_pending) as total_pending'))
             ->groupBy('company_id')
             ->havingRaw('SUM(amount_pending) > 0')
-            ->with('company:id,company_name');
+            ->with([
+                'company:id,account_manager,company_name',
+                'company.accountManager:id,name'
+            ]);
 
         return response()->json(paginateResponse($pendingTotals, $perPage));
     }
@@ -114,7 +117,7 @@ class OrderController extends Controller implements HasMiddleware
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search'),
                 AllowedFilter::scope('company_search', 'payments.company.company_search'),
-            
+
                 AllowedFilter::callback('from', function ($query, $value) {
                     $query->where('payment_date', '>=', Carbon::parse($value));
                 }),
@@ -173,6 +176,7 @@ class OrderController extends Controller implements HasMiddleware
 
             // Get old orders with pending amount
             $orders = Order::where('company_id', $request->company_id)
+                ->where('accounts_status', 'approved')
                 ->where('amount_pending', '>', 0)
                 ->orderBy('created_at') // oldest first
                 ->get();

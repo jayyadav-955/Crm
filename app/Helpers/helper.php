@@ -1,9 +1,14 @@
 <?php
 
 if (!function_exists('dataTableResponse')) {
-    function paginateResponse($data,$perPage)
+    function paginateResponse($data, $perPage, $appends = [])
     {
         $data = $data->paginate($perPage);
+
+        if (!empty($appends)) {
+            $data->getCollection()->each->append($appends);
+        }
+
         return [
             'items' => $data->items(),
             'pagination' => [

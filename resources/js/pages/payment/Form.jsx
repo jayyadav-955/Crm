@@ -132,7 +132,6 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
     const submit = (e) => {
         e.preventDefault();
         if (company.credit_limit > 0 && (grandTotal - data.amount_paid) > pendingCredits) {
-            // alert('Company does not have enough pending credits.');
             setOpenModal(true);
             return
         }
@@ -148,10 +147,10 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
     return (
         <AppLayout
             headData={{
-                title: 'Payment'
+                title: 'Credit Request Form'
             }}
         >
-            <Head title="Create Payment" />
+            <Head title="Credit Request Form" />
 
             <Modal title="Permission Denied">
                 Company does not have enough pending credits.
@@ -173,7 +172,7 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
                     <Button
                         onClick={nextStep}
                         variant={step === 2 ? 'default' : 'outline'}
-                        disabled={grandTotal <= 0}>
+                        disabled={grandTotal <= 0 || !data.platform_id}>
                         Step 2: Payment Info
                     </Button>
                 </div>
@@ -259,7 +258,7 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
                                         e.preventDefault();
                                         nextStep();
                                     }}
-                                    disabled={grandTotal <= 0}
+                                    disabled={grandTotal <= 0 || !data.platform_id}
                                 >
                                     Next
                                 </Button>

@@ -24,11 +24,21 @@ class Target extends Model
 
     public function assigneeUser()
     {
-        return $this->belongsTo(User::class,'assignee');
+        return $this->belongsTo(User::class, 'assignee');
     }
 
     public function assignorUser()
     {
-        return $this->belongsTo(User::class,'assignor');
+        return $this->belongsTo(User::class, 'assignor');
+    }
+
+    public function getAchievedAmountAttribute()
+    {
+        $amount = Order::where('accounts_status', 'approved')
+            ->where('created_by', $this->assignee)
+            ->whereBetween('created_at', [$this->start_date, $this->end_date])
+            ->sum('total_amount');
+
+        return $amount;
     }
 }

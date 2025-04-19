@@ -20,7 +20,7 @@ class EventController extends Controller
     public function index()
     {
         $events = Event::get();
-        return Inertia::render('Calander/Index', compact('events'));
+        return Inertia::render('Calendar/Index', compact('events'));
     }
 
     /**

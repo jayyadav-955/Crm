@@ -9,6 +9,8 @@ use Inertia\Inertia;
 use App\Models\User;
 use App\Services\FirebaseNotificationService;
 use App\Services\ResponseService;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class TaskController extends Controller
 {
@@ -16,17 +18,29 @@ class TaskController extends Controller
      * Display a listing of the resource.
      */
 
-    public function fetch(Request $request, $task_type)
+    public function fetch(Request $request)
     {
         $perPage = $request->input('perpage', 12);
 
-        $tasks = Task::with('assignorUser:id,name', 'assigneeUser:id,name')
-            ->when($task_type == 'assignor', function ($query) {
-                return $query->where('assignor', auth()->id());
-            })
-            ->when($task_type == 'assignee', function ($query) {
-                return $query->where('assignee', auth()->id());
-            });
+        $tasks = QueryBuilder::for(Task::with('assignorUser:id,name', 'assigneeUser:id,name'))
+            ->where('assignor', auth()->id())
+            ->orWhere('assignee', auth()->id())
+            ->allowedFilters(array_merge([
+                AllowedFilter::partial('search'),
+                AllowedFilter::callback('task_view', function ($query, $value) {
+                    if ($value === 'assignedbyme') {
+                        $query->where('assignor', auth()->id());
+                    } elseif ($value === 'assignedtome') {
+                        $query->where('assignee', auth()->id());
+                    }
+                }),
+                AllowedFilter::callback('from', function ($query, $value) {
+                    $query->whereDate('created_at', '>=', $value);
+                }),
+                AllowedFilter::callback('to', function ($query, $value) {
+                    $query->whereDate('created_at', '<=', $value);
+                }),
+            ]));
 
         return response()->json(paginateResponse($tasks, $perPage));
     }

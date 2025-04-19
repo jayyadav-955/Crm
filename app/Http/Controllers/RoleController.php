@@ -25,7 +25,8 @@ class RoleController extends Controller
             'company',
             'lead',
             'ticket',
-            'payment'
+            'payment',
+            'target'
         ];
 
         $orderedPermissions = collect();

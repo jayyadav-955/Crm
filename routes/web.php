@@ -107,8 +107,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     $extendedResource('note', NoteController::class);
 
     $extendedResource('task', TaskController::class, ['fetch', 'index', 'show']);
-    Route::get('/task/{task_type}/fetch', [TaskController::class, 'fetch'])->name('task.fetch');
-    Route::get('/task/{task_type}', [TaskController::class, 'index'])->name('task.index');
+    Route::get('/task/fetch', [TaskController::class, 'fetch'])->name('task.fetch');
+    Route::get('/task', [TaskController::class, 'index'])->name('task.index');
 
     // Ticket
     Route::resource('/ticket-source', TicketSourceController::class);
@@ -117,8 +117,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Target
     $extendedResource('target', TargetController::class);
     
-    // Calander
-    $extendedResource('calander', EventController::class);
+    // Calender
+    $extendedResource('calendar', EventController::class);
 
 
 

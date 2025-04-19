@@ -34,7 +34,7 @@ export default function Show({ order }) {
                 }
 
                 {/* HEADER INFO */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                         <h2 className="text-xl font-semibold text-gray-700">Service Name</h2>
                         <p className="text-gray-500">{order.service?.title || 'N/A'}</p>
@@ -42,6 +42,10 @@ export default function Show({ order }) {
                     <div>
                         <h2 className="text-xl font-semibold text-gray-700">Platform</h2>
                         <p className="text-gray-500">{order.platform_url?.link || 'N/A'}</p>
+                    </div>
+                    <div>
+                        <h2 className="text-xl font-semibold text-gray-700">Username</h2>
+                        <p className="text-gray-500">{order.username || 'N/A'}</p>
                     </div>
                     <div>
                         <h2 className="text-xl font-semibold text-gray-700">Created By</h2>

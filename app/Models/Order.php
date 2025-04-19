@@ -22,6 +22,8 @@ class Order extends Model
         'manager_remark'
     ];
 
+    protected $appends = ['username'];
+
     public function company()
     {
         return $this->belongsTo(Company::class);
@@ -40,6 +42,16 @@ class Order extends Model
     public function platform_url()
     {
         return $this->belongsTo(PlatformUrl::class, 'platform_id');
+    }
+
+    public function getUsernameAttribute()
+    {
+        $service = CompanyService::where('company_id', $this->company_id)
+            ->where('category_id', $this->category_id)
+            ->where('platform_id', $this->platform_id)
+            ->first();
+
+        return $service?->username;
     }
 
     public function createdBy()

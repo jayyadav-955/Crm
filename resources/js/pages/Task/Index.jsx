@@ -20,15 +20,11 @@ import axios from 'axios';
 import { FileEditIcon } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
 import TaskForm from './Form';
+import DateInput from '@/components/DateInput';
 
-const NewIndex = ({ tasks }) => {
-    // console.log("tasks",tasks);
+const NewIndex = () => {
     const [taskdata, setTaskdata] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [taskType, setTaskType] = useState('assignor');
-    // const [taskData,setTaskData] = useState([]);
-
-    // console.log('taskType', taskdata);
 
     const { can } = useRolePermissions();
     const { setOpenModal } = useContext(AppContext);
@@ -47,36 +43,46 @@ const NewIndex = ({ tasks }) => {
         setOpenModal(true);
     };
 
-    const deleteTask = (id) => {
-        setAwData({
-            path: route('task.destroy', id),
-            action: 'explode',
-        });
-        setOpenAlertWarn(true);
-    };
+    // const deleteTask = (id) => {
+    //     setAwData({
+    //         path: route('task.destroy', id),
+    //         action: 'explode',
+    //     });
+    //     setOpenAlertWarn(true);
+    // };
 
     const [parameters, setParameters] = useState({
         page: 1,
         perpage: 12,
         filter: {
             search: '',
-        },
-        sort: [],
+            task_view: 'assignedtome',
+            from: '',
+            to: ''
+        }
     });
+
+    const handleFilterChange = (key, value) => {
+        setParameters(prev => ({
+            ...prev,
+            filter: {
+                ...prev.filter,
+                [key]: value
+            },
+            page: 1 // reset to page 1 on filter change
+        }));
+    };
 
     useEffect(() => {
         fetchdata();
-        // console.log('fetchdata items \n', taskdata.items);
-    }, [taskType, parameters]);
+    }, [parameters]);
 
     const fetchdata = async (e) => {
         setLoading(true);
         try {
-            const response = await axios.get(route('task.fetch', taskType), {
+            const response = await axios.get(route('task.fetch'), {
                 params: parameters, // Set per_page to 12
             });
-            console.log('console \n', response.data);
-            // setTaskdata(response.data.items);
             setTaskdata(response.data);
         } catch (error) {
             console.error('Error fetching Tasks:', error);
@@ -92,29 +98,13 @@ const NewIndex = ({ tasks }) => {
 
     const taskViews = [
         {
-            title: 'Created By Me',
-            value: 'assignor',
+            title: 'Assigned By Me',
+            value: 'assignedbyme',
         },
-        // {
-        //     title: "Today's Task",
-        //     value:'today'
-        // },
-        // {
-        //     title: 'Delayed Task',
-        //     href: route('task.index', 'overdue'),
-        // },
-        // {
-        //     title: 'This week Task',
-        //     href: route('task.index', 'week'),
-        // },
-        // {
-        //     title: 'This Month Task',
-        //     href: route('task.index', 'month'),
-        // },
         {
             title: 'Assigined To Me',
-            value: 'assignee',
-        },
+            value: 'assignedtome',
+        }
     ];
 
     const getTitleByValue = (value) => {
@@ -133,13 +123,13 @@ const NewIndex = ({ tasks }) => {
                 ),
             }}
         >
-            <Head title="New Task page" />
+            <Head title="New Task" />
             <Modal title={task ? 'Edit Task' : 'Add Task'}>
                 <TaskForm task={task} fetchTasks={fetchdata} />
             </Modal>
             {/* New div for displaying task filters */}
             <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-2">
-                <div className="cols-1 space-y-2 rounded rounded-xl border border-gray-200 bg-white p-6 shadow-md">
+                <div className="cols-1 space-y-2 rounded-xl border border-gray-200 bg-white p-4 shadow-md">
                     <aside className="w-full max-w-xl lg:w-40">
                         <nav className="flex flex-col space-y-1 space-x-0">
                             {taskViews.map((item) => (
@@ -148,9 +138,15 @@ const NewIndex = ({ tasks }) => {
                                     size="sm"
                                     variant="ghost"
                                     className={cn('w-full justify-start hover:bg-gray-300', {
-                                        'bg-gray-300': taskType === item.value,
+                                        'bg-gray-300': parameters.filter.task_view === item.value,
                                     })}
-                                    onClick={() => setTaskType(item.value)}
+                                    onClick={() => setParameters(prev => ({
+                                        ...prev,
+                                        filter: {
+                                            ...prev.filter,
+                                            task_view: item.value
+                                        }
+                                    }))}
                                 >
                                     {item.title}
                                 </Button>
@@ -165,7 +161,21 @@ const NewIndex = ({ tasks }) => {
                     <div className="rounded-xl border border-gray-200 bg-white p-8 shadow-md">
                         <section className="space-y-2">
                             <div className="mb-6 flex items-center justify-between">
-                                <h1 className="text-2xl font-bold">{getTitleByValue(taskType)}</h1>
+                                <h1 className="text-2xl font-bold">{getTitleByValue(parameters.filter.task_view)}</h1>
+                                {/* <div className="flex gap-2">
+                                    <DateInput
+                                        placeholder="From"
+                                        value={parameters.filter.from}
+                                        onChange={(e) => handleFilterChange('from', e.target.value)}
+                                        className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                                    />
+                                    <DateInput
+                                        placeholder="To"
+                                        value={parameters.filter.to}
+                                        onChange={(e) => handleFilterChange('to', e.target.value)}
+                                        className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                                    />
+                                </div> */}
                             </div>
 
                             {/* Task List */}

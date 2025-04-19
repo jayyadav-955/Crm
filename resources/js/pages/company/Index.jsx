@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { CreditCardIcon } from 'lucide-react';
 import useRolePermissions from '@/lib/permissionutils';
 
-export default function Index({business_types}) {
+export default function Index({ business_types }) {
     const { can } = useRolePermissions();
 
     const { setOpenAlertWarn, setAwData } = useContext(AppContext)
@@ -21,7 +21,7 @@ export default function Index({business_types}) {
         setOpenAlertWarn(true)
     };
 
-    const columns = can('create-payment') ? ['Name', 'Email', 'Phone', 'City', 'Website', 'Payment +'] : ['Name', 'Email', 'Phone', 'City', 'Website']
+    const columns = ['Name', 'Email', 'Phone', 'Username/s', 'City', 'Website', 'Account Manager']
 
     return (
         <AppLayout
@@ -37,7 +37,7 @@ export default function Index({business_types}) {
                 columns={columns}
 
                 filters={[
-                    { name: "business_type", options: business_types, title: 'Business Type', type: 'select', keys: { valuekey: 'id', titlekey: 'title' }},
+                    { name: "business_type", options: business_types, title: 'Business Type', type: 'select', keys: { valuekey: 'id', titlekey: 'title' } },
                 ]}
 
                 rows={[
@@ -45,12 +45,23 @@ export default function Index({business_types}) {
                     // { accessorKey: "Business Type", cell: (company) => company.business_type?.title },
                     { accessorKey: "Email", cell: (company) => company.email },
                     { accessorKey: "Phone", cell: (company) => company.phone },
+                    {
+                        accessorKey: "Username/s",
+                        cell: (company) => company.services?.map((service, index) => (
+                            <div key={index}>
+                                <strong>{service.category.title}</strong>: {service.username}
+                            </div>
+                        ))
+                    },
                     { accessorKey: "City", cell: (company) => company.city_state?.district },
                     { accessorKey: "Website", cell: (company) => company.website },
-                    { accessorKey: "Payment +", cell: (company) => <Link href={route('payment.create', company.id)}><CreditCardIcon className="w-6 h-6 text-primary" /></Link> },
+                    { accessorKey: "Account Manager", cell: (company) => company.account_manager.name }
                 ]}
 
                 action={{
+                    slot: can('create-payment') ? (company) => <Link href={route('payment.create', company.id)} className="bg-yellow-500 p-1 h-7 w-7 rounded-md flex items-center">
+                        <CreditCardIcon className="w-6 h-6 text-white" />
+                    </Link> : null,
                     editlink: can('edit-company') ? (id) => route('company.edit', id) : null,
                     delete: can('delete-company') ? (id) => deleteCompany(id) : null
                 }}

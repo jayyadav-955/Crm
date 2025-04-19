@@ -16,11 +16,11 @@ export default function Transactions({ banks }) {
             <DataTable
                 dataurl={route('transaction.fetch')}
                 tableid="transaction_table"
-                columns={['Company','Transaction Id', 'Transaction Type', 'Bank', 'Amount', 'P. Screenshot', 'Invoice', 'Payment Date', 'Remark']}
+                columns={['Company', 'Transaction Id', 'Transaction Type', 'Bank', 'Amount', 'P. Screenshot', 'Invoice', 'Payment Date', 'Entered On', 'Remark']}
 
                 filters={[
-                    { name: "from", title: 'From', type: 'date'},
-                    { name: "to", title: 'To', type: 'date'},
+                    { name: "from", title: 'From', type: 'date' },
+                    { name: "to", title: 'To', type: 'date' },
                 ]}
 
                 rows={[
@@ -44,6 +44,7 @@ export default function Transactions({ banks }) {
                         )
                     },
                     { accessorKey: "Payment Date", cell: (transaction) => transaction.payment_date },
+                    { accessorKey: "Entered On", cell: (transaction) => new Date(transaction.created_at).toLocaleString() },
                     { accessorKey: "Remark", cell: (transaction) => transaction.remark },
                 ]}
             />

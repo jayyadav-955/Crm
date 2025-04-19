@@ -30,7 +30,7 @@ export function AppSidebarHeader({ title, button }) {
                     />
                 </div> */}
             <div className="flex gap-4 items-center">
-                <SidebarTrigger/>
+                <SidebarTrigger />
                 <h1 className="text-xl font-bold text-gray-800">{title}</h1>
                 {button}
             </div>
@@ -49,7 +49,7 @@ export function AppSidebarHeader({ title, button }) {
 
                 {/* Dropdown */}
                 <div
-                    className={`absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl transition-all duration-300 z-50
+                    className={`fixed right-0 mt-2 w-72 bg-white rounded-xl shadow-xl transition-all duration-300 z-50
                         ${showDropdown ? 'opacity-100 translate-y-0' : 'opacity-0 pointer-events-none translate-y-[100px]'}
                     `}
                 >

@@ -76,7 +76,7 @@ export default function ApprovalForm({ pdata }) {
                     error={errors.invoice}
                     onChange={(e) => handleFileChange(e)}
                     accept="application/pdf, image/png, image/jpg, image/jpeg"
-                    disabled={pdata.payment_type === 'postpaid' || data.accounts_status !== 'approved'}
+                    disabled={data.accounts_status !== 'approved'}
                 />
                 <DialogFooter>
                     <DialogClose asChild>

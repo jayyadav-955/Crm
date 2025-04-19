@@ -112,7 +112,7 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
     }, [parameters])
 
     useEffect(() => {
-        if(reloadDT){
+        if (reloadDT) {
             fetchdata();
         }
         setReloadDT(false)
@@ -292,6 +292,7 @@ export default function DataTable({ filters = [], onFilterChange, tableid, datau
                                     {action && visibleColumns.includes('action') && (
                                         <td className="px-4 py-1 text-right">
                                             <div className="flex gap-2 justify-end">
+                                                {action.slot && action.slot(rowdata)}
                                                 {action.edit && (
                                                     <Button
                                                         className="bg-blue-500 p-1 h-7 w-7"

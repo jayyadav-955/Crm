@@ -161,10 +161,11 @@ export default function PendingPayment({ banks }) {
             <DataTable
                 dataurl={route('payment.pendingfetch')}
                 tableid="pending_payment_table"
-                columns={['Company Name', 'Pending Amount', 'Action']}
+                columns={['Company Name', 'Account Manager', 'Pending Amount', 'Action']}
 
                 rows={[
                     { accessorKey: "Company Name", cell: (pending) => <Link href={route('company.show', pending.company_id)}>{pending.company.company_name}</Link> },
+                    { accessorKey: "Account Manager", cell: (pending) => pending.company.account_manager.name },
                     { accessorKey: "Pending Amount", cell: (pending) => pending.total_pending },
                     { accessorKey: "Action", cell: (pending) => can('approve-payment') && <button className="bg-primary text-white px-2 py-1 rounded-sm" onClick={() => addPayment(pending)}>Add</button> },
                 ]}
