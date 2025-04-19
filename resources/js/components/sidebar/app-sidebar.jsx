@@ -70,7 +70,7 @@ export function AppSidebar() {
         {
             title: 'Target',
             href: route('target.index'),
-            icon: Target,
+            icon: TargetIcon,
             permission: hasAnyPermission(['list-target', 'create-target', 'edit-target', 'delete-target']),
         },
         {
@@ -90,12 +90,6 @@ export function AppSidebar() {
             permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
         },
         {
-            title: 'Targets',
-            href: route('target.index'),
-            icon: TargetIcon,
-            // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
-        },
-        {
             title: 'Payment',
             href: route('payment.index'),
             icon: Banknote,
@@ -107,13 +101,7 @@ export function AppSidebar() {
             icon: ShieldCheck,
             permission: hasAnyPermission(['approve-payment']),
         },
-        {
-            title: 'Calander',
-            href: route('calander.index'),
-            icon: CalendarRange,
-            // permission: hasAnyPermission(['list-company', 'create-company', 'edit-company', 'delete-company']),
-        },
-    ]; // Remove any `false` items when pipelines are empty
+    ];
 
     const footerNavItems = [
         {
