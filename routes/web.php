@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BankController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\BusinesstypeController;
 use App\Http\Controllers\CategoryController;
@@ -120,7 +121,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Calender
     $extendedResource('calendar', EventController::class);
 
-
+    // Dashboard
+    Route::get('dashboard', [DashboardController::class, '']);
 
 
 
