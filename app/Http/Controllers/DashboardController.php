@@ -2,33 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\FcmToken;
-use App\Models\Task;
-
 use Inertia\Inertia;
-use App\Models\User;
-use App\Models\Event;
 use App\Models\Company;
 use App\Models\Lead;
 use App\Models\Order;
-use App\Models\Target;
-use Illuminate\Support\Facades\Auth;
-
-
-
-use App\Services\FirebaseNotificationService;
-use App\Services\ResponseService;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function fetch()
     {
         $adminCount = Company::where('client_type', 'Admin')->count();
         $userCount = Company::where('client_type', 'User')->count();
         $resellerCount = Company::where('client_type', 'Reseller')->count();
 
-        $salesCount = Order::where('account_status', 'approved')->sum('total_amount');// total amount
+        $salesCount = Order::where('account_status', 'approved')->sum('total_amount'); // total amount
         $orderCount = Order::count();
         $OutstandingCount = Order::where('account_status', 'approved')->sum('amount_pending');
 
@@ -39,8 +26,6 @@ class DashboardController extends Controller
         $receivedPayment = $totalAmount - $pendingAmount;
         $leadCount = Lead::where('', '')->count();
 
-
-
         return response()->json([
             'users' => [
                 'admins' => $adminCount,
@@ -50,8 +35,14 @@ class DashboardController extends Controller
             'sale' => $salesCount,
             'orders' => $orderCount,
             'outstanding' => $OutstandingCount,
-            'receivedPayment'=>$receivedPayment
+            'receivedPayment' => $receivedPayment
         ]);
+
+        return Inertia::render('Dashboard/Index');
     }
 
+    public function index()
+    {
+        return Inertia::render('Dashboard/Index');
+    }
 }

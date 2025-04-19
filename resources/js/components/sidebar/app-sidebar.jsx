@@ -74,22 +74,6 @@ export function AppSidebar() {
             permission: hasAnyPermission(['list-target', 'create-target', 'edit-target', 'delete-target']),
         },
         {
-            title: 'Tasks',
-            icon: LucideThermometerSnowflake,
-            href: route('task.index','assignee'),
-            // submenu: [
-            //     {
-            //         title: 'My Tasks',
-            //         url: route('task.index', 'assignee'),
-            //     },
-            //     {
-            //         title: 'Assigined by Me',
-            //         url: route('task.index', 'assignor'),
-            //     },
-            // ],
-            permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
-        },
-        {
             title: 'Payment',
             href: route('payment.index'),
             icon: Banknote,

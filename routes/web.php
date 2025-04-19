@@ -25,12 +25,10 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EventController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     $extendedResource = function ($prefix, $controller, $except = []) {
         Route::group(['prefix' => $prefix], static function () use ($controller, $prefix, $except) {
@@ -120,11 +118,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     
     // Calender
     $extendedResource('calendar', EventController::class);
-
-    // Dashboard
-    Route::get('dashboard', [DashboardController::class, '']);
-
-
 
     // PAYMENT
     // Route::resource('payment', OrderController::class);

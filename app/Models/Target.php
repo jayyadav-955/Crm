@@ -6,8 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Target extends Model
 {
-    protected $table = 'Targets';
-
     protected $fillable = [
         'amount',
         'assignee',

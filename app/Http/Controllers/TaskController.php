@@ -23,8 +23,6 @@ class TaskController extends Controller
         $perPage = $request->input('perpage', 12);
 
         $tasks = QueryBuilder::for(Task::with('assignorUser:id,name', 'assigneeUser:id,name'))
-            ->where('assignor', auth()->id())
-            ->orWhere('assignee', auth()->id())
             ->allowedFilters(array_merge([
                 AllowedFilter::partial('search'),
                 AllowedFilter::callback('task_view', function ($query, $value) {
@@ -69,20 +67,18 @@ class TaskController extends Controller
                 'assignee' => $request->assignee,
                 'start_time' => $request->start_time,
                 'end_time' => $request->end_time,
-                'status' => $request->status,
+                'status' => 'pending'
             ]);
 
-            // $deviceToken = FcmToken::where('user_id', $request->assignee)->first()?->device_token;
+            $deviceToken = FcmToken::where('user_id', $request->assignee)->pluck('device_token')->toArray();
 
-            // if ($deviceToken) {
-            //     $title = "New Booking Received";
-            //     $body = "A new booking has been created for";
+            if (!empty($deviceToken)) {
+                $title = "New Task Assigned";
+                $body = $request->title;
 
-            //     // Send Firebase notification
-            //     $fnotice = new FirebaseNotificationService();
-
-            //     $fnotice->sendNotification($deviceToken, $title, $body);
-            // }
+                $fnotice = new FirebaseNotificationService();
+                $fnotice->sendMultiNotification($deviceToken, $title, $body);
+            }
 
             ResponseService::successResponse('taskStore');
         } catch (\Throwable $e) {
@@ -108,8 +104,8 @@ class TaskController extends Controller
                 'start_time' => $request->start_time,
                 'end_time' => $request->end_time,
                 'status' => $request->status,
-
             ]);
+
             ResponseService::successResponse('taskUpdate');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);

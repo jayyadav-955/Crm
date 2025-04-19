@@ -8,7 +8,7 @@ import useRolePermissions from '@/lib/permissionutils';
 import { task_status } from '@/lib/utils';
 import { useForm, usePage } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 
 const TaskForm = ({ task, fetchTasks }) => {
     // console.log(task);
@@ -26,8 +26,6 @@ const TaskForm = ({ task, fetchTasks }) => {
         start_time: task?.start_time || '',
         end_time: task?.end_time || '',
         status: task?.status || '',
-       
-
     });
 
     const conditions = {
@@ -60,8 +58,6 @@ const TaskForm = ({ task, fetchTasks }) => {
         }
     };
 
-    const [loading, setLoading] = useState(false);
-
     return (
         <form onSubmit={submit}>
             <div className="space-y-2">
@@ -81,7 +77,6 @@ const TaskForm = ({ task, fetchTasks }) => {
                     conditions={conditions.description}
                     onChange={(e) => setData('description', e.target.value)}
                 />
-
                 <TextInput
                     type="datetime-local"
                     label="Start Time"
@@ -108,15 +103,16 @@ const TaskForm = ({ task, fetchTasks }) => {
                     error={errors.assignee}
                     onValueChange={(value) => setData('assignee', value)}
                 />
-
-                <SelectInput
-                    label="Status"
-                    options={task_status}
-                    keys={{ valuekey: 'value', titlekey: 'label' }}
-                    value={data.status}
-                    error={errors.status}
-                    onValueChange={(value) => setData('status', value)}
-                />
+                {task &&
+                    <SelectInput
+                        label="Status"
+                        options={task_status}
+                        keys={{ valuekey: 'value', titlekey: 'label' }}
+                        value={data.status}
+                        error={errors.status}
+                        onValueChange={(value) => setData('status', value)}
+                    />
+                }
 
                 <DialogFooter>
                     <DialogClose asChild>
