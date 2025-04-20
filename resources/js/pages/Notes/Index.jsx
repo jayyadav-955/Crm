@@ -11,13 +11,17 @@ import {
 } from '@/components/ui/pagination';
 import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Pencil, PinIcon } from 'lucide-react';
+import { Pencil, PinIcon, Trash2Icon } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
 import NoteForm from './Form';
 
 export default function Index({ pinnedNotes }) {
+    const { flash } = usePage().props;
+
+    const { setOpenAlertWarn, setAwData } = useContext(AppContext)
+
     const [isExpanded, setIsExpanded] = useState(false);
 
     const { data, setData, post, processing, errors, reset, setError } = useForm({
@@ -33,7 +37,6 @@ export default function Index({ pinnedNotes }) {
                 if (page.props.flash.success) {
                     reset();
                     setIsExpanded(false);
-                    fetchNotes();
                 }
             },
         });
@@ -83,6 +86,21 @@ export default function Index({ pinnedNotes }) {
         fetchNotes();
     }, [parameters]);
 
+    useEffect(() => {
+        const successMessage = flash?.success ?? null;
+        if (successMessage) {
+            fetchNotes();
+        }
+    }, [flash]);
+
+    const deleteNote = (note_id) => {
+        setOpenAlertWarn(true)
+        setAwData({
+            path: route('note.destroy', note_id),
+            action: 'explode'
+        })
+    }
+
     return (
         <AppLayout headData={{ title: 'Notes' }}>
             <Head title="Notes" />
@@ -121,7 +139,7 @@ export default function Index({ pinnedNotes }) {
                                 <button onClick={handleClose} className="text-sm font-medium text-red-600 hover:underline">
                                     Close
                                 </button>
-                                <button className="text-sm font-medium text-blue-600 hover:underline">
+                                <button className="text-sm font-medium text-blue-600 hover:underline" disabled={processing}>
                                     Submit
                                 </button>
                             </div>
@@ -175,6 +193,9 @@ export default function Index({ pinnedNotes }) {
                             </button>
                             <button onClick={() => editNote(note)} className="rounded-full bg-yellow-100 p-1 shadow hover:bg-yellow-200">
                                 <Pencil className="text-yellow-800" size={18} />
+                            </button>
+                            <button onClick={() => deleteNote(note.id)} className="rounded-full bg-red-100 p-1 shadow hover:bg-red-200">
+                                <Trash2Icon className="text-red-800" size={18} />
                             </button>
                         </div>
                     </div>

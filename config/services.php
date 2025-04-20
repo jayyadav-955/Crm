@@ -38,7 +38,8 @@ return [
     'ids' => [
         'teams' => [
             'sales' => 2,
-            'support' => 5
+            'support' => 5,
+            'accounts' => 1,
         ],
         'service_categories' => [
             'whatsapp' => 1,

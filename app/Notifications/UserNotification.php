@@ -26,7 +26,9 @@ class UserNotification extends Notification
     public function toDatabase($notifiable)
     {
         return [
-            'message' => $this->message
+            'title' => $this->message['title'],
+            'description' => $this->message['description'],
+            'link' => $this->message['link'],
         ];
     }
 }

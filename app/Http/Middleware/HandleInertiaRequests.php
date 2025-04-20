@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Order;
 use App\Models\Pipeline;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -40,7 +41,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
-        $roleNames=$user?->roles->pluck('name')->toArray();
+        $roleNames = $user?->roles->pluck('name')->toArray();
         $permissions = !empty($roleNames) ? array_values($user->roles->flatMap(function ($role) {
             return $role->permissions->pluck('name');
         })->unique()->toArray()) : [];
@@ -49,12 +50,38 @@ class HandleInertiaRequests extends Middleware
             return Pipeline::select('id', 'title', 'slug')->get();
         });
 
+        $pendingApproval = null;
+
+        if ($user?->hasRole('Sales Manager')) {
+            $pendingApproval = Order::where('manager_status', 'pending')
+                ->with('company:id,company_name')
+                ->get()
+                ->map(function ($order) {
+                    return [
+                        'id' => $order->id,
+                        'company_name' => $order->company->company_name,
+                    ];
+                });
+        } elseif ($user?->team_id ==  config('services.ids.teams.accounts')) {
+            $pendingApproval = Order::where('manager_status', 'approved')
+                ->where('accounts_status', 'pending')
+                ->with('company:id,company_name')
+                ->get()
+                ->map(function ($order) {
+                    return [
+                        'id' => $order->id,
+                        'company_name' => $order->company->company_name,
+                    ];
+                });
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => fn() => [
                 'user' => $user,
                 'notification' => $user?->notifications,
+                'pending_approval' => $pendingApproval,
                 'roles' => $roleNames,
                 'permissions' => $permissions,
             ],

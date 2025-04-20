@@ -115,7 +115,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Target
     $extendedResource('target', TargetController::class);
-    
+
     // Calender
     $extendedResource('calendar', EventController::class);
 
@@ -144,7 +144,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // PAYMENT
 
     Route::post('/save-device-token', [NotificationController::class, 'storeDeviceToken'])->name('savetoken');
-    Route::delete('/notifications/{id}', [NotificationController::class, 'markAsSeen']);
+    Route::delete('/notifications/{id}', [NotificationController::class, 'markAsSeen'])->name('notification.destroy');
 
     Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
     Route::get('/search/company', [HelperController::class, 'searchCompany'])->name('company.search');

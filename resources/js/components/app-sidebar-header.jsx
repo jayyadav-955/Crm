@@ -1,12 +1,14 @@
-import { usePage } from '@inertiajs/react';
-import { Bell } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { Bell, CreditCardIcon, ExternalLink, XCircleIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { SidebarTrigger } from './ui/sidebar';
 
 export function AppSidebarHeader({ title, button }) {
-    const { notification } = usePage().props.auth
+    const { notification, pending_approval } = usePage().props.auth
 
     const [showDropdown, setShowDropdown] = useState(false);
+
+    const [showPendingDropdown, setPendingDropdown] = useState(false);
     const dropdownRef = useRef(null);
 
     // Close dropdown on outside click
@@ -14,6 +16,7 @@ export function AppSidebarHeader({ title, button }) {
         const handleClickOutside = (e) => {
             if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
                 setShowDropdown(false);
+                setPendingDropdown(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -21,7 +24,7 @@ export function AppSidebarHeader({ title, button }) {
     }, []);
 
     return (
-        <header className="h-16 flex items-center justify-between relative px-4 overflow-hidden bg-[url('/assets/header-bg.svg')] bg-repeat-x bg-top animate-bg-scroll">
+        <header className="h-16 flex items-center justify-between relative px-4 bg-[url('/assets/header-bg.svg')] bg-repeat-x bg-top animate-bg-scroll">
             {/* <div>
                     <input
                         type="text"
@@ -34,41 +37,90 @@ export function AppSidebarHeader({ title, button }) {
                 <h1 className="text-xl font-bold text-gray-800">{title}</h1>
                 {button}
             </div>
-            <div className="relative" ref={dropdownRef}>
-                <div
-                    className="cursor-pointer"
-                    onClick={() => setShowDropdown((prev) => !prev)}
-                >
-                    <Bell
-                        className={`h-5 w-5 text-gray-500 ${notification.length ? 'animate-[ring_0.7s_ease-in-out_infinite]' : ''}`}
-                    />
-                    <span className="absolute -top-1.5 -right-1 bg-red-500 text-white text-[10px] font-bold px-1 py-0.3 rounded-full">
-                        {notification.length}
-                    </span>
-                </div>
-
-                {/* Dropdown */}
-                <div
-                    className={`fixed right-0 mt-2 w-72 bg-white rounded-xl shadow-xl transition-all duration-300 z-50
-                        ${showDropdown ? 'opacity-100 translate-y-0' : 'opacity-0 pointer-events-none translate-y-[100px]'}
-                    `}
-                >
-                    <div className="p-3 border-b font-semibold text-gray-700">
-                        Notifications
+            <div className="flex gap-4 items-center">
+                {pending_approval &&
+                <div className="relative" ref={dropdownRef}>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => setPendingDropdown((prev) => !prev)}
+                    >
+                        <CreditCardIcon
+                            className={`h-5 w-5 text-gray-500 ${pending_approval.length ? 'animate-[ring_0.7s_ease-in-out_infinite]' : ''}`}
+                        />
+                        <span className="absolute -top-1.5 -right-1 bg-red-500 text-white text-[10px] font-bold px-1 py-0.3 rounded-full">
+                            {pending_approval.length}
+                        </span>
                     </div>
-                    <div className="max-h-80 overflow-y-auto">
-                        {notification.length === 0 ? (
-                            <div className="p-4 text-sm text-gray-500">No notifications</div>
-                        ) : (
-                            notification.map((n, i) => (
+
+                    {/* Dropdown */}
+                    <div
+                        className={`absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl transition-all duration-300 z-50
+                        ${showPendingDropdown ? 'opacity-100 translate-y-0' : 'opacity-0 pointer-events-none translate-y-[100px]'}`}
+                    >
+                        <div>
+                            {pending_approval.length === 0 ? (
+                                <div className="p-4 text-sm text-gray-500">No orders pending approval.</div>
+                            ) : pending_approval.map((order, i) => (
                                 <div
                                     key={i}
-                                    className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition"
+                                    className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition rounded-md flex items-center justify-between h-14"
                                 >
-                                    {n.data.message}
+                                    <div className="overflow-hidden w-full pr-2">
+                                        <div className="font-medium truncate">{order.company_name}</div>
+                                        {/* <div className="text-gray-500 text-xs truncate">{n.data.description}</div> */}
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <Link href={route('payment.show', order.id)} className="p-2 text-gray-500 hover:text-blue-800">
+                                            <ExternalLink className="h-4 w-4 transition" />
+                                        </Link>
+                                    </div>
                                 </div>
-                            ))
-                        )}
+                            ))}
+                        </div>
+                    </div>
+                </div>}
+
+                <div className="relative" ref={dropdownRef}>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => setShowDropdown((prev) => !prev)}
+                    >
+                        <Bell
+                            className={`h-5 w-5 text-gray-500 ${notification.length ? 'animate-[ring_0.7s_ease-in-out_infinite]' : ''}`}
+                        />
+                        <span className="absolute -top-1.5 -right-1 bg-red-500 text-white text-[10px] font-bold px-1 py-0.3 rounded-full">
+                            {notification.length}
+                        </span>
+                    </div>
+
+                    {/* Dropdown */}
+                    <div
+                        className={`absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl transition-all duration-300 z-50
+                        ${showDropdown ? 'opacity-100 translate-y-0' : 'opacity-0 pointer-events-none translate-y-[100px]'}`}
+                    >
+                        <div>
+                            {notification.length === 0 ? (
+                                <div className="p-4 text-sm text-gray-500">No notifications</div>
+                            ) : notification.map((n, i) => (
+                                <div
+                                    key={i}
+                                    className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition rounded-md flex items-center justify-between h-14"
+                                >
+                                    <div className="overflow-hidden w-full pr-2">
+                                        <div className="font-medium truncate">{n.data.title}</div>
+                                        <div className="text-gray-500 text-xs truncate">{n.data.description}</div>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        {n.data.link && <Link href={n.data.link} className="p-2 text-gray-500 hover:text-blue-800">
+                                            <ExternalLink className="h-4 w-4 transition" />
+                                        </Link>}
+                                        <Link href={route('notification.destroy', n.id)} only={['auth']} method="delete" as="button">
+                                            <XCircleIcon className="h-4 w-4 transition hover:text-red-800" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </div>

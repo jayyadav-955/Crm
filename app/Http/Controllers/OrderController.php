@@ -421,7 +421,7 @@ class OrderController extends Controller implements HasMiddleware
     public function destroy(Company $company)
     {
         try {
-            $company->delete();
+            // $company->delete();
             ResponseService::successResponse('companyDelete');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);

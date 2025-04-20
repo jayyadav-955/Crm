@@ -123,8 +123,6 @@ class LeadController extends Controller implements HasMiddleware
      */
     public function show($lead_id)
     {
-        // $user=User::find(1);
-        // Notification::send($user, new UserNotification( "New Order has been created.","yiyu" ));
         $lead = Lead::findByPermission($lead_id);
 
         return Inertia::render('Lead/Show', [

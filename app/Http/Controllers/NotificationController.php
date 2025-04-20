@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FcmToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -29,10 +28,7 @@ class NotificationController extends Controller
 
         if ($notification) {
             $notification->delete();
-            return response()->json(['success' => true]);
         }
-
-        return response()->json(['error' => 'Notification not found'], 404);
     }
 
     // for reference only

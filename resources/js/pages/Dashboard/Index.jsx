@@ -1,6 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, usePage } from '@inertiajs/react';
-('use client');
 
 import SelectInput from '@/components/SelectInput';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -215,7 +214,7 @@ const tasks = [
 const totalCount = 129900;
 const getInitial = (name) => name?.charAt(0)?.toUpperCase();
 
-export default function Dashboard() {
+export default function Dashboard({company_count}) {
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
     const [clientDuration, setClientDuration] = useState('monthly');
@@ -231,7 +230,7 @@ export default function Dashboard() {
                 <div className="xl:col-span-3 space-y-2">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="border-gray relative col-span-2 flex items-center justify-between overflow-hidden rounded rounded-xl border bg-white px-8 py-12 shadow-sm">
+                            <div className="border-gray relative col-span-2 flex items-center justify-between overflow-hidden rounded-xl border bg-white px-8 py-12 shadow-sm">
                                 <div className="max-w-md">
                                     <p className="mb-1 border-l-4 border-cyan-500 pl-2 text-sm text-cyan-600">Hi, Welcome Back</p>
                                     <h2 className="mb-1 text-2xl font-semibold text-gray-900">
@@ -301,16 +300,16 @@ export default function Dashboard() {
                                     </div>
                                 </div>
                                 <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Admins</span>
-                                    <span className="font-medium text-orange-500">34</span>
+                                    <span>Admins</span>
+                                    <span className="font-medium text-orange-500">{company_count.admin}</span>
                                 </div>
                                 <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Resellers</span>
-                                    <span className="font-medium text-orange-500">60</span>
+                                    <span>Resellers</span>
+                                    <span className="font-medium text-orange-500">{company_count.reseller}</span>
                                 </div>
                                 <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Users</span>
-                                    <span className="font-medium text-orange-500">90</span>
+                                    <span>Users</span>
+                                    <span className="font-medium text-orange-500">{company_count.users}</span>
                                 </div>
                             </div>
 
@@ -325,7 +324,7 @@ export default function Dashboard() {
                                     </div>
                                 </div>
                                 <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Total sale </span>
+                                    <span> Total sale (with GST)</span>
                                     <span className="font-medium text-orange-500">90</span>
                                 </div>
                             </div>

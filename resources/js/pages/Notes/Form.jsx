@@ -67,7 +67,6 @@ const NoteForm = ({ note, model_type, model_id, fetchNotes }) => {
         put(route('note.update', note.id), {
             onSuccess: (page) => {
                 if (page.props.flash.success) {
-                    fetchNotes();
                     setOpenModal(false);
                 }
             },
