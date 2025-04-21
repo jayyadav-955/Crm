@@ -65,7 +65,7 @@ export function AppSidebar() {
             title: 'Tasks',
             href: route('task.index'),
             icon: LucideThermometerSnowflake,
-            permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
+            // permission: hasAnyPermission(['list-task', 'create-task', 'edit-task', 'delete-task']),
         },
         {
             title: 'Target',

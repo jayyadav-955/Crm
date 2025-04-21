@@ -67,4 +67,11 @@ export const task_status = [
     { value: 'dropped', label: 'Dropped', color: 'bg-red-500' },
 ];
 
+export const getStatusMeta = (status) => {
+    return task_status.find((s) => s.value === status) || {
+        label: status,
+        color: 'bg-gray-300',
+    };
+};
+
 export const headbuttonclass = 'bg-white text-[#ff522c] hover:bg-[#ff522c] hover:text-white border hover:border-white';

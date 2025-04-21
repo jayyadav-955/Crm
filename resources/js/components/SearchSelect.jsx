@@ -30,7 +30,7 @@ export default function SearchSelect({ label, keys, path, datavalue, setdata, se
         const { value } = e.target;
         setQuery(value);
 
-        if (value.length > 3) {
+        if (value.length > 2) {
             try {
                 const response = await axios.get(path, { params: { query: value } });
                 setResult(response.data);

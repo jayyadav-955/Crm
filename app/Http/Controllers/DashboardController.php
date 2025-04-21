@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\Lead;
 use App\Models\Order;
 use App\Models\OrderItems;
+use App\Models\Task;
 use App\Notifications\UserNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -63,36 +64,6 @@ class DashboardController extends Controller
         $paymentSums = $this->getPaymentSums($user);
         $taxAmount = $this->getTaxAmount($user);
 
-        $orderItemData = OrderItems::selectRaw("
-        DAYOFWEEK(orders.created_at) as weekday,
-        services.title as service,
-        SUM(order_items.total_amount) as total
-    ")
-            ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->join('services', 'order_items.service_id', '=', 'services.id')
-            ->where('orders.accounts_status', 'approved')
-            ->whereDate('orders.created_at', '>=', Carbon::now()->startOfWeek())
-            ->groupBy(DB::raw('DAYOFWEEK(orders.created_at)'), 'services.title')
-            ->get();
-
-        $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thrs', 'Fri', 'Sat'];
-        $services = ['SMS', 'Voice', 'WhatsApp'];
-
-        $salesDataWk = collect(range(1, 7))->map(function ($day) use ($weekdays, $services, $orderItemData) {
-            $data = ['weekday' => $weekdays[$day - 1]];
-
-            foreach ($services as $service) {
-                $total = $orderItemData->firstWhere(
-                    fn($item) =>
-                    $item->weekday == $day && strtolower($item->service) == strtolower($service)
-                )?->total ?? 0;
-
-                $data[$service] = (float) $total;
-            }
-
-            return $data;
-        })->toArray();
-
         return Inertia::render('Dashboard/Index', [
             'company_count' => [
                 'total' => array_sum($company_count),
@@ -115,6 +86,10 @@ class DashboardController extends Controller
 
                 'tax_amount' => $taxAmount
             ],
+            'hotLeads' => $this->hotLeads($user),
+            'todaysTasks' => $this->todaysTasks($user),
+
+            'topClients' => $this->getTopClients($user)
         ]);
     }
 
@@ -177,6 +152,63 @@ class DashboardController extends Controller
         ];
     }
 
+    protected function getTopClients($user)
+    {
+        $query = Order::where('accounts_status', 'approved');
+
+        if ($user->team_id == config('services.ids.teams.sales')) {
+            $query->whereHas('company', function ($q) use ($user) {
+                $q->where('account_manager', $user->id);
+            });
+        }
+
+        $topClients = $query->selectRaw('company_id, SUM(total_amount) as total_amount')
+            ->with('company:id,company_name,cp_name')
+            ->groupBy('company_id')
+            ->orderByDesc('total_amount')
+            ->limit(5)
+            ->get();
+
+        // Map the result to include company name
+        return $topClients->map(function ($item) {
+            return [
+                'company_id'   => $item->company_id,
+                'name' => $item->company->company_name ?? 'N/A',
+                'cp_name' => $item->company->cp_name ?? 'N/A',
+                'total_amount' => $item->total_amount,
+            ];
+        });
+    }
+
+    protected function hotLeads($user)
+    {
+        $leads = Lead::whereHas('stage', function ($query) {
+            $query->where('type', 'open');
+        })
+            ->with([
+                'company:id,company_name',
+                'stage:id,title',
+            ])
+            ->where('type', 'Hot')
+            ->where('agent_id', $user->id)
+            ->get(['id', 'company_id', 'stage_id']);
+
+        return $leads->map(function ($lead) {
+            return [
+                'lead_id' => $lead->id,
+                'company_name' => $lead->company->company_name ?? null,
+                'stage' => $lead->stage->title ?? null,
+            ];
+        });
+    }
+
+    protected function todaysTasks($user)
+    {
+        return Task::where('assignee', $user->id)
+            ->where('start_time', '>=', Carbon::now()->startOfDay())
+            ->get(['title', 'start_time', 'end_time', 'status']);
+    }
+
     protected function getTaxAmount($user)
     {
         return OrderItems::whereHas('order', function ($query) use ($user) {
@@ -193,3 +225,33 @@ class DashboardController extends Controller
             ->value('tax_total') ?? 0;
     }
 }
+
+// $orderItemData = OrderItems::selectRaw("
+//         DAYOFWEEK(orders.created_at) as weekday,
+//         services.title as service,
+//         SUM(order_items.total_amount) as total
+//     ")
+//     ->join('orders', 'order_items.order_id', '=', 'orders.id')
+//     ->join('services', 'order_items.service_id', '=', 'services.id')
+//     ->where('orders.accounts_status', 'approved')
+//     ->whereDate('orders.created_at', '>=', Carbon::now()->startOfWeek())
+//     ->groupBy(DB::raw('DAYOFWEEK(orders.created_at)'), 'services.title')
+//     ->get();
+
+// $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thrs', 'Fri', 'Sat'];
+// $services = ['SMS', 'Voice', 'WhatsApp'];
+
+// $salesDataWk = collect(range(1, 7))->map(function ($day) use ($weekdays, $services, $orderItemData) {
+//     $data = ['weekday' => $weekdays[$day - 1]];
+
+//     foreach ($services as $service) {
+//         $total = $orderItemData->firstWhere(
+//             fn($item) =>
+//             $item->weekday == $day && strtolower($item->service) == strtolower($service)
+//         )?->total ?? 0;
+
+//         $data[$service] = (float) $total;
+//     }
+
+//     return $data;
+// })->toArray();

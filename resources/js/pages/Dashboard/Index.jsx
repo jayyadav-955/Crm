@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 import SelectInput from '@/components/SelectInput';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,10 +8,10 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from '@/components/ui/chart';
-import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, ListOrdered, Percent } from 'lucide-react';
+import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } from 'lucide-react';
 import React, { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
-import { currencyfy } from '@/lib/utils';
+import { currencyfy, getStatusMeta } from '@/lib/utils';
 
 const revenueData = [
     { weekday: 'Sun', SMS: 0, WhatsApp: 0, Voice: 90 },
@@ -74,17 +74,6 @@ const durations = [
     },
 ];
 
-const durations_client = [
-    {
-        id: 'yearly',
-        title: 'Yearly',
-    },
-    {
-        id: 'monthly',
-        title: 'Monthly',
-    },
-];
-
 const targetData = [
     { name: 'Achieved', value: 750, fill: 'var(--color-Achieved)' },
     { name: 'Remaining', value: 908, fill: 'var(--color-Remaining)' },
@@ -134,39 +123,6 @@ const clients = [
     },
 ];
 
-const todayEvents = [
-    {
-        title: 'TechNova Inc.',
-        type: 'Call',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Meeting',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Call',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Meeting',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Meeting',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-];
-
 const productData = [
     { name: 'SMS', color: 'bg-red-500', count: 50 },
     { name: 'Voice', color: 'bg-orange-400', count: 10 },
@@ -212,10 +168,43 @@ const tasks = [
     },
 ];
 
+const todayEvents = [
+    {
+        title: 'TechNova Inc.',
+        type: 'Call',
+        start: '2025-04-19',
+        end: '2025-04-19',
+    },
+    {
+        title: 'TechNova Inc.',
+        type: 'Meeting',
+        start: '2025-04-19',
+        end: '2025-04-19',
+    },
+    {
+        title: 'TechNova Inc.',
+        type: 'Call',
+        start: '2025-04-19',
+        end: '2025-04-19',
+    },
+    {
+        title: 'TechNova Inc.',
+        type: 'Meeting',
+        start: '2025-04-19',
+        end: '2025-04-19',
+    },
+    {
+        title: 'TechNova Inc.',
+        type: 'Meeting',
+        start: '2025-04-19',
+        end: '2025-04-19',
+    },
+];
+
 const totalCount = 129900;
 const getInitial = (name) => name?.charAt(0)?.toUpperCase();
 
-export default function Dashboard({ company_count, sales }) {
+export default function Dashboard({ company_count, sales, hotLeads, todaysTasks, topClients }) {
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
     const [clientDuration, setClientDuration] = useState('monthly');
@@ -470,14 +459,14 @@ export default function Dashboard({ company_count, sales }) {
                             <Card>
                                 <div className="p-4">
                                     <div className="item-center mb-4 flex justify-between border-l-4 border-cyan-500 pl-3">
-                                        <h2 className="text-lg font-semibold">TOP 5 Clients</h2>
-                                        <SelectInput
+                                        <h2 className="text-lg font-semibold">TOP 5 Clients (Month)</h2>
+                                        {/* <SelectInput
                                             placeholder="Select Duration"
                                             options={durations_client}
                                             keys={{ valuekey: 'id', titlekey: 'title' }}
                                             value={clientDuration.toString()}
                                             onValueChange={(value) => setClientDuration(value)}
-                                        />
+                                        /> */}
                                     </div>
 
                                     <div className="overflow-x-auto">
@@ -485,30 +474,29 @@ export default function Dashboard({ company_count, sales }) {
                                             <thead>
                                                 <tr className="border-b text-gray-500">
                                                     <th className="px-4 py-2">Client</th>
-                                                    <th className="px-4 py-2">Services</th>
-                                                    <th className="px-4 py-2">Transcation</th>
+                                                    {/* <th className="px-4 py-2">Services</th> */}
+                                                    <th className="px-4 py-2">Amount</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {clients.map((client, idx) => (
-                                                    <tr key={idx} className="border-b hover:bg-gray-50">
+                                                {topClients.map((client, index) => (
+                                                    <tr key={index} className="border-b hover:bg-gray-50">
                                                         <td className="flex items-center gap-3 px-4 py-3 font-medium text-gray-800">
                                                             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-100 text-sm font-semibold text-cyan-700">
-                                                                {getInitial(client.company)}
+                                                                {getInitial(client.name)}
                                                             </div>
                                                             <div>
-                                                                <span>{client.company}</span>
-                                                                <p className="text-sm text-gray-400">Omkar Nipane</p>
+                                                                <span>{client.name}</span>
+                                                                <p className="text-sm text-gray-400">{client.cp_name}</p>
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3 text-gray-600">
+                                                        {/* <td className="px-4 py-3 text-gray-600">
                                                             <span>{client.service}</span>
-                                                        </td>
+                                                        </td> */}
 
                                                         <td className="px-4 py-3">
                                                             <span className="inline-flex items-center gap-1 font-medium text-green-600">
-                                                                <IndianRupee size={12} />
-                                                                {Number(client.amount).toLocaleString()}
+                                                                {currencyfy(client.total_amount)}
                                                             </span>
                                                         </td>
                                                     </tr>
@@ -520,41 +508,47 @@ export default function Dashboard({ company_count, sales }) {
                             </Card>
                         </div>
 
-                        {/* Todays Events*/}
-                        <div>
-                            <Card>
-                                <div className="p-4">
-                                    <div className="mb-4 border-l-4 border-indigo-500 pl-3">
-                                        <h2 className="text-lg font-semibold">Today's Events</h2>
-                                    </div>
+                        {/* Todays Tasks*/}
+                        <div className="p-6 bg-white rounded-2xl shadow-md">
+                            <div className="mb-6 border-l-4 border-indigo-500 pl-4">
+                                <h2 className="text-xl font-bold text-gray-800">Today's Tasks</h2>
+                            </div>
 
-                                    <div className="overflow-x-auto">
-                                        <table className="min-w-full text-left text-sm">
-                                            <thead>
-                                                <tr className="border-b text-gray-500">
-                                                    <th className="px-4 py-2">Title</th>
-                                                    <th className="px-4 py-2">Type</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {todayEvents.map((client, idx) => (
-                                                    <tr key={idx} className="border-b hover:bg-gray-50">
-                                                        <td className="px-4 py-3 font-medium text-gray-800">
-                                                            <span>{client.title}</span>
-                                                            <p className="justify-between gap-2 text-sm text-gray-400">
-                                                                <span>{client.start + ' To ' + client.end}</span>
-                                                            </p>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-gray-600">
-                                                            <span>{client.type}</span>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </Card>
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full text-sm text-left">
+                                    <thead>
+                                        <tr className="border-b bg-gray-50 text-gray-600 uppercase tracking-wide text-xs">
+                                            <th className="px-6 py-3">Title</th>
+                                            <th className="px-6 py-3">Time</th>
+                                            <th className="px-6 py-3">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {todaysTasks.map((task, index) => (
+                                            <tr key={index} className="border-b hover:bg-gray-50 transition">
+                                                <td className="px-6 py-4 text-gray-800 font-medium">{task.title}</td>
+                                                <td className="px-6 py-4 text-gray-500">
+                                                    <span className="block">
+                                                        {task.start_time} &rarr; {task.end_time}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    {(() => {
+                                                        const statusMeta = getStatusMeta(task.status);
+                                                        return (
+                                                            <span
+                                                                className={`inline-block px-3 py-1 text-xs font-semibold text-white rounded-full ${statusMeta.color}`}
+                                                            >
+                                                                {statusMeta.label}
+                                                            </span>
+                                                        );
+                                                    })()}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
                         <div className="rounded-xl bg-white p-6 shadow-sm">
@@ -653,13 +647,13 @@ export default function Dashboard({ company_count, sales }) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {todayEvents.map((client, idx) => (
-                                            <tr key={idx} className="border-b hover:bg-gray-50">
+                                        {hotLeads?.map((lead, index) => (
+                                            <tr key={index} className="border-b hover:bg-gray-50">
                                                 <td className="px-4 py-3 font-medium text-gray-800">
-                                                    <span>{client.title}</span>
+                                                    <a href={route('lead.show', lead.lead_id)} target='_blank'>{lead.company_name}</a>
                                                 </td>
                                                 <td className="px-4 py-3 text-gray-600">
-                                                    <span>{client.type}</span>
+                                                    <span>{lead.stage}</span>
                                                 </td>
                                             </tr>
                                         ))}
@@ -702,7 +696,7 @@ export default function Dashboard({ company_count, sales }) {
                         </div>
                     </Card>
                     <div className="rounded-xl bg-white p-4 shadow-md">
-                        <h2 className="text-lg font-semibold">Today's Tasks</h2>
+                        <h2 className="text-lg font-semibold">Today's Events</h2>
                         <p className="mb-4 text-sm text-gray-400">80 Orders In A December</p>
                         <div className="relative">
                             {/* Timeline vertical line */}
