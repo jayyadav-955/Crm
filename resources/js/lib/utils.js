@@ -13,6 +13,15 @@ export const capitalize = (s) => {
     return s && String(s[0]).toUpperCase() + String(s).slice(1);
 };
 
+export const currencyfy = (amount) => {
+    return Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 2
+    }).format(amount)
+}
+
+
 export const document_types = [
     { value: 'aadhar', label: 'Aadhar' },
     { value: 'pan', label: 'Pan' },

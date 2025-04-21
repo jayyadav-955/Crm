@@ -16,10 +16,20 @@ class OrderItems extends Model
         'total_amount'
     ];
 
-    protected $appends=['service_name'];
+    protected $appends = ['service_name'];
 
     public function getServiceNameAttribute()
     {
         return Service::find($this->service_id)->title;
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class);
     }
 }

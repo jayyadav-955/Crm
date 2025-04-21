@@ -6,7 +6,9 @@ use Inertia\Inertia;
 use App\Models\Company;
 use App\Models\Lead;
 use App\Models\Order;
+use App\Models\OrderItems;
 use App\Notifications\UserNotification;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -19,16 +21,17 @@ class DashboardController extends Controller
         $userCount = Company::where('client_type', 'User')->count();
         $resellerCount = Company::where('client_type', 'Reseller')->count();
 
-        $salesCount = Order::where('account_status', 'approved')->sum('total_amount'); // total amount
+        $salesCount = Order::where('accounts_status', 'approved')->sum('total_amount'); // total amount
         $orderCount = Order::count();
-        $OutstandingCount = Order::where('account_status', 'approved')->sum('amount_pending');
+        $OutstandingCount = Order::where('accounts_status', 'approved')->sum('amount_pending');
 
-        $approvedOrders = Order::where('account_status', 'approved');
+        $approvedOrders = Order::where('accounts_status', 'approved');
 
         $totalAmount = $approvedOrders->sum('total_amount');
         $pendingAmount = $approvedOrders->sum('amount_pending');
         $receivedPayment = $totalAmount - $pendingAmount;
-        $leadCount = Lead::where('', '')->count();
+
+        // $leadCount = Lead::where('', '')->count();
 
         return response()->json([
             'users' => [
@@ -55,37 +58,138 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        $customerQuery = Company::select('client_type', DB::raw('COUNT(*) as count'))
-            ->groupBy('client_type');
+        $company_count = $this->getCompanyCount($user);
+        $orderStats = $this->getOrderStats($user);
+        $paymentSums = $this->getPaymentSums($user);
+        $taxAmount = $this->getTaxAmount($user);
 
-        if ($user->team_id == config('services.ids.teams.sales')) {
-            $customerQuery->where('account_manager', $user->id);
-        }
+        $orderItemData = OrderItems::selectRaw("
+        DAYOFWEEK(orders.created_at) as weekday,
+        services.title as service,
+        SUM(order_items.total_amount) as total
+    ")
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->join('services', 'order_items.service_id', '=', 'services.id')
+            ->where('orders.accounts_status', 'approved')
+            ->whereDate('orders.created_at', '>=', Carbon::now()->startOfWeek())
+            ->groupBy(DB::raw('DAYOFWEEK(orders.created_at)'), 'services.title')
+            ->get();
 
-        $company_count = $customerQuery->get()
-            ->pluck('count', 'client_type')
-            ->toArray();
-        // --------------------------------------------------
+        $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thrs', 'Fri', 'Sat'];
+        $services = ['SMS', 'Voice', 'WhatsApp'];
 
-        $orderQuery = Order::select('account_status', DB::raw('COUNT(*) as count'));
+        $salesDataWk = collect(range(1, 7))->map(function ($day) use ($weekdays, $services, $orderItemData) {
+            $data = ['weekday' => $weekdays[$day - 1]];
 
-        if ($user->team_id == config('services.ids.teams.sales')) {
-            $orderQuery->whereHas('company', function ($query) use ($user) {
-                $query->where('account_manager', $user->id); // or any field relevant to your logic
-            });
-        }
+            foreach ($services as $service) {
+                $total = $orderItemData->firstWhere(
+                    fn($item) =>
+                    $item->weekday == $day && strtolower($item->service) == strtolower($service)
+                )?->total ?? 0;
 
-        $order_count = $orderQuery->where('account_status',)->get();
+                $data[$service] = (float) $total;
+            }
+
+            return $data;
+        })->toArray();
 
         return Inertia::render('Dashboard/Index', [
             'company_count' => [
+                'total' => array_sum($company_count),
                 'admin' => $company_count['Admin'] ?? 0,
                 'users' => $company_count['User'] ?? 0,
                 'reseller' => $company_count['Reseller'] ?? 0
             ],
             'sales' => [
-                'total_w_tax' => $company_count['Admin'] ?? 0,
-            ]
+                'total_orders' => array_sum(array_column($orderStats, 'count')),
+                'total_amount' => array_sum(array_column($orderStats, 'amount')),
+
+                'pending_count' => $orderStats['pending']['count'] ?? 0,
+                'pending_amount' => $orderStats['pending']['amount'] ?? 0,
+
+                'approved_count' => $orderStats['approved']['count'] ?? 0,
+                'approved_amount' => $orderStats['approved']['amount'] ?? 0,
+
+                'outstanding_payment' => $paymentSums['outstanding'],
+                'received_payment' => $paymentSums['received'],
+
+                'tax_amount' => $taxAmount
+            ],
         ]);
+    }
+
+    protected function getCompanyCount($user)
+    {
+        $query = Company::select('client_type', DB::raw('COUNT(*) as count'))->groupBy('client_type');
+
+        if ($user->team_id == config('services.ids.teams.sales')) {
+            $query->where('account_manager', $user->id);
+        }
+
+        return $query->get()->pluck('count', 'client_type')->toArray();
+    }
+
+    protected function getOrderStats($user)
+    {
+        $query = Order::query();
+
+        if ($user->team_id == config('services.ids.teams.sales')) {
+            $query->whereHas('company', function ($q) use ($user) {
+                $q->where('account_manager', $user->id);
+            });
+        }
+
+        return $query->select(
+            'accounts_status',
+            DB::raw('COUNT(*) as count'),
+            DB::raw('SUM(total_amount) as amount')
+        )
+            ->groupBy('accounts_status')
+            ->get()
+            ->mapWithKeys(function ($item) {
+                return [
+                    $item->accounts_status => [
+                        'count' => (int) $item->count,
+                        'amount' => (float) $item->amount,
+                    ]
+                ];
+            })->toArray();
+    }
+
+    protected function getPaymentSums($user)
+    {
+        $query = Order::where('accounts_status', 'approved');
+
+        if ($user->team_id == config('services.ids.teams.sales')) {
+            $query->whereHas('company', function ($q) use ($user) {
+                $q->where('account_manager', $user->id);
+            });
+        }
+
+        $data = $query->selectRaw('SUM(amount_pending) as total_pending, SUM(total_amount) as total_amount')->first();
+
+        $pending = (float) ($data->total_pending ?? 0);
+        $received = (float) (($data->total_amount ?? 0) - $pending);
+
+        return [
+            'outstanding' => $pending,
+            'received' => $received
+        ];
+    }
+
+    protected function getTaxAmount($user)
+    {
+        return OrderItems::whereHas('order', function ($query) use ($user) {
+            $query->where('accounts_status', 'approved');
+
+            if ($user->team_id == config('services.ids.teams.sales')) {
+                $query->whereHas('company', function ($q) use ($user) {
+                    $q->where('account_manager', $user->id);
+                });
+            }
+        })
+            ->where('tax_percent', '!=', 0)
+            ->selectRaw('SUM((total_amount * tax_percent) / 100) as tax_total')
+            ->value('tax_total') ?? 0;
     }
 }

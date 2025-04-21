@@ -8,9 +8,10 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from '@/components/ui/chart';
-import { ChartNoAxesCombined, Crown, HandCoins, IndianRupee, ListOrdered, Percent } from 'lucide-react';
+import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, ListOrdered, Percent } from 'lucide-react';
 import React, { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
+import { currencyfy } from '@/lib/utils';
 
 const revenueData = [
     { weekday: 'Sun', SMS: 0, WhatsApp: 0, Voice: 90 },
@@ -214,7 +215,7 @@ const tasks = [
 const totalCount = 129900;
 const getInitial = (name) => name?.charAt(0)?.toUpperCase();
 
-export default function Dashboard({company_count}) {
+export default function Dashboard({ company_count, sales }) {
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
     const [clientDuration, setClientDuration] = useState('monthly');
@@ -230,135 +231,164 @@ export default function Dashboard({company_count}) {
                 <div className="xl:col-span-3 space-y-2">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="border-gray relative col-span-2 flex items-center justify-between overflow-hidden rounded-xl border bg-white px-8 py-12 shadow-sm">
+                            {/* Welcome Card */}
+                            <div className="col-span-2 relative flex items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-10 py-12 shadow-sm hover:shadow-md transition-shadow duration-300">
                                 <div className="max-w-md">
                                     <p className="mb-1 border-l-4 border-cyan-500 pl-2 text-sm text-cyan-600">Hi, Welcome Back</p>
                                     <h2 className="mb-1 text-2xl font-semibold text-gray-900">
                                         <span className="text-cyan-600">{auth.user.name + '!'}</span>
                                     </h2>
-                                    <p className="mb-4 text-gray-500">
+                                    <p className="text-gray-500">
                                         {(() => {
                                             const hour = new Date().getHours();
-                                            if (hour >= 5 && hour < 12) return 'Good Morning... ';
-                                            if (hour >= 12 && hour < 17) return 'Good Afternoon...';
-                                            if (hour >= 17 && hour < 21) return 'Good Evening...';
-                                            return 'Good Night...';
+                                            if (hour >= 5 && hour < 12) return 'Good Morning ☀️';
+                                            if (hour >= 12 && hour < 17) return 'Good Afternoon 🌤️';
+                                            if (hour >= 17 && hour < 21) return 'Good Evening 🌇';
+                                            return 'Hope you had a productive day!';
                                         })()}
                                     </p>
                                 </div>
 
-                                <div className="absolute right-0 bottom-0">
-                                    <img src="/assets/crm_welcom_img.png" alt="Illustration" className="h-auto w-48" />
-                                </div>
+                                <img src="/assets/crm_welcom_img.png" alt="Welcome Illustration"
+                                    className="absolute right-0 bottom-0 w-48 md:w-56 pointer-events-none select-none" />
 
-                                <div className="absolute top-0 right-0">
-                                    <img src="/assets/bg_img.png" className="object-cover" />
-                                </div>
-                            </div>
-                            {/* Orders */}
-                            <div className="rounded-2xl bg-white p-5">
-                                <div className="flex items-center justify-between">
-                                    <h3 className="text-lg font-semibold text-gray-800">Orders</h3>
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-400 p-4 text-white shadow-md">
-                                        <div className="text-color-red h-6 w-6 fill-current">
-                                            <ListOrdered />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Total orders </span>
-                                    <span className="font-medium text-orange-500">90</span>
-                                </div>
+                                <img src="/assets/bg_img.png" alt="Background"
+                                    className="absolute top-0 right-0 w-32 object-cover pointer-events-none select-none" />
                             </div>
 
                             {/* Outstanding */}
-                            <div className="rounded-2xl bg-white p-5">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition duration-300">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-lg font-semibold text-gray-800">Outstanding</h3>
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-400 p-4 text-white shadow-md">
-                                        <div className="text-color-red h-6 w-6 fill-current">
-                                            <HandCoins />
-                                        </div>
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-gray-800">Outstanding</h3>
+                                    </div>
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500 text-white shadow-md">
+                                        <HandCoins className="h-5 w-5" />
                                     </div>
                                 </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Total Outstandings </span>
-                                    <span className="font-medium text-orange-500">90</span>
+
+                                <div className="mt-6">
+                                    <div className="text-sm text-gray-600">Total Outstanding</div>
+                                    <div className="text-2xl font-bold text-blue-600 mt-1">{currencyfy(sales.outstanding_payment)}</div>
+                                </div>
+                            </div>
+
+                            {/* Received Payment */}
+                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition duration-300">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-gray-800">Received Payment</h3>
+                                    </div>
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white shadow-md">
+                                        <IndianRupee className="h-5 w-5" />
+                                    </div>
+                                </div>
+
+                                <div className="mt-6">
+                                    <div className="text-sm text-gray-600">Total Received</div>
+                                    <div className="text-2xl font-bold text-green-600 mt-1">{currencyfy(sales.received_payment)}</div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             {/* customer */}
-                            <div className="rounded-2xl bg-white p-5">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-lg font-semibold text-gray-800">Customers</h3>
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-yellow-500 p-4 text-white shadow-md">
-                                        <div className="text-color-red h-6 w-6 fill-current">
-                                            <Crown />
-                                        </div>
+                                    <h3 className="text-xl font-semibold text-gray-800">Customers</h3>
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-500 text-white shadow">
+                                        <Crown className="h-5 w-5" />
                                     </div>
                                 </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span>Admins</span>
-                                    <span className="font-medium text-orange-500">{company_count.admin}</span>
-                                </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span>Resellers</span>
-                                    <span className="font-medium text-orange-500">{company_count.reseller}</span>
-                                </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span>Users</span>
-                                    <span className="font-medium text-orange-500">{company_count.users}</span>
+
+                                <div className="mt-4 space-y-3 text-sm text-gray-600">
+                                    <div className="flex items-center justify-between">
+                                        <span>Admins</span>
+                                        <span className="font-semibold text-blue-600">{company_count.admin}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>Resellers</span>
+                                        <span className="font-semibold text-purple-600">{company_count.reseller}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>Users</span>
+                                        <span className="font-semibold text-green-600">{company_count.users}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>Total</span>
+                                        <span className="font-semibold text-gray-800">{company_count.total}</span>
+                                    </div>
                                 </div>
                             </div>
 
                             {/* sale */}
-                            <div className="rounded-2xl bg-white p-5">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-lg font-semibold text-gray-800">Sale</h3>
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-pink-500 p-4 text-white shadow-md">
-                                        <div className="text-color-red h-6 w-6 fill-current">
-                                            <ChartNoAxesCombined />
-                                        </div>
+                                    <h3 className="text-xl font-semibold text-gray-800">Sales Overview</h3>
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-pink-500 text-white shadow">
+                                        <ChartNoAxesCombined className="h-5 w-5" />
                                     </div>
                                 </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Total sale (with GST)</span>
-                                    <span className="font-medium text-orange-500">90</span>
+
+                                <div className="mt-4 space-y-2 text-sm text-gray-600">
+                                    <div className="flex items-center justify-between">
+                                        <span>Total Orders</span>
+                                        <span className="font-semibold text-gray-800">{sales.approved_count}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>Total Amount</span>
+                                        <span className="font-semibold text-green-600">{currencyfy(sales.approved_amount)}</span>
+                                    </div>
                                 </div>
+
+                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-pink-400 pl-2">
+                                    * Includes only approved forms amount
+                                </p>
                             </div>
 
-                            {/* Received Payment */}
-                            <div className="rounded-2xl bg-white p-5">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-lg font-semibold text-gray-800">Received Payment</h3>
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-700 p-4 text-white shadow-md">
-                                        <div className="text-color-red h-6 w-6 fill-current">
-                                            <IndianRupee />
-                                        </div>
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-gray-800">Pending Approval</h3>
+                                    </div>
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-400 text-white shadow-md">
+                                        <Clock className="h-5 w-5" />
                                     </div>
                                 </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> Received Payment </span>
-                                    <span className="font-medium text-orange-500">1000000</span>
+
+                                <div className="mt-6 space-y-3 text-sm text-gray-600">
+                                    <div className="flex items-center justify-between">
+                                        <span>Total Orders</span>
+                                        <span className="text-base font-bold text-gray-800">{sales.pending_count}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>Total Amount</span>
+                                        <span className="text-base font-bold text-yellow-600">{currencyfy(sales.pending_amount)}</span>
+                                    </div>
                                 </div>
+
+                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-yellow-400 pl-2">
+                                    * Forms not yet approved by accounts
+                                </p>
                             </div>
 
                             {/* Total Tax */}
-                            <div className="rounded-2xl bg-white p-5">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-lg font-semibold text-gray-800">Total Tax</h3>
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-500 p-4 text-white shadow-md">
-                                        <div className="text-color-red h-6 w-6 fill-current">
-                                            <Percent />
-                                        </div>
+                                    <h3 className="text-xl font-semibold text-gray-800">Total Tax (GST)</h3>
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500 text-white shadow">
+                                        <Percent className="h-5 w-5" />
                                     </div>
                                 </div>
-                                <div className="mt-1 flex items-center justify-between text-sm text-gray-500">
-                                    <span> GST % </span>
-                                    <span className="font-medium text-orange-500">90</span>
+
+                                <div className="mt-5 flex items-center justify-between text-sm text-gray-600">
+                                    <span className="text-base">GST Amount</span>
+                                    <span className="font-semibold text-red-600 text-base">{currencyfy(sales.tax_amount)}</span>
                                 </div>
+
+                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-red-400 pl-2">
+                                    * Calculated on order items with applicable tax
+                                </p>
                             </div>
                         </div>
 
@@ -394,37 +424,46 @@ export default function Dashboard({company_count}) {
                             </CardContent>
                         </Card>
 
-                        <Card>
-                            <CardHeader className="items-center pb-0">
-                                <CardTitle>Target vs Achievement</CardTitle>
-                                <CardDescription>April 2025</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-1 pb-0">
-                                <ChartContainer config={targetConfig} className="mx-auto aspect-square max-h-[250px]">
-                                    <PieChart>
-                                        <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-                                        <Pie data={targetData} dataKey="value" nameKey="name" innerRadius={60} strokeWidth={5}>
-                                            <Label
-                                                content={({ viewBox }) => {
-                                                    if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-                                                        return (
-                                                            <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                                                                <tspan x={viewBox.cx} y={viewBox.cy} className="fill-foreground text-3xl font-bold">
-                                                                    {total}
-                                                                </tspan>
-                                                                <tspan x={viewBox.cx} y={(viewBox.cy || 0) + 24} className="fill-muted-foreground">
-                                                                    Total Target
-                                                                </tspan>
-                                                            </text>
-                                                        );
-                                                    }
-                                                }}
-                                            />
-                                        </Pie>
-                                    </PieChart>
-                                </ChartContainer>
-                            </CardContent>
-                        </Card>
+                        <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="mb-4">
+                                <h3 className="text-lg font-semibold text-gray-800">Target vs Achievement</h3>
+                            </div>
+
+                            <div className="flex justify-center items-center">
+                                <div className="w-full max-w-xs">
+                                    <ChartContainer config={targetConfig}>
+                                        <PieChart width={250} height={250}>
+                                            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+                                            <Pie
+                                                data={targetData}
+                                                dataKey="value"
+                                                nameKey="name"
+                                                innerRadius={60}
+                                                outerRadius={90}
+                                                strokeWidth={5}
+                                            >
+                                                <Label
+                                                    content={({ viewBox }) => {
+                                                        if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                                                            return (
+                                                                <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                                                                    <tspan x={viewBox.cx} y={viewBox.cy} className="fill-foreground text-3xl font-bold">
+                                                                        {total}
+                                                                    </tspan>
+                                                                    <tspan x={viewBox.cx} y={(viewBox.cy || 0) + 24} className="fill-muted-foreground text-sm">
+                                                                        Total Target
+                                                                    </tspan>
+                                                                </text>
+                                                            );
+                                                        }
+                                                    }}
+                                                />
+                                            </Pie>
+                                        </PieChart>
+                                    </ChartContainer>
+                                </div>
+                            </div>
+                        </div>
 
                         {/* Top 5 companies */}
                         <div>
