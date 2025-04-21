@@ -51,6 +51,10 @@ const successMessages = {
     targetUpdate: 'Target updated successfully!',
     targetDelete: 'Taeget deleted successfully!',
 
+    eventStore: 'Event created successfully!',
+    eventUpdate: 'Event updated successfully!',
+    eventDelete: 'Event deleted successfully!',
+
     roleSaved: 'Role saved successfully!',
     roleDelete: 'Role deleted successfully!',
     rolesAssigned: 'Roles assigned successfully!',

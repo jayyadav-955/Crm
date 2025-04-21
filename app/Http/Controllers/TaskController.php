@@ -112,6 +112,21 @@ class TaskController extends Controller
         }
     }
 
+    public function updateStatus(Request $request,$task_id){
+        $request->validate([
+            'status' => 'required'
+        ]);
+
+        $task = Task::findOrFail($task_id);
+
+        try {
+            $task->update(['status' => $request->input('status')]);
+            return ResponseService::successResponse('taskUpdate');
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
+        }
+    }
+
     /**
      * Remove the specified resource from storage.
      */

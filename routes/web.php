@@ -108,6 +108,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     $extendedResource('task', TaskController::class, ['fetch', 'index', 'show']);
     Route::get('/task/fetch', [TaskController::class, 'fetch'])->name('task.fetch');
     Route::get('/task', [TaskController::class, 'index'])->name('task.index');
+    // Route::patch('/lead/{lead_id}/agentupdate', [LeadController::class, 'agentupdate'])->name('lead.agentupdate');
+    Route::patch('/task/{task_id}/updateStatus', [TaskController::class, 'updateStatus'])->name('task.updateStatus');
+
+
 
     // Ticket
     Route::resource('/ticket-source', TicketSourceController::class);

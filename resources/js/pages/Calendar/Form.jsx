@@ -8,9 +8,9 @@ import { AppContext } from '@/context/ContextProvider';
 import useRolePermissions from '@/lib/permissionutils';
 import { useForm } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
-
+    console.log('selectdDate', selecteddate);
     const { can } = useRolePermissions();
 
     const { setOpenModal } = useContext(AppContext);
@@ -18,17 +18,21 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
     const { data, setData, post, put, processing, reset, errors } = useForm({
         title: event?.title || '',
         agenda: event?.agenda || '',
-        start_time: event?.start_time || selecteddate,
-        end_time: event?.end_time || selecteddate,
+        date: event?.date || selecteddate.split(' ')[0],
+        start_time: event?.start_time || '',
+        end_time: event?.end_time || '',
         location: event?.location || '',
         meet_link: event?.meet_link || '',
         is_online: event?.is_online || false,
         type: event?.type || formType,
     });
 
+    console.log('data ', data);
+
     const conditions = {
         title: { required: true, maxLength: 50 },
         agenda: { maxLength: 250 },
+        date: { required: true },
         start_time: { required: true },
         end_time: { required: true, min: data.start_time },
         // meet_link: { maxLength: 500 },
@@ -81,7 +85,17 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
                         />
 
                         <TextInput
-                            type="datetime-local"
+                            type="date"
+                            label="Event Date"
+                            variable="date"
+                            value={selecteddate.split(' ')[0]}
+                            error={errors.date}
+                            conditions={conditions.date}
+                            onChange={(e) => setData('date', e.target.value)}
+                        />
+                        <TextInput
+                            type="time"
+                            step="1"
                             label="Start Time"
                             variable="start_time"
                             value={data.start_time}
@@ -90,7 +104,8 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
                             onChange={(e) => setData('start_time', e.target.value)}
                         />
                         <TextInput
-                            type="datetime-local"
+                            type="time"
+                            step="1"
                             label="End Time"
                             variable="end_time"
                             value={data.end_time}
@@ -122,7 +137,17 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
                         />
 
                         <TextInput
-                            type="datetime-local"
+                            type="date"
+                            label="Event Date"
+                            variable="date"
+                            value={selecteddate.split(' ')[0]}
+                            error={errors.date}
+                            conditions={conditions.date}
+                            onChange={(e) => setData('date', e.target.value)}
+                        />
+                        <TextInput
+                            type="time"
+                            step="1"
                             label="Start Time"
                             variable="start_time"
                             value={data.start_time}
@@ -131,10 +156,12 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
                             onChange={(e) => setData('start_time', e.target.value)}
                         />
                         <TextInput
-                            type="datetime-local"
+                            type="time"
+                            step="1"
                             label="End Time"
                             variable="end_time"
                             value={data.end_time}
+                            // value={selecteddate}
                             error={errors.end_time}
                             conditions={conditions.end_time}
                             onChange={(e) => setData('end_time', e.target.value)}

@@ -38,8 +38,9 @@ class EventController extends Controller
     {
         $request->validate([
             'title' => 'required|max:50',
-            'start_time'=> 'required|date',
-            'end_time'=>'required|date|after:start_time',
+            'date'=> 'required|date',
+            'start_time' => 'required|date_format:H:i:s',
+            'end_time' => 'required|date_format:H:i:s|after:start_time',
             'agenda'=>'required|max:250',
             'type'=> 'string',
             'location'=> 'nullable',
@@ -52,6 +53,7 @@ class EventController extends Controller
                 'title' => $request->title,
                 'agenda' => $request->agenda,
                 'user_id' => auth()->id(),
+                'date' =>$request->date,
                 'start_time' => $request->start_time,
                 'end_time' => $request->end_time,
                 'type' => $request->type,
@@ -89,8 +91,9 @@ class EventController extends Controller
         $event= Event::findOrFail($eventid);
         $request->validate([
             'title' => 'required|max:50',
-            'start_time'=> 'required|date',
-            'end_time'=>'required|date|after:start_time',
+            'date'=> 'required|date',
+            'start_time' => 'required|date_format:H:i:s',
+            'end_time' => 'required|date_format:H:i:s|after:start_time',
             'agenda'=>'required|max:250',
             'type'=> 'string',
             'location'=> 'nullable',
@@ -103,6 +106,7 @@ class EventController extends Controller
                 'title' => $request->title,
                 'agenda' => $request->agenda,
                 'user_id' => auth()->id(),
+                'date' =>$request->date,
                 'start_time' => $request->start_time,
                 'end_time' => $request->end_time,
                 'type' => $request->type,
@@ -126,7 +130,7 @@ class EventController extends Controller
 
         try {
             $event->delete();
-            ResponseService::successResponse('EventDelete');
+            ResponseService::successResponse('eventDelete');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }
