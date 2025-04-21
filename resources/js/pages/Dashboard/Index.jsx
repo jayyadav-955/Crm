@@ -90,45 +90,6 @@ const targetConfig = {
     },
 };
 
-const clients = [
-    {
-        company: 'TechNova Inc.',
-        service: 'SMS',
-        amount: '10200',
-        color: 'bg-cyan-500',
-    },
-    {
-        company: 'BrightLeaf',
-        service: 'Whatsapp',
-        amount: '957800',
-        color: 'bg-green-500',
-    },
-    {
-        company: 'PixelWorks',
-        service: 'Voice',
-        amount: '2890400',
-        color: 'bg-pink-500',
-    },
-    {
-        company: 'NextVision',
-        service: 'Whatsapp',
-        amount: '100900',
-        color: 'bg-orange-400',
-    },
-    {
-        company: 'CodeCrafters',
-        service: 'SMS',
-        amount: '178900300',
-        color: 'bg-indigo-500',
-    },
-];
-
-const productData = [
-    { name: 'SMS', color: 'bg-red-500', count: 50 },
-    { name: 'Voice', color: 'bg-orange-400', count: 10 },
-    { name: 'WhatsApp', color: 'bg-green-500', count: 40 },
-];
-
 const tasks = [
     {
         title: 'Products',
@@ -204,14 +165,31 @@ const todayEvents = [
 const totalCount = 129900;
 const getInitial = (name) => name?.charAt(0)?.toUpperCase();
 
-export default function Dashboard({ company_count, sales, hotLeads, todaysTasks, topClients }) {
+export default function Dashboard({ company_count, sales, hotLeads, todaysTasks, topClients, categorySummary, weeklyRevenueSummary }) {
+    console.log('weeklyRevenueSummary', weeklyRevenueSummary);
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
-    const [clientDuration, setClientDuration] = useState('monthly');
 
     const total = React.useMemo(() => {
         return targetData.reduce((acc, curr) => acc + curr.value, 0);
     }, []);
+
+    // this is the summary of the product categories
+
+    const totalCount = Object.values(categorySummary).reduce(
+        (sum, val) => sum + parseFloat(val),
+        0
+    );
+
+    const COLORS = ['bg-blue-500', 'bg-green-500'];
+
+    const productData = Object.entries(categorySummary).map(([name, count], index) => ({
+        name,
+        count: parseFloat(count),
+        color: COLORS[index % COLORS.length],
+        percent: ((parseFloat(count) / totalCount) * 100).toFixed(2),
+    }));
+    // this is the summary of the product categories
 
     return (
         <AppLayout>
@@ -390,7 +368,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                 <ChartContainer config={chartConfig}>
                                     <LineChart
                                         accessibilityLayer
-                                        data={revenueData}
+                                        data={weeklyRevenueSummary}
                                         margin={{
                                             left: 12,
                                             right: 12,
@@ -568,7 +546,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                             {/* Progress bar */}
                             <div className="mb-4 flex h-2 w-full overflow-hidden rounded-full bg-gray-200">
                                 {productData.map((item, i) => (
-                                    <div key={i} className={`${item.color}`} style={{ width: `${item.count}%` }} />
+                                    <div key={i} className={`${item.color}`} style={{ width: `${item.percent}%` }} />
                                 ))}
                             </div>
 
@@ -578,13 +556,14 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                     <div key={i} className="flex items-center justify-between gap-4">
                                         <div className="flex items-center gap-2">
                                             <span className={`h-2 w-2 rounded-full ${item.color}`} />
-                                            <span className="text-sm text-gray-700">{item.name.toLowerCase()}</span>
+                                            <span className="text-sm text-gray-700">{item.name}</span>
                                         </div>
-                                        <span className="text-sm font-medium text-gray-600">{item.count}</span>
+                                        <span className="text-sm font-medium text-gray-600">{item.count.toLocaleString()}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
+
 
                         {/* Overall Sale */}
                         <div>

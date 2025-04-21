@@ -89,7 +89,11 @@ class DashboardController extends Controller
             'hotLeads' => $this->hotLeads($user),
             'todaysTasks' => $this->todaysTasks($user),
 
-            'topClients' => $this->getTopClients($user)
+            'topClients' => $this->getTopClients($user),
+
+            'categorySummary' => $this->categorySummary($user),
+
+            'weeklyRevenueSummary' => $this->weeklyRevenueSummary($user),
         ]);
     }
 
@@ -130,6 +134,69 @@ class DashboardController extends Controller
                 ];
             })->toArray();
     }
+
+    protected function categorySummary($user)
+    {
+        return OrderItems::whereHas('order', function ($query) use ($user) {
+            $query->where('accounts_status', 'approved');
+
+            if ($user->team_id == config('services.ids.teams.sales')) {
+                $query->whereHas('company', function ($q) use ($user) {
+                    $q->where('account_manager', $user->id);
+                });
+            }
+        })
+            ->join('services', 'order_items.service_id', '=', 'services.id')
+            ->join('categories', 'services.category_id', '=', 'categories.id')
+            ->selectRaw('categories.title as category_name, SUM(order_items.total_amount) as total_sale')
+            ->groupBy('categories.title')
+            ->pluck('total_sale', 'category_name'); // returns [category_name => total_sale]
+    }
+
+    protected function weeklyRevenueSummary($user)
+    {
+        $weeklyData = OrderItems::whereHas('order', function ($query) use ($user) {
+            $query->where('accounts_status', 'approved');
+
+            if ($user->team_id == config('services.ids.teams.sales')) {
+                $query->whereHas('company', function ($q) use ($user) {
+                    $q->where('account_manager', $user->id);
+                });
+            }
+        })
+            ->join('services', 'order_items.service_id', '=', 'services.id')
+            ->join('categories', 'services.category_id', '=', 'categories.id')
+            ->selectRaw('
+            DAYNAME(order_items.created_at) as weekday,
+            categories.title as category_name, 
+            SUM(order_items.total_amount) as total_sale')
+            ->groupBy('weekday', 'categories.title')
+            ->orderByRaw('FIELD(weekday, "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")')
+            ->get()
+            ->groupBy('weekday')
+            ->map(function ($dayData) {
+                return $dayData->mapWithKeys(function ($item) {
+                    return [$item->category_name => (float) $item->total_sale];
+                });
+            });
+
+        // Format data in the structure needed for the chart
+        $formattedData = [];
+        $weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        foreach ($weekdays as $weekday) {
+            $dayData = $weeklyData->get($weekday, []);
+            $formattedData[] = [
+                'weekday' => substr($weekday, 0, 3), // Get the first 3 characters of the weekday
+                'SMS' => $dayData['SMS'] ?? 0,  // Set default value to 0 if the category doesn't exist for that day
+                'Voice' => $dayData['Voice'] ?? 0,
+                'WhatsApp' => $dayData['WhatsApp'] ?? 0,
+            ];
+        }
+
+        return $formattedData;
+    }
+
 
     protected function getPaymentSums($user)
     {

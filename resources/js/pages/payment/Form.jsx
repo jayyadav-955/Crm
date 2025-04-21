@@ -131,9 +131,13 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
 
     const submit = (e) => {
         e.preventDefault();
-        if (company.credit_limit > 0 && (grandTotal - data.amount_paid) > pendingCredits) {
+        if (
+            data.payment_type !== 'prepaid' &&
+            company.credit_limit > 0 &&
+            (grandTotal - data.amount_paid) > pendingCredits
+        ) {
             setOpenModal(true);
-            return
+            return;
         }
         post(route('payment.store', company.id));
     };

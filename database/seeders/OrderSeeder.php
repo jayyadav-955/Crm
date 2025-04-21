@@ -17,82 +17,110 @@ class OrderSeeder extends Seeder
     public function run()
     {
         $faker = Faker::create();
-
-        // Fetch companies, services, and banks
-        $companies = Company::all();
-
+        $companies = Company::with('services')->get();
         $banks = Bank::where('status', 1)->get();
+        $months = ['2025-01', '2025-02', '2025-03', '2025-04'];
 
         foreach ($companies as $company) {
-            // Generate random number of orders per company over the last 3 years
-            for ($i = 0; $i < 10; $i++) {
-                $paymentType = $faker->randomElement(['prepaid', 'postpaid', 'partial_paid']);
-                $baseTotalAmount = $faker->randomFloat(2, 1000, 10000);
-                $managerStatus = $faker->randomElement([null, 'approved', 'pending']);
-                $accountsStatus = $faker->randomElement(['approved', 'pending']);
-                $createdAt = $faker->dateTimeBetween('-3 years', 'now'); // Order date within last 3 years
+            $categories = $company->services
+                ->map(fn($service) => [
+                    'category_id' => $service->category_id,
+                    'platform_id' => $service->platform_id,
+                ])
+                ->unique(function ($item) {
+                    return $item['category_id'] . '-' . $item['platform_id'];
+                })
+                ->values();
 
-                // Create Order
-                $category = $company->services->random();
-                $order = Order::create([
-                    'company_id' => $company->id,
-                    'category_id' => $category->category_id,
-                    'platform_id' => $category->platform_id,
-                    'payment_type' => $paymentType,
-                    'total_amount' => $baseTotalAmount,
-                    'created_by' => $company->account_manager,
-                    'manager_status' => $managerStatus,
-                    'accounts_status' => $accountsStatus,
-                    'remark' => $faker->sentence,
-                    'created_at' => $createdAt,
-                    'updated_at' => $createdAt,
-                ]);
+            foreach ($months as $month) {
+                if ($categories->count() < 2) {
+                    continue;
+                }
 
-                // Create OrderItems
-                $services = Service::where('category_id', $category->category_id)->get();
-                $selectedServices = $services->count() >= 2
-                    ? $services->random(2)
-                    : $services;
+                $selectedCategories = $categories->random(2);
 
-                foreach ($selectedServices as $service) {
-                    $quantity = rand(1000, 500000);
-                    $unitPrice = $service->price;
-                    $taxPercent = $company->charge_tax ? 18 : 0;
-                    $itemTotal = $quantity * $unitPrice * (1 + $taxPercent / 100);
+                foreach ($selectedCategories as $cat) {
+                    $categoryId = $cat['category_id'];
+                    $platformId = $cat['platform_id'];
+                    $services = Service::where('category_id', $categoryId)->get();
 
-                    OrderItems::create([
-                        'order_id' => $order->id,
-                        'service_id' => $service->id,
-                        'unit_price' => $unitPrice,
-                        'quantity' => $quantity,
-                        'extra_quantity' => 0,
-                        'tax_percent' => $taxPercent,
-                        'total_amount' => $itemTotal,
+                    if ($services->isEmpty()) continue;
+
+                    $createdAt = Carbon::createFromFormat('Y-m-d', $month . '-' . rand(1, 28));
+
+                    // Determine payment type based on credit limit
+                    $paymentType = $company->credit_limit > 0
+                        ? $faker->randomElement(['partial_paid', 'postpaid'])
+                        : 'prepaid';
+
+                    // Create order first with zero total
+                    $order = Order::create([
+                        'company_id' => $company->id,
+                        'category_id' => $categoryId,
+                        'platform_id' => $platformId,
+                        'payment_type' => $paymentType,
+                        'total_amount' => 0, // placeholder
+                        'amount_pending' => 0,
+                        'created_by' => $company->account_manager,
+                        'manager_status' => 'approved',
+                        'accounts_status' => 'approved',
+                        'remark' => $faker->sentence,
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
-                }
 
-                // Create Transaction if needed
-                if (in_array($paymentType, ['prepaid', 'partial_paid'])) {
-                    $transactionAmount = $paymentType === 'prepaid'
-                        ? $baseTotalAmount
-                        : rand(500, intval($baseTotalAmount));
+                    // Create OrderItems and calculate total
+                    $selectedServices = $services->count() >= 2 ? $services->random(2) : $services;
+                    $totalAmount = 0;
 
-                    $paymentDate = (clone $createdAt)->modify('+' . rand(0, 15) . ' days');
+                    foreach ($selectedServices as $service) {
+                        $quantity = rand(10000, 100000);
+                        $unitPrice = $service->price;
+                        $taxPercent = $company->charge_tax ? 18 : 0;
+                        $itemTotal = $quantity * $unitPrice * (1 + $taxPercent / 100);
+                        $totalAmount += $itemTotal;
 
-                    $transaction = Transaction::create([
-                        'bank_id' => $banks->random()->id,
-                        'amount' => $transactionAmount,
-                        'transaction_type' => $faker->randomElement(['neft', 'imps', 'cheque', 'cash_deposit', 'upi']),
-                        'transaction_id' => $faker->uuid,
-                        'payment_date' => $paymentDate,
-                        'remark' => $faker->sentence,
-                        'created_at' => $paymentDate,
-                        'updated_at' => $paymentDate,
-                    ]);
+                        OrderItems::create([
+                            'order_id' => $order->id,
+                            'service_id' => $service->id,
+                            'unit_price' => $unitPrice,
+                            'quantity' => $quantity,
+                            'extra_quantity' => 0,
+                            'tax_percent' => $taxPercent,
+                            'total_amount' => $itemTotal,
+                            'created_at' => $createdAt,
+                            'updated_at' => $createdAt,
+                        ]);
+                    }
 
-                    $order->transactions()->attach($transaction->id);
+                    // Update total amount in the order
+                    $order->update(['total_amount' => $totalAmount]);
+
+                    // Add transaction if required
+                    if (in_array($paymentType, ['prepaid', 'partial_paid'])) {
+                        $paidAmount = $paymentType === 'prepaid'
+                            ? $totalAmount
+                            : rand(1000, intval($totalAmount * 0.8));
+
+                        $paymentDate = (clone $createdAt)->addDays(rand(1, 10));
+
+                        $transaction = Transaction::create([
+                            'bank_id' => $banks->random()->id,
+                            'amount' => $paidAmount,
+                            'transaction_type' => $faker->randomElement(['neft', 'upi', 'cheque']),
+                            'transaction_id' => $faker->uuid,
+                            'payment_date' => $paymentDate,
+                            'remark' => $faker->sentence,
+                            'created_at' => $paymentDate,
+                            'updated_at' => $paymentDate,
+                        ]);
+
+                        $order->update(['amount_pending' => $totalAmount - $paidAmount]);
+
+                        $order->transactions()->attach($transaction->id);
+                    }else{
+                        $order->update(['amount_pending' => $totalAmount]);
+                    }
                 }
             }
         }
