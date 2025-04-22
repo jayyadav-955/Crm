@@ -305,7 +305,8 @@ class OrderController extends Controller implements HasMiddleware
                 'created_by' => $request->user()->id,
                 'manager_status' => $hasManager ? 'pending' : null,
                 'accounts_status' => 'pending',
-                'remark' => $request->remark
+                'remark' => $request->remark,
+                'due_date' => $request->payment_type !='prepaid'? $request->payment_date->addDays($company->credit_days):null
             ]);
 
             $orderId = $order->id;
