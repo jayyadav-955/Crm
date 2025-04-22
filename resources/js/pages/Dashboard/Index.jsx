@@ -1,7 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 
-import SelectInput from '@/components/SelectInput';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     ChartContainer,
@@ -40,45 +39,6 @@ const targetConfig = {
     },
 };
 
-const tasks = [
-    {
-        title: 'Products',
-        due: 'Today 2:00pm',
-        color: 'bg-cyan-500',
-    },
-    {
-        title: 'Web developing..',
-        due: 'Due in 4 Days',
-        color: 'bg-orange-400',
-    },
-    {
-        title: 'UI/UX Design',
-        due: 'Due in 3 Days',
-        color: 'bg-green-400',
-    },
-    {
-        title: 'Client Meeting ..',
-        due: 'Today 1:00pm',
-        color: 'bg-cyan-500',
-        highlight: true,
-    },
-    {
-        title: 'Wed layout',
-        due: 'Due in 10 Days',
-        color: 'bg-green-400',
-    },
-    {
-        title: 'Web developing..',
-        due: 'Due in 4 Days',
-        color: 'bg-orange-400',
-    },
-    {
-        title: 'UI/UX Design',
-        due: 'Due in 3 Days',
-        color: 'bg-green-400',
-    },
-];
-
 export default function Dashboard({ company_count, sales, hotLeads, todaysTasks, topClients, categorySummary, weeklyRevenueSummary, monthlyRevenueSummary, targetAchievement, todaysEvents }) {
     console.log(todaysEvents)
 
@@ -105,7 +65,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
     // this is the summary of the product categories
 
     return (
-        <AppLayout>
+        <AppLayout headData={{ title: 'Dashboard' }}>
             <Head title="Dashboard" />
             <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 bg-[#f4f9fb] p-6 -my-6 -mx-2">
                 <div className="xl:col-span-3 space-y-2">

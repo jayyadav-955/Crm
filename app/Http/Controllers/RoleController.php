@@ -25,6 +25,7 @@ class RoleController extends Controller
             'company',
             'lead',
             'ticket',
+            'task',
             'payment',
             'target'
         ];

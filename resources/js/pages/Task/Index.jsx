@@ -152,8 +152,8 @@ const NewIndex = (props) => {
             headData={{
                 title: 'New Tasks',
                 button: (
-                    <Button className={headbuttonclass} onClick={() => addTask()}>
-                        Add New Task
+                    can('create-task') && <Button className={headbuttonclass} onClick={() => addTask()}>
+                        Add New
                     </Button>
                 ),
             }}
@@ -300,90 +300,92 @@ const NewIndex = (props) => {
                     </div>
                 </div>
             </div>
-            {taskdata?.pagination && (
-                <div className="flex items-center justify-end space-x-2">
-                    <div className="text-muted-foreground flex-1 text-sm">
-                        Showing {taskdata.pagination.from} to {taskdata.pagination.to} of {taskdata.pagination.total}
+            {
+                taskdata?.pagination && (
+                    <div className="flex items-center justify-end space-x-2">
+                        <div className="text-muted-foreground flex-1 text-sm">
+                            Showing {taskdata.pagination.from} to {taskdata.pagination.to} of {taskdata.pagination.total}
+                        </div>
+                        <SelectInput
+                            variable="pageno"
+                            options={Array.from({ length: taskdata.pagination.total_pages }, (_, index) => index + 1)}
+                            value={parameters.page}
+                            onValueChange={(value) => {
+                                setParameters({ ...parameters, page: value });
+                            }}
+                        />
+                        <div>
+                            <Pagination>
+                                <PaginationContent>
+                                    {taskdata.pagination.prev_page && (
+                                        <PaginationItem>
+                                            <PaginationPrevious
+                                                className="cursor-pointer"
+                                                onClick={() => setParameters({ ...parameters, page: taskdata.pagination.prev_page })}
+                                            />
+                                        </PaginationItem>
+                                    )}
+
+                                    {taskdata.pagination.prev_page && (
+                                        <PaginationItem>
+                                            <PaginationEllipsis />
+                                        </PaginationItem>
+                                    )}
+
+                                    {taskdata.pagination.prev_page && (
+                                        <PaginationItem>
+                                            <PaginationLink
+                                                className="cursor-pointer"
+                                                onClick={() => setParameters({ ...parameters, page: taskdata.pagination.prev_page })}
+                                            >
+                                                {taskdata.pagination.prev_page}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    )}
+
+                                    {taskdata.pagination.current_page && (
+                                        <PaginationItem>
+                                            <PaginationLink
+                                                isActive
+                                                className="rounded-sm border-[#cfd7df] bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff] to-[#f3f5f7]"
+                                            >
+                                                {taskdata.pagination.current_page}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    )}
+
+                                    {taskdata.pagination.next_page && (
+                                        <PaginationItem>
+                                            <PaginationLink
+                                                className="cursor-pointer"
+                                                onClick={() => setParameters({ ...parameters, page: taskdata.pagination.next_page })}
+                                            >
+                                                {taskdata.pagination.next_page}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    )}
+
+                                    {taskdata.pagination.has_more_pages && (
+                                        <PaginationItem>
+                                            <PaginationEllipsis />
+                                        </PaginationItem>
+                                    )}
+
+                                    {taskdata.pagination.next_page && (
+                                        <PaginationItem>
+                                            <PaginationNext
+                                                className="cursor-pointer"
+                                                onClick={() => setParameters({ ...parameters, page: taskdata.pagination.next_page })}
+                                            />
+                                        </PaginationItem>
+                                    )}
+                                </PaginationContent>
+                            </Pagination>
+                        </div>
                     </div>
-                    <SelectInput
-                        variable="pageno"
-                        options={Array.from({ length: taskdata.pagination.total_pages }, (_, index) => index + 1)}
-                        value={parameters.page}
-                        onValueChange={(value) => {
-                            setParameters({ ...parameters, page: value });
-                        }}
-                    />
-                    <div>
-                        <Pagination>
-                            <PaginationContent>
-                                {taskdata.pagination.prev_page && (
-                                    <PaginationItem>
-                                        <PaginationPrevious
-                                            className="cursor-pointer"
-                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.prev_page })}
-                                        />
-                                    </PaginationItem>
-                                )}
-
-                                {taskdata.pagination.prev_page && (
-                                    <PaginationItem>
-                                        <PaginationEllipsis />
-                                    </PaginationItem>
-                                )}
-
-                                {taskdata.pagination.prev_page && (
-                                    <PaginationItem>
-                                        <PaginationLink
-                                            className="cursor-pointer"
-                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.prev_page })}
-                                        >
-                                            {taskdata.pagination.prev_page}
-                                        </PaginationLink>
-                                    </PaginationItem>
-                                )}
-
-                                {taskdata.pagination.current_page && (
-                                    <PaginationItem>
-                                        <PaginationLink
-                                            isActive
-                                            className="rounded-sm border-[#cfd7df] bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff] to-[#f3f5f7]"
-                                        >
-                                            {taskdata.pagination.current_page}
-                                        </PaginationLink>
-                                    </PaginationItem>
-                                )}
-
-                                {taskdata.pagination.next_page && (
-                                    <PaginationItem>
-                                        <PaginationLink
-                                            className="cursor-pointer"
-                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.next_page })}
-                                        >
-                                            {taskdata.pagination.next_page}
-                                        </PaginationLink>
-                                    </PaginationItem>
-                                )}
-
-                                {taskdata.pagination.has_more_pages && (
-                                    <PaginationItem>
-                                        <PaginationEllipsis />
-                                    </PaginationItem>
-                                )}
-
-                                {taskdata.pagination.next_page && (
-                                    <PaginationItem>
-                                        <PaginationNext
-                                            className="cursor-pointer"
-                                            onClick={() => setParameters({ ...parameters, page: taskdata.pagination.next_page })}
-                                        />
-                                    </PaginationItem>
-                                )}
-                            </PaginationContent>
-                        </Pagination>
-                    </div>
-                </div>
-            )}
-        </AppLayout>
+                )
+            }
+        </AppLayout >
     );
 };
 

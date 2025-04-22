@@ -60,6 +60,10 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+        
+        if ($user->team_id != config('services.ids.teams.sales') && $user->team_id != config('services.ids.teams.it')) {
+            return Inertia::render('Dashboard/Accounts');
+        }
 
         $company_count = $this->getCompanyCount($user);
         $orderStats = $this->getOrderStats($user);

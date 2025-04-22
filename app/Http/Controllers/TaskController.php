@@ -9,14 +9,27 @@ use Inertia\Inertia;
 use App\Models\User;
 use App\Services\FirebaseNotificationService;
 use App\Services\ResponseService;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
+use Illuminate\Routing\Controllers\Middleware;
 
-class TaskController extends Controller
+class TaskController extends Controller implements HasMiddleware
 {
     /**
      * Display a listing of the resource.
      */
+
+    public static function middleware(): array
+    {
+        return [
+            'auth',
+            new Middleware('permission:list-task|create-task|edit-task|delete-task', only: ['index', 'fetch']),
+            new Middleware('permission:create-task', only: ['store']),
+            new Middleware('permission:edit-task', only: ['update', 'updateStatus']),
+            new Middleware('permission:delete-task', only: ['destroy']),
+        ];
+    }
 
     public function fetch(Request $request)
     {
@@ -40,6 +53,8 @@ class TaskController extends Controller
                 }),
             ]));
 
+        // #TODOM === Manage this for Management Level
+
         return response()->json(paginateResponse($tasks, $perPage));
     }
 
@@ -51,7 +66,6 @@ class TaskController extends Controller
 
     public function store(Request $request)
     {
-        
         $request->validate([
             'title' => 'required|max:50',
             'description' => 'nullable|string|max:1000',
@@ -117,7 +131,7 @@ class TaskController extends Controller
         }
     }
 
-    public function updateStatus(Request $request,$task_id)
+    public function updateStatus(Request $request, $task_id)
     {
         if (auth()->id() != $request->assignee && auth()->id() != $request->assignor) {
             ResponseService::warningResponse('Unauthorized to update this task.');

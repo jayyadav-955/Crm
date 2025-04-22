@@ -37,6 +37,7 @@ return [
 
     'ids' => [
         'teams' => [
+            'it'=> 4,
             'sales' => 2,
             'support' => 5,
             'accounts' => 1,
