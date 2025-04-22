@@ -5,6 +5,7 @@ import {
     ArrowRightSquareIcon,
     Banknote,
     Building2,
+    Calendar,
     ChartBarBigIcon,
     Headset,
     LayoutGrid,
@@ -33,12 +34,17 @@ export function AppSidebar() {
             icon: LayoutGrid,
         },
         {
+            title: 'Calendar',
+            icon: Calendar,
+            href: route('calendar.index'),
+        },
+        {
             title: 'Leads',
             icon: ChartBarBigIcon,
             submenu: pipelines.map((pipeline) => ({
                 title: pipeline.title,
                 href: route('lead.index', pipeline.slug),
-                permission:true
+                permission: true
             })),
             permission: hasAnyPermission(['list-lead', 'create-lead', 'edit-lead', 'delete-lead']),
         },

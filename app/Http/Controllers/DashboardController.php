@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use Inertia\Inertia;
 use App\Models\Company;
+use App\Models\Event;
 use App\Models\Lead;
 use App\Models\Order;
 use App\Models\OrderItems;
+use App\Models\Target;
 use App\Models\Task;
 use App\Notifications\UserNotification;
 use Carbon\Carbon;
@@ -94,6 +96,12 @@ class DashboardController extends Controller
             'categorySummary' => $this->categorySummary($user),
 
             'weeklyRevenueSummary' => $this->weeklyRevenueSummary($user),
+
+            'monthlyRevenueSummary' => $this->monthlyRevenueSummary($user),
+
+            'targetAchievement' => $this->targetAchievement($user),
+
+            'todaysEvents' => $this->todaysEvents($user),
         ]);
     }
 
@@ -106,6 +114,11 @@ class DashboardController extends Controller
         }
 
         return $query->get()->pluck('count', 'client_type')->toArray();
+    }
+
+    protected function todaysEvents($user)
+    {
+        return Event::whereDate('date', Carbon::today())->where('user_id', $user->id)->get(['title', 'start_time', 'end_time', 'type']);
     }
 
     protected function getOrderStats($user)
@@ -137,40 +150,43 @@ class DashboardController extends Controller
 
     protected function categorySummary($user)
     {
-        return OrderItems::whereHas('order', function ($query) use ($user) {
-            $query->where('accounts_status', 'approved');
-
-            if ($user->team_id == config('services.ids.teams.sales')) {
+        // Subquery for filtering orders with conditions and joining companies
+        $ordersSubquery = Order::select('orders.*')
+            ->where('accounts_status', 'approved')
+            ->when($user->team_id == config('services.ids.teams.sales'), function ($query) use ($user) {
                 $query->whereHas('company', function ($q) use ($user) {
                     $q->where('account_manager', $user->id);
                 });
-            }
-        })
-            ->join('services', 'order_items.service_id', '=', 'services.id')
-            ->join('categories', 'services.category_id', '=', 'categories.id')
-            ->selectRaw('categories.title as category_name, SUM(order_items.total_amount) as total_sale')
+            });
+
+        // Full query with left join to include all categories
+        $results = DB::table('categories')
+            ->leftJoinSub($ordersSubquery, 'orders', function ($join) {
+                $join->on('categories.id', '=', 'orders.category_id');
+            })
+            ->select('categories.title as category_name', DB::raw('COALESCE(SUM(orders.total_amount), 0) as total_sale'))
             ->groupBy('categories.title')
-            ->pluck('total_sale', 'category_name'); // returns [category_name => total_sale]
+            ->pluck('total_sale', 'category_name');
+
+        return $results;
     }
 
     protected function weeklyRevenueSummary($user)
     {
-        $weeklyData = OrderItems::whereHas('order', function ($query) use ($user) {
-            $query->where('accounts_status', 'approved');
-
-            if ($user->team_id == config('services.ids.teams.sales')) {
-                $query->whereHas('company', function ($q) use ($user) {
-                    $q->where('account_manager', $user->id);
-                });
-            }
-        })
-            ->join('services', 'order_items.service_id', '=', 'services.id')
-            ->join('categories', 'services.category_id', '=', 'categories.id')
+        // Step 1: Get raw weekly data grouped by weekday and category
+        $weeklyData = Order::where('accounts_status', 'approved')
+            ->whereHas('company', function ($query) use ($user) {
+                if ($user->team_id == config('services.ids.teams.sales')) {
+                    $query->where('account_manager', $user->id);
+                }
+            })
+            ->join('categories', 'orders.category_id', '=', 'categories.id')
             ->selectRaw('
-            DAYNAME(order_items.created_at) as weekday,
-            categories.title as category_name, 
-            SUM(order_items.total_amount) as total_sale')
-            ->groupBy('weekday', 'categories.title')
+            DAYNAME(orders.created_at) as weekday,
+            categories.title as category_name,
+            SUM(orders.total_amount) as total_sale
+        ')
+            ->groupByRaw('weekday, categories.title')
             ->orderByRaw('FIELD(weekday, "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")')
             ->get()
             ->groupBy('weekday')
@@ -180,23 +196,116 @@ class DashboardController extends Controller
                 });
             });
 
-        // Format data in the structure needed for the chart
+        // Step 2: Collect all unique categories from the whole week
+        $allCategories = $weeklyData->flatMap(function ($day) {
+            return $day->keys();
+        })->unique()->values();
+
+        // Step 3: Format final chart data
         $formattedData = [];
         $weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
         foreach ($weekdays as $weekday) {
-            $dayData = $weeklyData->get($weekday, []);
-            $formattedData[] = [
-                'weekday' => substr($weekday, 0, 3), // Get the first 3 characters of the weekday
-                'SMS' => $dayData['SMS'] ?? 0,  // Set default value to 0 if the category doesn't exist for that day
-                'Voice' => $dayData['Voice'] ?? 0,
-                'WhatsApp' => $dayData['WhatsApp'] ?? 0,
-            ];
+            $dayData = $weeklyData->get($weekday, collect());
+            $entry = ['weekday' => substr($weekday, 0, 3)];
+
+            foreach ($allCategories as $category) {
+                $entry[$category] = $dayData->get($category, 0);
+            }
+
+            $formattedData[] = $entry;
         }
 
         return $formattedData;
     }
 
+    protected function monthlyRevenueSummary($user)
+    {
+        $currentYear = now()->year;
+
+        // Step 1: Get monthly totals grouped by month and category
+        $monthlyData = Order::whereYear('orders.created_at', $currentYear)
+            ->where('accounts_status', 'approved')
+            ->whereHas('company', function ($query) use ($user) {
+                if ($user->team_id == config('services.ids.teams.sales')) {
+                    $query->where('account_manager', $user->id);
+                }
+            })
+            ->join('categories', 'orders.category_id', '=', 'categories.id')
+            ->selectRaw('
+            MONTH(orders.created_at) as month_num,
+            categories.title as category_name,
+            SUM(orders.total_amount) as total_sale
+        ')
+            ->groupByRaw('month_num, categories.title')
+            ->orderBy('month_num')
+            ->get()
+            ->groupBy('month_num')
+            ->map(function ($monthData) {
+                return $monthData->mapWithKeys(function ($item) {
+                    return [$item->category_name => (float) $item->total_sale];
+                });
+            });
+
+        // Step 2: Get all category names used in the current year
+        $allCategories = $monthlyData->flatMap(fn($month) => $month->keys())->unique()->values();
+
+        // Step 3: Define months in order
+        $months = [
+            1 => 'January',
+            2 => 'February',
+            3 => 'March',
+            4 => 'April',
+            5 => 'May',
+            6 => 'June',
+            7 => 'July',
+            8 => 'August',
+            9 => 'September',
+            10 => 'October',
+            11 => 'November',
+            12 => 'December',
+        ];
+
+        // Step 4: Format final chart data
+        $formattedData = [];
+
+        foreach ($months as $num => $name) {
+            $monthData = $monthlyData->get($num, collect());
+            $entry = ['month' => $name];
+
+            foreach ($allCategories as $category) {
+                $entry[$category] = $monthData->get($category, 0);
+            }
+
+            $formattedData[] = $entry;
+        }
+
+        return $formattedData;
+    }
+
+
+    public function targetAchievement($user)
+    {
+        $latestTargetAmount = Target::where('assignee', $user->id)->latest()->first();
+
+        // Get achieved amount, default to 0 if not available
+        $achieved = (float) ($latestTargetAmount->achieved_amount ?? 0);
+
+        // Get target amount
+        $target = (float) $latestTargetAmount->amount;
+
+        $remaining = $target - $achieved;
+
+        $total = $target;
+
+        return [
+            'total' => $total,
+            'data' => [
+                ['name' => 'Achieved', 'value' => $achieved, 'fill' => 'var(--color-Achieved)'],
+                ['name' => 'Remaining', 'value' => $remaining, 'fill' => 'var(--color-Remaining)'],
+            ]
+        ];
+    }
 
     protected function getPaymentSums($user)
     {
@@ -292,33 +401,3 @@ class DashboardController extends Controller
             ->value('tax_total') ?? 0;
     }
 }
-
-// $orderItemData = OrderItems::selectRaw("
-//         DAYOFWEEK(orders.created_at) as weekday,
-//         services.title as service,
-//         SUM(order_items.total_amount) as total
-//     ")
-//     ->join('orders', 'order_items.order_id', '=', 'orders.id')
-//     ->join('services', 'order_items.service_id', '=', 'services.id')
-//     ->where('orders.accounts_status', 'approved')
-//     ->whereDate('orders.created_at', '>=', Carbon::now()->startOfWeek())
-//     ->groupBy(DB::raw('DAYOFWEEK(orders.created_at)'), 'services.title')
-//     ->get();
-
-// $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thrs', 'Fri', 'Sat'];
-// $services = ['SMS', 'Voice', 'WhatsApp'];
-
-// $salesDataWk = collect(range(1, 7))->map(function ($day) use ($weekdays, $services, $orderItemData) {
-//     $data = ['weekday' => $weekdays[$day - 1]];
-
-//     foreach ($services as $service) {
-//         $total = $orderItemData->firstWhere(
-//             fn($item) =>
-//             $item->weekday == $day && strtolower($item->service) == strtolower($service)
-//         )?->total ?? 0;
-
-//         $data[$service] = (float) $total;
-//     }
-
-//     return $data;
-// })->toArray();

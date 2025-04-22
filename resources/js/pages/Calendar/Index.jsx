@@ -87,7 +87,8 @@ export default function Index() {
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,timeGridDay', //listWeek
+                    // right: 'dayGridMonth,timeGridWeek,timeGridDay', //listWeek
+                    right: 'dayGridMonth,timeGridWeek'
                 },
                 events: events,
                 timezone: 'Asia/Kolkata',

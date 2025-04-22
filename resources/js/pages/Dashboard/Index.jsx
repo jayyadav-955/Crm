@@ -12,24 +12,15 @@ import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } fr
 import React, { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
 import { currencyfy, getStatusMeta } from '@/lib/utils';
-
-const revenueData = [
-    { weekday: 'Sun', SMS: 0, WhatsApp: 0, Voice: 90 },
-    { weekday: 'Mon', SMS: 305, WhatsApp: 200, Voice: 85 },
-    { weekday: 'Tue', SMS: 237, WhatsApp: 120, Voice: 60 },
-    { weekday: 'Wed', SMS: 73, WhatsApp: 190, Voice: 45 },
-    { weekday: 'Thrs', SMS: 209, WhatsApp: 130, Voice: 90 },
-    { weekday: 'Fri', SMS: 900, WhatsApp: 1000, Voice: 200 },
-    { weekday: 'Sat', SMS: 900, WhatsApp: 1000, Voice: 800 },
-];
+import { useInitials } from '@/hooks/use-initials';
 
 const chartConfig = {
     SMS: {
         label: 'SMS',
         color: 'red',
     },
-    WhatsApp: {
-        label: 'WhatsApp',
+    Whatsapp: {
+        label: 'Whatsapp',
         color: 'green',
     },
     Voice: {
@@ -37,47 +28,6 @@ const chartConfig = {
         color: 'Orange',
     },
 };
-
-const salesData = [
-    { month: 'January', SMS: 186, Voice: 80, WhatsApp: 50 },
-    { month: 'February', SMS: 305, Voice: 200, WhatsApp: 90 },
-    { month: 'March', SMS: 237, Voice: 120, WhatsApp: 10 },
-    { month: 'April', SMS: 73, Voice: 190, WhatsApp: 90 },
-    { month: 'May', SMS: 209, Voice: 130, WhatsApp: 40 },
-    { month: 'June', SMS: 214, Voice: 140, WhatsApp: 30 },
-    { month: 'July', SMS: 186, Voice: 80, WhatsApp: 90 },
-    { month: 'August', SMS: 305, Voice: 200, WhatsApp: 90 },
-    { month: 'September', SMS: 0, Voice: 0, WhatsApp: 0 },
-    { month: 'October', SMS: 0, Voice: 0, WhatsApp: 0 },
-    { month: 'November', SMS: 0, Voice: 0, WhatsApp: 0 },
-    { month: 'December', SMS: 0, Voice: 0, WhatsApp: 0 },
-];
-
-const salesDataWk = [
-    { weekday: 'Sun', SMS: 0, Voice: 80, WhatsApp: 0 },
-    { weekday: 'Mon', SMS: 305, Voice: 80, WhatsApp: 200 },
-    { weekday: 'Tue', SMS: 237, Voice: 80, WhatsApp: 120 },
-    { weekday: 'Wed', SMS: 73, Voice: 80, WhatsApp: 190 },
-    { weekday: 'Thrs', SMS: 209, Voice: 80, WhatsApp: 130 },
-    { weekday: 'Fri', SMS: 900, Voice: 80, WhatsApp: 1000 },
-    { weekday: 'Sat', SMS: 900, Voice: 80, WhatsApp: 1000 },
-];
-
-const durations = [
-    {
-        id: 'weekly',
-        title: 'Weekly',
-    },
-    {
-        id: 'monthly',
-        title: 'Monthly',
-    },
-];
-
-const targetData = [
-    { name: 'Achieved', value: 750, fill: 'var(--color-Achieved)' },
-    { name: 'Remaining', value: 908, fill: 'var(--color-Remaining)' },
-];
 
 const targetConfig = {
     Achieved: {
@@ -129,50 +79,13 @@ const tasks = [
     },
 ];
 
-const todayEvents = [
-    {
-        title: 'TechNova Inc.',
-        type: 'Call',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Meeting',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Call',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Meeting',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-    {
-        title: 'TechNova Inc.',
-        type: 'Meeting',
-        start: '2025-04-19',
-        end: '2025-04-19',
-    },
-];
+export default function Dashboard({ company_count, sales, hotLeads, todaysTasks, topClients, categorySummary, weeklyRevenueSummary, monthlyRevenueSummary, targetAchievement, todaysEvents }) {
+    console.log(todaysEvents)
 
-const totalCount = 129900;
-const getInitial = (name) => name?.charAt(0)?.toUpperCase();
-
-export default function Dashboard({ company_count, sales, hotLeads, todaysTasks, topClients, categorySummary, weeklyRevenueSummary }) {
-    console.log('weeklyRevenueSummary', weeklyRevenueSummary);
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
 
-    const total = React.useMemo(() => {
-        return targetData.reduce((acc, curr) => acc + curr.value, 0);
-    }, []);
+    const getInitials = useInitials();
 
     // this is the summary of the product categories
 
@@ -181,7 +94,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
         0
     );
 
-    const COLORS = ['bg-blue-500', 'bg-green-500'];
+    const COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-green-500',];
 
     const productData = Object.entries(categorySummary).map(([name, count], index) => ({
         name,
@@ -362,17 +275,14 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                         <Card>
                             <CardHeader>
                                 <CardTitle>Weekly Revenue</CardTitle>
-                                <CardDescription>Monday - Sunday </CardDescription>
+                                <CardDescription>Monday - Sunday</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <ChartContainer config={chartConfig}>
                                     <LineChart
                                         accessibilityLayer
                                         data={weeklyRevenueSummary}
-                                        margin={{
-                                            left: 12,
-                                            right: 12,
-                                        }}
+                                        margin={{ left: 12, right: 12 }}
                                     >
                                         <CartesianGrid vertical={false} />
                                         <XAxis
@@ -383,13 +293,26 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                             tickFormatter={(value) => value.slice(0, 3)}
                                         />
                                         <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                                        <Line dataKey="SMS" type="monotone" stroke="var(--color-SMS)" strokeWidth={2} dot={false} />
-                                        <Line dataKey="WhatsApp" type="monotone" stroke="var(--color-WhatsApp)" strokeWidth={2} dot={false} />
-                                        <Line dataKey="Voice" type="monotone" stroke="var(--color-Voice)" strokeWidth={2} dot={false} />
+
+                                        {/* Dynamically render a <Line /> for each category */}
+                                        {weeklyRevenueSummary.length > 0 &&
+                                            Object.keys(weeklyRevenueSummary[0])
+                                                .filter((key) => key !== "weekday")
+                                                .map((categoryKey) => (
+                                                    <Line
+                                                        key={categoryKey}
+                                                        dataKey={categoryKey}
+                                                        type="monotone"
+                                                        stroke={`var(--color-${categoryKey})`}
+                                                        strokeWidth={2}
+                                                        dot={false}
+                                                    />
+                                                ))}
                                     </LineChart>
                                 </ChartContainer>
                             </CardContent>
                         </Card>
+
 
                         <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                             <div className="mb-4">
@@ -402,7 +325,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                         <PieChart width={250} height={250}>
                                             <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
                                             <Pie
-                                                data={targetData}
+                                                data={targetAchievement.data}
                                                 dataKey="value"
                                                 nameKey="name"
                                                 innerRadius={60}
@@ -415,7 +338,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                                             return (
                                                                 <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
                                                                     <tspan x={viewBox.cx} y={viewBox.cy} className="fill-foreground text-3xl font-bold">
-                                                                        {total}
+                                                                        {targetAchievement.total}
                                                                     </tspan>
                                                                     <tspan x={viewBox.cx} y={(viewBox.cy || 0) + 24} className="fill-muted-foreground text-sm">
                                                                         Total Target
@@ -461,7 +384,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                                     <tr key={index} className="border-b hover:bg-gray-50">
                                                         <td className="flex items-center gap-3 px-4 py-3 font-medium text-gray-800">
                                                             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-100 text-sm font-semibold text-cyan-700">
-                                                                {getInitial(client.name)}
+                                                                {getInitials(client.name)}
                                                             </div>
                                                             <div>
                                                                 <span>{client.name}</span>
@@ -514,11 +437,11 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                                     {(() => {
                                                         const statusMeta = getStatusMeta(task.status);
                                                         return (
-                                                            <span
-                                                                className={`inline-block px-3 py-1 text-xs font-semibold text-white rounded-full ${statusMeta.color}`}
+                                                            <div
+                                                                className={`flex px-3 py-1 text-xs font-semibold text-white rounded-full whitespace-nowrap ${statusMeta.color}`}
                                                             >
                                                                 {statusMeta.label}
-                                                            </span>
+                                                            </div>
                                                         );
                                                     })()}
                                                 </td>
@@ -540,7 +463,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
 
                             {/* Total + Growth */}
                             <div className="mb-4 flex items-center gap-4">
-                                <span className="text-2xl font-bold">{totalCount.toLocaleString()}</span>
+                                <span className="text-2xl font-bold">{currencyfy(totalCount)}</span>
                             </div>
 
                             {/* Progress bar */}
@@ -558,7 +481,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                             <span className={`h-2 w-2 rounded-full ${item.color}`} />
                                             <span className="text-sm text-gray-700">{item.name}</span>
                                         </div>
-                                        <span className="text-sm font-medium text-gray-600">{item.count.toLocaleString()}</span>
+                                        <span className="text-sm font-medium text-gray-600">{currencyfy(item.count)}</span>
                                     </div>
                                 ))}
                             </div>
@@ -572,36 +495,44 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                     <div className="justify flex justify-between">
                                         <div>
                                             <CardTitle>Overall Sale</CardTitle>
-                                            <CardDescription>January - Dec 2025</CardDescription>
                                         </div>
-                                        <SelectInput
+                                        {/* <SelectInput
                                             placeholder="Select Duration"
                                             options={durations}
                                             keys={{ valuekey: 'id', titlekey: 'title' }}
                                             value={duration.toString()}
                                             onValueChange={(value) => setDuration(value)}
-                                        />
+                                        /> */}
                                     </div>
                                 </CardHeader>
                                 <CardContent className="flex h-67">
                                     <ChartContainer config={chartConfig}>
                                         <BarChart
                                             accessibilityLayer
-                                            data={duration == 'monthly' ? salesData : salesDataWk}
+                                            data={monthlyRevenueSummary}
                                             className="item-center flex justify-center space-x-18"
                                         >
                                             <CartesianGrid vertical={false} />
                                             <XAxis
-                                                dataKey={duration == 'monthly' ? 'month' : 'weekday'}
+                                                dataKey={duration === 'monthly' ? 'month' : 'weekday'}
                                                 tickLine={false}
                                                 tickMargin={10}
                                                 axisLine={false}
                                                 tickFormatter={(value) => value.slice(0, 3)}
                                             />
                                             <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dashed" />} />
-                                            <Bar dataKey="SMS" fill="var(--color-SMS)" radius={4} />
-                                            <Bar dataKey="Voice" fill="var(--color-Voice)" radius={4} />
-                                            <Bar dataKey="WhatsApp" fill="var(--color-WhatsApp)" radius={4} />
+
+                                            {monthlyRevenueSummary.length > 0 &&
+                                                Object.keys(monthlyRevenueSummary[0])
+                                                    .filter((key) => key !== 'month' && key !== 'weekday') // Exclude label keys
+                                                    .map((key) => (
+                                                        <Bar
+                                                            key={key}
+                                                            dataKey={key}
+                                                            fill={`var(--color-${key})`}
+                                                            radius={4}
+                                                        />
+                                                    ))}
                                         </BarChart>
                                     </ChartContainer>
                                 </CardContent>
@@ -641,7 +572,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                             </div>
                         </div>
                     </Card>
-                    <Card>
+                    {/* <Card>
                         <div className="p-4">
                             <div className="mb-4 border-l-4 border-green-500 pl-3">
                                 <h2 className="text-lg font-semibold">Upcoming Transcations</h2>
@@ -673,31 +604,30 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                 </table>
                             </div>
                         </div>
-                    </Card>
+                    </Card> */}
+
                     <div className="rounded-xl bg-white p-4 shadow-md">
-                        <h2 className="text-lg font-semibold">Today's Events</h2>
-                        <p className="mb-4 text-sm text-gray-400">80 Orders In A December</p>
+                        <h2 className="text-lg font-semibold mb-2">Today's Events</h2>
                         <div className="relative">
                             {/* Timeline vertical line */}
                             <div className="absolute top-0 left-1 h-full w-0.5 bg-gray-200"></div>
 
-                            <ul className="space-y-8">
-                                {tasks.map((task, idx) => (
+                            <ul className="space-y-2">
+                                {todaysEvents.map((event, idx) => (
                                     <li key={idx} className="flex items-start space-x-4">
                                         {/* Timeline Dot */}
                                         <div className="relative z-10 mt-1">
-                                            <div className={`h-3 w-3 rounded-full border-2 border-white ${task.color} shadow`}></div>
+                                            <div className={`h-3 w-3 rounded-full border-2 border-white ${event.type === 'call' ? 'bg-green-300' : 'bg-yellow-300'} shadow`}></div>
                                         </div>
 
                                         {/* Checkbox and Content */}
                                         <div className="flex flex-col">
                                             <div className="flex items-center space-x-2">
-                                                <input type="checkbox" className="accent-cyan-500" />
-                                                <span className={`text-sm font-medium ${task.highlight ? 'text-cyan-600' : 'text-gray-800'}`}>
-                                                    {task.title}
+                                                <span className="text-sm font-medium text-gray-800">
+                                                    {event.title}
                                                 </span>
                                             </div>
-                                            <span className="ml-6 text-xs text-gray-500">{task.due}</span>
+                                            <span className="text-xs text-gray-500">{event.start_time}</span>
                                         </div>
                                     </li>
                                 ))}
