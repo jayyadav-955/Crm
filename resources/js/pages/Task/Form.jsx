@@ -11,7 +11,6 @@ import { DialogClose } from '@radix-ui/react-dialog';
 import { useContext } from 'react';
 
 const TaskForm = ({ task, fetchTasks }) => {
-    // console.log(task);
     const { can } = useRolePermissions();
 
     const hdata = usePage().props;
@@ -26,6 +25,7 @@ const TaskForm = ({ task, fetchTasks }) => {
         start_time: task?.start_time || '',
         end_time: task?.end_time || '',
         status: task?.status || '',
+        assignor: task?.assignor,
     });
 
     const conditions = {
@@ -103,7 +103,7 @@ const TaskForm = ({ task, fetchTasks }) => {
                     error={errors.assignee}
                     onValueChange={(value) => setData('assignee', value)}
                 />
-                {task &&
+                {task && (
                     <SelectInput
                         label="Status"
                         options={task_status}
@@ -112,7 +112,7 @@ const TaskForm = ({ task, fetchTasks }) => {
                         error={errors.status}
                         onValueChange={(value) => setData('status', value)}
                     />
-                }
+                )}
 
                 <DialogFooter>
                     <DialogClose asChild>

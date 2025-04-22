@@ -51,6 +51,7 @@ class TaskController extends Controller
 
     public function store(Request $request)
     {
+        
         $request->validate([
             'title' => 'required|max:50',
             'description' => 'nullable|string|max:1000',
@@ -88,6 +89,10 @@ class TaskController extends Controller
 
     public function update(Request $request, Task $task)
     {
+        if (auth()->id() !== $task->assignor) {
+            ResponseService::warningResponse('Unauthorized to update this task.');
+        }
+
         $request->validate([
             'title' => 'required|max:50',
             'description' => 'nullable|string|max:1000',
@@ -112,7 +117,12 @@ class TaskController extends Controller
         }
     }
 
-    public function updateStatus(Request $request,$task_id){
+    public function updateStatus(Request $request,$task_id)
+    {
+        if (auth()->id() != $request->assignee && auth()->id() != $request->assignor) {
+            ResponseService::warningResponse('Unauthorized to update this task.');
+        }
+
         $request->validate([
             'status' => 'required'
         ]);
@@ -133,8 +143,11 @@ class TaskController extends Controller
     public function destroy(Task $task)
     {
         try {
+            if (auth()->id() !== $task->assignor) {
+                ResponseService::warningResponse('Unauthorized to update this task.');
+            }
             $task->delete();
-            ResponseService::successResponse('TaskDelete');
+            ResponseService::successResponse('taskDelete');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }

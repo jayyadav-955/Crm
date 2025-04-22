@@ -21,13 +21,9 @@ import { EyeIcon, FileEditIcon, Trash2Icon } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
 import TaskForm from './Form';
 import { Show } from './Show';
-// import { route } from 'vendor/tightenco/ziggy/src/js';
 
 const NewIndex = (props) => {
     const [taskdata, setTaskdata] = useState([]);
-    // console.log('taskdata ', taskdata);
-    // console.log('props ', props);
-
     const { flash } = usePage().props;
     const [loading, setLoading] = useState(false);
 
@@ -136,6 +132,8 @@ const NewIndex = (props) => {
                 method: 'patch',
                 data: {
                     status: taskStatus,
+                    assignor: selectedTask.assignor,
+                    assignee: selectedTask.assignee,
                 },
                 only: ['status', 'flash'],
                 preserveState: true,

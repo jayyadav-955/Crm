@@ -7,7 +7,7 @@ export function Show({ open, onOpenChange, taskData }) {
                     <span>{taskData?.title || 'Task Details'}</span>
                     <hr />
                 </div>
-                {/* {taskData?.type == 'call' && ( */}
+
                 <>
                     <div className="grid grid-cols-1 items-center gap-3 p-4 text-sm">
                         <div className="text-md flex justify-between">
@@ -56,16 +56,8 @@ export function Show({ open, onOpenChange, taskData }) {
                             </div>
                             <div>{taskData?.description || '--'}</div>
                         </div>
-
-                        {/* <div className="flex justify-between gap-30">
-                                <div>
-                                    <span>Agenda</span>
-                                </div>
-                                <div>{taskData?.agenda || '--'}</div>
-                            </div> */}
                     </div>
                 </>
-                {/* )} */}
             </SheetContent>
         </Sheet>
     );
