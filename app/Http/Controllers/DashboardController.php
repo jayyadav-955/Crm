@@ -51,24 +51,56 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard/Index');
     }
 
-    // Notification::send(auth()->user(), new UserNotification([
-    //     "title" => "New Appointment",
-    //     "description" => "You have a booking at 3 PM.",
-    //     "link" => "https://example.com/appointments"
-    // ], "yiyu"));
-
     public function index()
     {
         $user = Auth::user();
-        
-        if ($user->team_id != config('services.ids.teams.sales') && $user->team_id != config('services.ids.teams.it')) {
-            return Inertia::render('Dashboard/Accounts');
-        }
 
-        $company_count = $this->getCompanyCount($user);
+                $company_count = $this->getCompanyCount($user);
         $orderStats = $this->getOrderStats($user);
         $paymentSums = $this->getPaymentSums($user);
-        $taxAmount = $this->getTaxAmount($user);
+
+        if ($user->team_id != config('services.ids.teams.sales') && $user->team_id != config('services.ids.teams.it')) {
+
+            return Inertia::render('Dashboard/Accounts', [
+                'company_count' => [
+                    'total' => array_sum($company_count),
+                    'admin' => $company_count['Admin'] ?? 0,
+                    'users' => $company_count['User'] ?? 0,
+                    'reseller' => $company_count['Reseller'] ?? 0
+                ],
+                'sales' => [
+                    'total_orders' => array_sum(array_column($orderStats, 'count')),
+                    'total_amount' => array_sum(array_column($orderStats, 'amount')),
+    
+                    'pending_count' => $orderStats['pending']['count'] ?? 0,
+                    'pending_amount' => $orderStats['pending']['amount'] ?? 0,
+    
+                    'approved_count' => $orderStats['approved']['count'] ?? 0,
+                    'approved_amount' => $orderStats['approved']['amount'] ?? 0,
+    
+                    'outstanding_payment' => $paymentSums['outstanding'],
+                    'received_payment' => $paymentSums['received'],
+    
+                    'tax_amount' => $this->getTaxAmount($user)
+                ],
+                'hotLeads' => $this->hotLeads($user),
+                'todaysTasks' => $this->todaysTasks($user),
+    
+                'topClients' => $this->getTopClients($user),
+    
+                'categorySummary' => $this->categorySummary($user),
+    
+                'weeklyRevenueSummary' => $this->weeklyRevenueSummary($user),
+    
+                'monthlyRevenueSummary' => $this->monthlyRevenueSummary($user),
+    
+                // 'targetAchievement' => $this->targetAchievement($user),
+    
+                'todaysEvents' => $this->todaysEvents($user),
+
+                'pendingTranscations' => $this->pendingTranscations()
+            ]);
+        }
 
         return Inertia::render('Dashboard/Index', [
             'company_count' => [
@@ -90,7 +122,7 @@ class DashboardController extends Controller
                 'outstanding_payment' => $paymentSums['outstanding'],
                 'received_payment' => $paymentSums['received'],
 
-                'tax_amount' => $taxAmount
+                'tax_amount' => $this->getTaxAmount($user)
             ],
             'hotLeads' => $this->hotLeads($user),
             'todaysTasks' => $this->todaysTasks($user),
@@ -107,6 +139,20 @@ class DashboardController extends Controller
 
             'todaysEvents' => $this->todaysEvents($user),
         ]);
+    }
+
+    protected function pendingTranscations()
+    {
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
+    
+        $pendingPayment = Order::where('accounts_status', 'pending')
+        ->with('company:id,company_name')
+            ->whereMonth('created_at', $currentMonth)
+            ->whereYear('created_at', $currentYear)
+            ->get();
+    
+        return $pendingPayment;
     }
 
     protected function getCompanyCount($user)
