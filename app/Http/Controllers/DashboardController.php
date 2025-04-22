@@ -55,7 +55,7 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-                $company_count = $this->getCompanyCount($user);
+        $company_count = $this->getCompanyCount($user);
         $orderStats = $this->getOrderStats($user);
         $paymentSums = $this->getPaymentSums($user);
 
@@ -71,31 +71,29 @@ class DashboardController extends Controller
                 'sales' => [
                     'total_orders' => array_sum(array_column($orderStats, 'count')),
                     'total_amount' => array_sum(array_column($orderStats, 'amount')),
-    
+
                     'pending_count' => $orderStats['pending']['count'] ?? 0,
                     'pending_amount' => $orderStats['pending']['amount'] ?? 0,
-    
+
                     'approved_count' => $orderStats['approved']['count'] ?? 0,
                     'approved_amount' => $orderStats['approved']['amount'] ?? 0,
-    
+
                     'outstanding_payment' => $paymentSums['outstanding'],
                     'received_payment' => $paymentSums['received'],
-    
+
                     'tax_amount' => $this->getTaxAmount($user)
                 ],
                 'hotLeads' => $this->hotLeads($user),
                 'todaysTasks' => $this->todaysTasks($user),
-    
+
                 'topClients' => $this->getTopClients($user),
-    
+
                 'categorySummary' => $this->categorySummary($user),
-    
+
                 'weeklyRevenueSummary' => $this->weeklyRevenueSummary($user),
-    
+
                 'monthlyRevenueSummary' => $this->monthlyRevenueSummary($user),
-    
-                // 'targetAchievement' => $this->targetAchievement($user),
-    
+
                 'todaysEvents' => $this->todaysEvents($user),
 
                 'pendingTranscations' => $this->pendingTranscations()
@@ -145,13 +143,13 @@ class DashboardController extends Controller
     {
         $currentMonth = now()->month;
         $currentYear = now()->year;
-    
+
         $pendingPayment = Order::where('accounts_status', 'pending')
-        ->with('company:id,company_name')
+            ->with('company:id,company_name')
             ->whereMonth('created_at', $currentMonth)
             ->whereYear('created_at', $currentYear)
             ->get();
-    
+
         return $pendingPayment;
     }
 
