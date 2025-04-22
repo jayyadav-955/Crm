@@ -61,7 +61,6 @@ class OrderController extends Controller implements HasMiddleware
     public function accountsFetch(Request $request)
     {
         $perPage = $request->input('perpage', 10);
-
         $orders = QueryBuilder::for(Order::class)
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search', 'company.company_search'),
@@ -75,7 +74,8 @@ class OrderController extends Controller implements HasMiddleware
                 'accountsAppRejBy:id,name'
             ])
             ->where('manager_status', 'approved')
-            ->orWhereNull('manager_status');
+            ->orWhereNull('manager_status')
+            ->latest();
 
         return response()->json(paginateResponse($orders, $perPage));
     }
@@ -129,7 +129,7 @@ class OrderController extends Controller implements HasMiddleware
                 'payments:id,company_id',
                 'payments.company:id,company_name',
                 'bank:id,bank_name',
-            ]);
+            ])->orderByDesc('payment_date'); ;
 
         return response()->json(paginateResponse($transactions, $perPage));
     }
@@ -411,7 +411,7 @@ class OrderController extends Controller implements HasMiddleware
             }
         }
 
-        $message = $request->status == "approved" ? "Payment form approved successfully!" : "Payment form rejected successfully!";
+        $message = $request->accounts_status == "approved" ? "Payment form approved successfully!" : "Payment form rejected successfully!";
         return ResponseService::successResponse($message);
     }
 

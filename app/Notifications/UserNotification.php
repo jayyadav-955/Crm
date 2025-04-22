@@ -12,7 +12,7 @@ class UserNotification extends Notification
 
     protected $message, $deviceToken;
 
-    public function __construct($message, $deviceToken)
+    public function __construct($message, $deviceToken = null)
     {
         $this->message = $message;
         $this->deviceToken = $deviceToken;

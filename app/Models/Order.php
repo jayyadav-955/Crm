@@ -2,10 +2,16 @@
 
 namespace App\Models;
 
+use App\Observers\OrderObserver;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
+    protected static function booted()
+    {
+        static::observe(OrderObserver::class);
+    }
+
     protected $fillable = [
         'company_id',
         'category_id',

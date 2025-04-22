@@ -27,7 +27,7 @@ export default function Index({ business_types }) {
         <AppLayout
             headData={{
                 title: 'Company',
-                button: can('create-company') && <Button className={headbuttonclass} onClick={() => router.get(route('company.create'))}>Add New</Button>,
+                button: can('create-company') && <Button className='' onClick={() => router.get(route('company.create'))}>Add New</Button>,
             }}
         >
             <Head title="Company" />

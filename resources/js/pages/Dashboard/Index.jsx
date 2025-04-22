@@ -67,7 +67,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
     return (
         <AppLayout headData={{ title: 'Dashboard' }}>
             <Head title="Dashboard" />
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 bg-[#f4f9fb] p-6 -my-6 -mx-2">
+            <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
                 <div className="xl:col-span-3 space-y-2">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div className="grid grid-cols-2 gap-4">

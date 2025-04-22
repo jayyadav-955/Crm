@@ -20,7 +20,11 @@ export default ({ children, headData }) => {
             <AppContent variant="sidebar">
                 <AppSidebarHeader title={title} button={button} />
                 <Alert />
-                <div className="py-6 px-2">
+                <div className="py-6 px-4">
+                    <div className="flex justify-between items-center bg-white shadow mb-4 px-4 py-2 rounded-md border">
+                        <h1 className="text-xl font-bold text-gray-800">{title}</h1>
+                        {button}
+                    </div>
                     {children}
                 </div>
             </AppContent>
