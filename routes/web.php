@@ -150,6 +150,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/save-device-token', [NotificationController::class, 'storeDeviceToken'])->name('savetoken');
     Route::delete('/notifications/{id}', [NotificationController::class, 'markAsSeen'])->name('notification.destroy');
 
+    Route::get('/search/global', [HelperController::class, 'globalSearch'])->name('global.search');
     Route::get('/pincode/{pincode}', [HelperController::class, 'postaldata'])->name('pincode.search');
     Route::get('/search/company', [HelperController::class, 'searchCompany'])->name('company.search');
 

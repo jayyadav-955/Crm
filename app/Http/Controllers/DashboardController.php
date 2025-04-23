@@ -342,7 +342,7 @@ class DashboardController extends Controller
         // Get target amount
         $target = (float) $latestTargetAmount?->amount;
 
-        $remaining = $target - $achieved;
+        $remaining = max($target - $achieved, 0);
 
         $total = $target;
 

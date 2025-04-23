@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Bell, CreditCardIcon, ExternalLink, XCircleIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { SidebarTrigger } from './ui/sidebar';
+import axios from 'axios';
 
 export function AppSidebarHeader({ title, button }) {
     const { notification, pending_approval } = usePage().props.auth
@@ -10,6 +11,26 @@ export function AppSidebarHeader({ title, button }) {
 
     const [showPendingDropdown, setPendingDropdown] = useState(false);
     const dropdownRef = useRef(null);
+
+    const [openselect, setOpenselect] = useState(false);
+    const [query, setQuery] = useState('');
+    const [results, setResult] = useState([]);
+
+    const handleInputChange = async (e) => {
+        const { value } = e.target;
+        setQuery(value);
+
+        if (value.length > 2) {
+            try {
+                const response = await axios.get(path, { params: { query: value } });
+                setResult(response.data);
+            } catch (error) {
+                console.error('Error fetching search results:', error);
+            }
+        } else {
+            setResult([]);
+        }
+    };
 
     // Close dropdown on outside click
     useEffect(() => {
@@ -32,10 +53,9 @@ export function AppSidebarHeader({ title, button }) {
                         type="text"
                         placeholder="Search..."
                         className="border rounded px-4 py-2 text-sm focus:outline-none focus:ring focus:ring-primary border border-gray-300"
+                        onChange={handleInputChange}
                     />
                 </div>
-                {/* <h1 className="text-xl font-bold text-gray-800">{title}</h1>
-                {button} */}
             </div>
             <div className="flex gap-4 items-center">
                 {pending_approval &&

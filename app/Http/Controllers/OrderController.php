@@ -129,7 +129,7 @@ class OrderController extends Controller implements HasMiddleware
                 'payments:id,company_id',
                 'payments.company:id,company_name',
                 'bank:id,bank_name',
-            ])->orderByDesc('payment_date'); ;
+            ])->orderByDesc('payment_date');;
 
         return response()->json(paginateResponse($transactions, $perPage));
     }
@@ -295,7 +295,7 @@ class OrderController extends Controller implements HasMiddleware
             }
 
             $hasManager = $request->user()->manager_id !== null;
-
+dd($request->payment_date);
             $order = Order::create([
                 'company_id' => $company->id,
                 'category_id' => $request->category_id,
@@ -306,7 +306,7 @@ class OrderController extends Controller implements HasMiddleware
                 'manager_status' => $hasManager ? 'pending' : null,
                 'accounts_status' => 'pending',
                 'remark' => $request->remark,
-                'due_date' => $request->payment_type !='prepaid'? $request->payment_date->addDays($company->credit_days):null
+                'due_date' => $request->payment_type != 'prepaid' ? $request->payment_date?->addDays($company->credit_days) : null
             ]);
 
             $orderId = $order->id;

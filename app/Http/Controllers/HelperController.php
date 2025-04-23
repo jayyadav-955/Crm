@@ -41,4 +41,19 @@ class HelperController extends Controller
             return response()->json($customers);
         }
     }
+
+    public function globalSearch(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $company = Company::where('company_name', 'like', '%' . $query . '%')
+                ->orWhere('email', 'like', '%' . $query . '%')
+                ->orWhere('a_email', 'like', '%' . $query . '%')
+                ->orWhere('phone', 'like', '%' . $query . '%')
+                ->orWhere('a_phone', 'like', '%' . $query . '%')
+                ->select('id', 'company_name', 'email', 'a_email', 'phone', 'a_phone')
+                ->get();
+            return response()->json($company);
+        }
+    }
 }

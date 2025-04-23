@@ -170,7 +170,7 @@ export default function Show({ order }) {
                                         </a>
                                     )
                             },
-                            { cell: (item) => item.payment_date }
+                            { cell: (item) => item.created_at }
                         ]}
                     />
                 </section>

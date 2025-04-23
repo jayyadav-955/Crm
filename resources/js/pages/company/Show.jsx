@@ -40,7 +40,7 @@ export default function Show({ company }) {
         >
             <Head title="Company Details" />
 
-            <div className="rounded-lg shadow-md">
+            <div className="bg-white rounded-lg shadow-md">
                 {/* Tab Buttons */}
                 <div className="flex border-b">
                     {Object.entries(tabs).map(([key, label]) => (

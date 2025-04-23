@@ -273,7 +273,6 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                             </CardContent>
                         </Card>
 
-
                         <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                             <div className="mb-4">
                                 <h3 className="text-lg font-semibold text-gray-800">Target vs Achievement</h3>

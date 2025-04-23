@@ -18,7 +18,7 @@ export default function Index({ pipeline }) {
         <AppLayout
             headData={{
                 title: "Support Ticket",
-                button: can('create-ticket') && <Button className={headbuttonclass} onClick={() => router.get(route('ticket.create', route().params.pipeline))}>Add New</Button>,
+                // button: can('create-ticket') && <Button className={headbuttonclass} onClick={() => router.get(route('ticket.create', route().params.pipeline))}>Add New</Button>,
             }}
         >
             <Head title="Tickets" />
