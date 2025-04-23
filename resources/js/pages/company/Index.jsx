@@ -5,7 +5,7 @@ import DataTable from '@/components/DataTable';
 import AppLayout from '@/layouts/app-layout';
 import { headbuttonclass } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { CreditCardIcon } from 'lucide-react';
+import { CreditCardIcon, EditIcon, TrashIcon } from 'lucide-react';
 import useRolePermissions from '@/lib/permissionutils';
 
 export default function Index({ business_types }) {
@@ -59,8 +59,8 @@ export default function Index({ business_types }) {
                 ]}
 
                 action={{
-                    slot: can('create-payment') ? (company) => <Link href={route('payment.create', company.id)} className="bg-yellow-500 p-1 h-7 w-7 rounded-md flex items-center">
-                        <CreditCardIcon className="w-6 h-6 text-white" />
+                    slot: can('create-payment') ? (company) => <Link href={route('payment.create', company.id)} className="bg-yellow-500 p-1 h-7 w-7 rounded-md flex items-center" title='Payment'>
+                        <CreditCardIcon className="w-6 h-6 text-white hover:" />
                     </Link> : null,
                     editlink: can('edit-company') ? (id) => route('company.edit', id) : null,
                     delete: can('delete-company') ? (id) => deleteCompany(id) : null

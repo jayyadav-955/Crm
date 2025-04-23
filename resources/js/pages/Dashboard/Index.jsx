@@ -2,16 +2,12 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, usePage } from '@inertiajs/react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-} from '@/components/ui/chart';
-import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } from 'lucide-react';
-import React, { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
-import { currencyfy, getStatusMeta } from '@/lib/utils';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { useInitials } from '@/hooks/use-initials';
+import { currencyfy, getStatusMeta } from '@/lib/utils';
+import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } from 'lucide-react';
+import { useState } from 'react';
+import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
 
 const chartConfig = {
     SMS: {
@@ -39,8 +35,31 @@ const targetConfig = {
     },
 };
 
-export default function Dashboard({ company_count, sales, hotLeads, todaysTasks, topClients, categorySummary, weeklyRevenueSummary, monthlyRevenueSummary, targetAchievement, todaysEvents }) {
-    console.log(todaysEvents)
+const formatTarget = (num) => {
+    if (num >= 1_000) return (num / 1_000).toFixed(0) + 'K';
+    return num;
+};
+
+export default function Dashboard({
+    company_count,
+    sales,
+    hotLeads,
+    todaysTasks,
+    topClients,
+    categorySummary,
+    weeklyRevenueSummary,
+    monthlyRevenueSummary,
+    targetAchievement,
+    todaysEvents,
+}) {
+    const formattedData = {
+        total: formatTarget(targetAchievement.total),
+        data: targetAchievement.data.map((item) => ({
+            ...item,
+            value: formatTarget(item.value),
+        })),
+    };
+    console.log(JSON.stringify(weeklyRevenueSummary));
 
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
@@ -49,12 +68,9 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
 
     // this is the summary of the product categories
 
-    const totalCount = Object.values(categorySummary).reduce(
-        (sum, val) => sum + parseFloat(val),
-        0
-    );
+    const totalCount = Object.values(categorySummary).reduce((sum, val) => sum + parseFloat(val), 0);
 
-    const COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-green-500',];
+    const COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-green-500'];
 
     const productData = Object.entries(categorySummary).map(([name, count], index) => ({
         name,
@@ -67,12 +83,12 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
     return (
         <AppLayout headData={{ title: 'Dashboard' }}>
             <Head title="Dashboard" />
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
-                <div className="xl:col-span-3 space-y-2">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
+                <div className="space-y-2 xl:col-span-3">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <div className="grid grid-cols-2 gap-4">
                             {/* Welcome Card */}
-                            <div className="col-span-2 relative flex items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-10 py-12 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="relative col-span-2 flex items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-10 py-12 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="max-w-md">
                                     <p className="mb-1 border-l-4 border-cyan-500 pl-2 text-sm text-cyan-600">Hi, Welcome Back</p>
                                     <h2 className="mb-1 text-2xl font-semibold text-gray-900">
@@ -89,15 +105,21 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                     </p>
                                 </div>
 
-                                <img src="/assets/crm_welcom_img.png" alt="Welcome Illustration"
-                                    className="absolute right-0 bottom-0 w-48 md:w-56 pointer-events-none select-none" />
+                                <img
+                                    src="/assets/crm_welcom_img.png"
+                                    alt="Welcome Illustration"
+                                    className="pointer-events-none absolute right-0 bottom-0 w-48 select-none md:w-56"
+                                />
 
-                                <img src="/assets/bg_img.png" alt="Background"
-                                    className="absolute top-0 right-0 w-32 object-cover pointer-events-none select-none" />
+                                <img
+                                    src="/assets/bg_img.png"
+                                    alt="Background"
+                                    className="pointer-events-none absolute top-0 right-0 w-32 object-cover select-none"
+                                />
                             </div>
 
                             {/* Outstanding */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h3 className="text-lg font-semibold text-gray-800">Outstanding</h3>
@@ -109,12 +131,12 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
 
                                 <div className="mt-6">
                                     <div className="text-sm text-gray-600">Total Outstanding</div>
-                                    <div className="text-2xl font-bold text-blue-600 mt-1">{currencyfy(sales.outstanding_payment)}</div>
+                                    <div className="mt-1 text-2xl font-bold text-blue-600">{currencyfy(sales.outstanding_payment)}</div>
                                 </div>
                             </div>
 
                             {/* Received Payment */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h3 className="text-lg font-semibold text-gray-800">Received Payment</h3>
@@ -126,14 +148,14 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
 
                                 <div className="mt-6">
                                     <div className="text-sm text-gray-600">Total Received</div>
-                                    <div className="text-2xl font-bold text-green-600 mt-1">{currencyfy(sales.received_payment)}</div>
+                                    <div className="mt-1 text-2xl font-bold text-green-600">{currencyfy(sales.received_payment)}</div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             {/* customer */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-semibold text-gray-800">Customers</h3>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-500 text-white shadow">
@@ -162,7 +184,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                             </div>
 
                             {/* sale */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-semibold text-gray-800">Sales Overview</h3>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-pink-500 text-white shadow">
@@ -181,12 +203,12 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                     </div>
                                 </div>
 
-                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-pink-400 pl-2">
+                                <p className="mt-5 border-l-2 border-dashed border-pink-400 pl-2 text-xs text-gray-400 italic">
                                     * Includes only approved forms amount
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h3 className="text-lg font-semibold text-gray-800">Pending Approval</h3>
@@ -207,13 +229,13 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                     </div>
                                 </div>
 
-                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-yellow-400 pl-2">
+                                <p className="mt-5 border-l-2 border-dashed border-yellow-400 pl-2 text-xs text-gray-400 italic">
                                     * Forms not yet approved by accounts
                                 </p>
                             </div>
 
                             {/* Total Tax */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-semibold text-gray-800">Total Tax (GST)</h3>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500 text-white shadow">
@@ -223,10 +245,10 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
 
                                 <div className="mt-5 flex items-center justify-between text-sm text-gray-600">
                                     <span className="text-base">GST Amount</span>
-                                    <span className="font-semibold text-red-600 text-base">{currencyfy(sales.tax_amount)}</span>
+                                    <span className="text-base font-semibold text-red-600">{currencyfy(sales.tax_amount)}</span>
                                 </div>
 
-                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-red-400 pl-2">
+                                <p className="mt-5 border-l-2 border-dashed border-red-400 pl-2 text-xs text-gray-400 italic">
                                     * Calculated on order items with applicable tax
                                 </p>
                             </div>
@@ -239,11 +261,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                             </CardHeader>
                             <CardContent>
                                 <ChartContainer config={chartConfig}>
-                                    <LineChart
-                                        accessibilityLayer
-                                        data={weeklyRevenueSummary}
-                                        margin={{ left: 12, right: 12 }}
-                                    >
+                                    <LineChart accessibilityLayer data={weeklyRevenueSummary} margin={{ left: 12, right: 12 }}>
                                         <CartesianGrid vertical={false} />
                                         <XAxis
                                             dataKey="weekday"
@@ -257,7 +275,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                         {/* Dynamically render a <Line /> for each category */}
                                         {weeklyRevenueSummary.length > 0 &&
                                             Object.keys(weeklyRevenueSummary[0])
-                                                .filter((key) => key !== "weekday")
+                                                .filter((key) => key !== 'weekday')
                                                 .map((categoryKey) => (
                                                     <Line
                                                         key={categoryKey}
@@ -270,17 +288,25 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                                 ))}
                                     </LineChart>
                                 </ChartContainer>
+                                <div className="flex justify-center mt-4 gap-4 text-sm text-gray-700">
+                                    {Object.entries(chartConfig).map(([key, config]) => (
+                                        <div key={key} className="flex items-center gap-2">
+                                            <span className="inline-block h-3 w-3 rounded" style={{ backgroundColor: config.color }}></span>
+                                            <span>{config.label}</span>
+                                        </div>
+                                    ))}
+                                </div>
                             </CardContent>
                         </Card>
 
-                        <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                        <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                             <div className="mb-4">
                                 <h3 className="text-lg font-semibold text-gray-800">Target vs Achievement</h3>
                             </div>
 
-                            <div className="flex justify-center items-center">
+                            {/* <div className="flex justify-center items-center">
                                 <div className="w-full max-w-xs">
-                                    <ChartContainer config={targetConfig}>
+                                    <ChartContainer config={targetConfig}  className="mx-auto aspect-square  pb-0 [&_.recharts-pie-label-text]:fill-foreground">
                                         <PieChart width={250} height={250}>
                                             <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
                                             <Pie
@@ -290,6 +316,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                                 innerRadius={60}
                                                 outerRadius={90}
                                                 strokeWidth={5}
+                                                label
                                             >
                                                 <Label
                                                     content={({ viewBox }) => {
@@ -310,6 +337,62 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                             </Pie>
                                         </PieChart>
                                     </ChartContainer>
+                                </div>
+                                
+                            </div> */}
+
+                            <div className="flex flex-col items-center justify-center">
+                                <div className="w-full max-w-xs">
+                                    <ChartContainer config={targetConfig}>
+                                        <PieChart width={250} height={250}>
+                                            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+                                            <Pie
+                                                data={targetAchievement.data}
+                                                dataKey="value"
+                                                nameKey="name"
+                                                innerRadius={60}
+                                                outerRadius={90}
+                                                strokeWidth={5}
+                                            >
+                                                <Label
+                                                    content={({ viewBox }) => {
+                                                        if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                                                            return (
+                                                                <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                                                                    <tspan
+                                                                        x={viewBox.cx}
+                                                                        y={viewBox.cy}
+                                                                        className="fill-foreground text-3xl font-bold"
+                                                                    >
+                                                                        {formatTarget(targetAchievement.total)}
+                                                                    </tspan>
+                                                                    <tspan
+                                                                        x={viewBox.cx}
+                                                                        y={(viewBox.cy || 0) + 24}
+                                                                        className="fill-muted-foreground text-sm"
+                                                                    >
+                                                                        Total Target
+                                                                    </tspan>
+                                                                </text>
+                                                            );
+                                                        }
+                                                    }}
+                                                />
+                                            </Pie>
+                                        </PieChart>
+                                    </ChartContainer>
+                                </div>
+
+                                {/* Legends Section */}
+                                <div className="mt-8 flex gap-6 text-sm text-gray-700">
+                                    <div className="flex items-center gap-2">
+                                        <span className="inline-block h-3 w-3 rounded bg-green-400"></span>
+                                        <span>Achieved</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="inline-block h-3 w-3 rounded bg-red-400"></span>
+                                        <span>Pending</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -369,15 +452,15 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                         </div>
 
                         {/* Todays Tasks*/}
-                        <div className="p-6 bg-white rounded-2xl shadow-md">
+                        <div className="rounded-2xl bg-white p-6 shadow-md">
                             <div className="mb-6 border-l-4 border-indigo-500 pl-4">
                                 <h2 className="text-xl font-bold text-gray-800">Today's Tasks</h2>
                             </div>
 
                             <div className="overflow-x-auto">
-                                <table className="min-w-full text-sm text-left">
+                                <table className="min-w-full text-left text-sm">
                                     <thead>
-                                        <tr className="border-b bg-gray-50 text-gray-600 uppercase tracking-wide text-xs">
+                                        <tr className="border-b bg-gray-50 text-xs tracking-wide text-gray-600 uppercase">
                                             <th className="px-6 py-3">Title</th>
                                             <th className="px-6 py-3">Time</th>
                                             <th className="px-6 py-3">Status</th>
@@ -385,8 +468,8 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                     </thead>
                                     <tbody>
                                         {todaysTasks.map((task, index) => (
-                                            <tr key={index} className="border-b hover:bg-gray-50 transition">
-                                                <td className="px-6 py-4 text-gray-800 font-medium">{task.title}</td>
+                                            <tr key={index} className="border-b transition hover:bg-gray-50">
+                                                <td className="px-6 py-4 font-medium text-gray-800">{task.title}</td>
                                                 <td className="px-6 py-4 text-gray-500">
                                                     <span className="block">
                                                         {task.start_time} &rarr; {task.end_time}
@@ -397,7 +480,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                                         const statusMeta = getStatusMeta(task.status);
                                                         return (
                                                             <div
-                                                                className={`flex px-3 py-1 text-xs font-semibold text-white rounded-full whitespace-nowrap ${statusMeta.color}`}
+                                                                className={`flex rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap text-white ${statusMeta.color}`}
                                                             >
                                                                 {statusMeta.label}
                                                             </div>
@@ -446,7 +529,6 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                             </div>
                         </div>
 
-
                         {/* Overall Sale */}
                         <div>
                             <Card>
@@ -484,14 +566,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                             {monthlyRevenueSummary.length > 0 &&
                                                 Object.keys(monthlyRevenueSummary[0])
                                                     .filter((key) => key !== 'month' && key !== 'weekday') // Exclude label keys
-                                                    .map((key) => (
-                                                        <Bar
-                                                            key={key}
-                                                            dataKey={key}
-                                                            fill={`var(--color-${key})`}
-                                                            radius={4}
-                                                        />
-                                                    ))}
+                                                    .map((key) => <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={4} />)}
                                         </BarChart>
                                     </ChartContainer>
                                 </CardContent>
@@ -519,7 +594,9 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                         {hotLeads?.map((lead, index) => (
                                             <tr key={index} className="border-b hover:bg-gray-50">
                                                 <td className="px-4 py-3 font-medium text-gray-800">
-                                                    <a href={route('lead.show', lead.lead_id)} target='_blank'>{lead.company_name}</a>
+                                                    <a href={route('lead.show', lead.lead_id)} target="_blank">
+                                                        {lead.company_name}
+                                                    </a>
                                                 </td>
                                                 <td className="px-4 py-3 text-gray-600">
                                                     <span>{lead.stage}</span>
@@ -566,7 +643,7 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                     </Card> */}
 
                     <div className="rounded-xl bg-white p-4 shadow-md">
-                        <h2 className="text-lg font-semibold mb-2">Today's Events</h2>
+                        <h2 className="mb-2 text-lg font-semibold">Today's Events</h2>
                         <div className="relative">
                             {/* Timeline vertical line */}
                             <div className="absolute top-0 left-1 h-full w-0.5 bg-gray-200"></div>
@@ -576,15 +653,15 @@ export default function Dashboard({ company_count, sales, hotLeads, todaysTasks,
                                     <li key={idx} className="flex items-start space-x-4">
                                         {/* Timeline Dot */}
                                         <div className="relative z-10 mt-1">
-                                            <div className={`h-3 w-3 rounded-full border-2 border-white ${event.type === 'call' ? 'bg-green-300' : 'bg-yellow-300'} shadow`}></div>
+                                            <div
+                                                className={`h-3 w-3 rounded-full border-2 border-white ${event.type === 'call' ? 'bg-green-300' : 'bg-yellow-300'} shadow`}
+                                            ></div>
                                         </div>
 
                                         {/* Checkbox and Content */}
                                         <div className="flex flex-col">
                                             <div className="flex items-center space-x-2">
-                                                <span className="text-sm font-medium text-gray-800">
-                                                    {event.title}
-                                                </span>
+                                                <span className="text-sm font-medium text-gray-800">{event.title}</span>
                                             </div>
                                             <span className="text-xs text-gray-500">{event.start_time}</span>
                                         </div>
