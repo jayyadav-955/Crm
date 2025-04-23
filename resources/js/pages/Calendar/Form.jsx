@@ -10,7 +10,6 @@ import { useForm } from '@inertiajs/react';
 import { DialogClose } from '@radix-ui/react-dialog';
 import { useContext } from 'react';
 const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
-    console.log('selectdDate', selecteddate);
     const { can } = useRolePermissions();
 
     const { setOpenModal } = useContext(AppContext);
@@ -27,8 +26,6 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
         type: event?.type || formType,
     });
 
-    console.log('data ', data);
-
     const conditions = {
         title: { required: true, maxLength: 50 },
         agenda: { maxLength: 250 },
@@ -40,7 +37,6 @@ const CallForm = ({ event, formType, fetchEvents, selecteddate }) => {
 
     const submit = (e) => {
         e.preventDefault();
-        console.log('submit click event ', event);
         if (event) {
             put(route('calendar.update', event.id), {
                 onSuccess: (page) => {

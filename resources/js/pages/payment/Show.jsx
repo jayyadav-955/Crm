@@ -146,7 +146,7 @@ export default function Show({ order }) {
                 <section className="border p-4 rounded-lg space-y-4">
                     <h3 className="text-2xl font-bold text-gray-800">Transactions</h3>
                     <TableCard
-                        columns={['Transaction Id', 'Transaction Type', 'Bank', 'Amount', 'P. Screenshot', 'Invoice', 'Payment Date']}
+                        columns={['Transaction Id', 'Transaction Type', 'Bank', 'Amount', 'P. Screenshot', 'Invoice', 'Payment Date', 'Entered On', 'Remark']}
                         data={order.transactions}
                         path="transaction"
                         rows={[
@@ -170,7 +170,9 @@ export default function Show({ order }) {
                                         </a>
                                     )
                             },
-                            { cell: (item) => item.created_at }
+                            { cell: (item) => item.payment_date },
+                            { cell: (item) => new Date(item.created_at).toLocaleString() },
+                            { cell: (item) => item.remark },
                         ]}
                     />
                 </section>

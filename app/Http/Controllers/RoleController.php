@@ -95,20 +95,6 @@ class RoleController extends Controller
         }
     }
 
-    public function assign(Request $request)
-    {
-        $user = User::findOrFail($request->user_id);
-
-        $request->validate([
-            'role_ids' => 'required|array',
-            'role_ids.*' => 'exists:roles,id',
-        ]);
-
-        $user->syncRoles($request->role_ids);
-
-        ResponseService::successResponse('rolesAssigned');
-    }
-
     /**
      * Remove the specified resource from storage.
      */

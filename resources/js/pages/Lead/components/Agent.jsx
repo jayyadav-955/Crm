@@ -55,8 +55,8 @@ export default function Agent() {
     }, []);
 
     return (
-        <div className="bg-white shadow rounded-2xl relative" ref={dropdownRef}>
-            <div className="group flex items-center justify-between px-6 py-5 hover:bg-gray-50 transition-all">
+        <div className="bg-white hover:bg-gray-50 shadow rounded-2xl relative" ref={dropdownRef}>
+            <div className="group flex items-center justify-between px-6 py-5 transition-all">
                 <div className="flex-1">
                     <AnimatePresence mode="wait">
                         {editing ? (
@@ -118,7 +118,7 @@ export default function Agent() {
                     </AnimatePresence>
                 </div>
 
-                {can('edit-lead') && !editing && (
+                {can('edit-lead') && can('assign-lead') &&!editing && (
                     <div
                         className="ml-4 rounded-full p-2 transition-all hover:bg-gray-200 cursor-pointer hidden group-hover:block"
                         onClick={handleEditClick}

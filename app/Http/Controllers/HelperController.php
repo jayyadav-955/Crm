@@ -30,8 +30,9 @@ class HelperController extends Controller
     public function searchCompany(Request $request)
     {
         $query = $request->input('query');
+
         if ($query) {
-            $customers = Company::where('company_name', 'like', '%' . $query . '%')
+            $customers = Company::accessFiltered()->where('company_name', 'like', '%' . $query . '%')
                 ->orWhere('email', 'like', '%' . $query . '%')
                 ->orWhere('a_email', 'like', '%' . $query . '%')
                 ->orWhere('phone', 'like', '%' . $query . '%')
@@ -46,7 +47,7 @@ class HelperController extends Controller
     {
         $query = $request->input('query');
         if ($query) {
-            $company = Company::where('company_name', 'like', '%' . $query . '%')
+            $company = Company::accessFiltered()->where('company_name', 'like', '%' . $query . '%')
                 ->orWhere('email', 'like', '%' . $query . '%')
                 ->orWhere('a_email', 'like', '%' . $query . '%')
                 ->orWhere('phone', 'like', '%' . $query . '%')

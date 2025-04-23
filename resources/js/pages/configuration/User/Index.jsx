@@ -1,64 +1,13 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 
 import DataTable from '@/components/DataTable';
 import HeadingSmall from '@/components/heading-small';
 import Modal from '@/components/Modal';
-import MultiSelectInput from '@/components/MultiSelectInput';
 import { Button } from '@/components/ui/button';
-import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { AppContext } from '@/context/ContextProvider';
 import ConfigurationLayout from '@/layouts/configuration/layout';
-import useRolePermissions from '@/lib/permissionutils';
-import { Copy, KeyRoundIcon, Loader2Icon, PlusIcon } from 'lucide-react';
+import { Copy, KeyRoundIcon, Loader2Icon } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
-
-const RoleForm = ({ user, roles }) => {
-    const { setOpenModal } = useContext(AppContext);
-
-    const { data, setData, post, processing, errors } = useForm({
-        user_id: user.id || '',
-        role_ids: user.roles?.map((role) => role.id) || [],
-    });
-
-    const submit = (e) => {
-        e.preventDefault();
-        post(route('roles.assign'), {
-            onSuccess: (page) => {
-                if (page.props.flash.success) {
-                    setOpenModal(false);
-                }
-            },
-        });
-    };
-
-    return (
-        <form onSubmit={submit}>
-            <div className="space-y-2">
-                <MultiSelectInput
-                    label="Roles"
-                    keys={{ valuekey: 'id', titlekey: 'name' }}
-                    placeholder="Select Role/s"
-                    options={roles}
-                    values={data.role_ids?.filter((id) => !roles.includes(id))}
-                    error={errors.role_ids}
-                    setdata={(values) => setData((prevData) => ({ ...prevData, role_ids: values }))}
-                    required
-                />
-
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="outline">
-                            Close
-                        </Button>
-                    </DialogClose>
-                    <Button type="submit" disabled={processing}>
-                        Submit
-                    </Button>
-                </DialogFooter>
-            </div>
-        </form>
-    );
-};
 
 const OtLogin = ({ user }) => {
     const [loginLink, setLoginLink] = useState(null);
@@ -105,18 +54,7 @@ const OtLogin = ({ user }) => {
 
             {loginLink && !loading && (
                 <div className="flex items-center gap-2 bg-gray-100 rounded-md">
-                    {/* <span
-                        className="text-blue-600 underline"
-                    >
-                        {loginLink}
-                    </span> */}
-
                     <button
-                        // onClick={() =>window.open(
-                        //     loginLink,
-                        //     '_blank',
-                        //     'scrollbars=yes,resizable=yes,width=600,height=600'
-                        // )}
                         className="text-blue-600 underline"
                         title="Open one-time login link in new tab"
                     >
@@ -141,8 +79,6 @@ const OtLogin = ({ user }) => {
 export default function Index({ teams, roles }) {
 
     const [formType, setFormType] = useState('');
-
-    const { can } = useRolePermissions();
 
     const { setOpenModal, setOpenAlertWarn, setAwData } = useContext(AppContext);
 
@@ -208,11 +144,6 @@ export default function Index({ teams, roles }) {
                                 cell: (user) => (
                                     <div className="flex items-center gap-2">
                                         {user.roles?.map((role) => role.name).join(', ')}
-                                        {can('roles-management') && (
-                                            <button onClick={() => roleModify(user)}>
-                                                <PlusIcon color="blue" />
-                                            </button>
-                                        )}
                                     </div>
                                 ),
                             },

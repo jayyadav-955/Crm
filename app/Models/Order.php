@@ -25,7 +25,8 @@ class Order extends Model
         'accounts_status',
         'accounts_app_rej_by',
         'remark',
-        'manager_remark'
+        'manager_remark',
+        'is_new'
     ];
 
     protected $appends = ['username'];

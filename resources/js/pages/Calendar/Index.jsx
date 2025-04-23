@@ -31,7 +31,6 @@ export default function Index() {
             const { data } = await axios.get(route('calendar.fetch'), {
                 params: parameters,
             });
-            console.log('Event data form fetch ',data)
             const eventsArray = data.items.map((item) => ({
                 ...item, // keeps all original keys including start_time and end_time
                 color: item.type === 'meeting' ? '#FFD93D' : item.type === 'call' ? '#4ECDC4' : '#ccc',

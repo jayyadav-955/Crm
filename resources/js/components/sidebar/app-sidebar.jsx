@@ -96,7 +96,7 @@ export function AppSidebar() {
                 {
                     title: 'Outstanding Accounts',
                     href: route('payment.pending'),
-                    permission: hasAnyPermission(['approve-payment']),
+                    permission: hasAnyPermission(['create-payment', 'approve-payment']),
                 },
                 {
                     title: 'Transactions',

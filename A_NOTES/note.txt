@@ -5,6 +5,9 @@ if user is manager then can see companies of his own reportee only
 so dont give 'sales manager' permission to list-company-others, manage it by checking manager of which users
 
 once payment form is created , it cant be edited if there any change you have to delete it;
+
+sales manager can see target assigned by him only // 
+if user have permission 'list-target-others' then only see targets assigned by others //only management will have this permission
 --------------------------------------------------------------------------
 
 after conversion save flag company as converted
@@ -39,3 +42,20 @@ PENDING :
 2. Dashboard
 3. Reports
 4. Customer Update (on Email/ Whatsapp)
+
+https://stackoverflow.com/questions/42729130/visual-studio-code-how-to-switch-from-powershell-exe-to-cmd-exe#:~:text=Select%20Default%20Profile.
+
+for few months give option of old/new sale in payment form
+
+--------------------
+
+CREATE USER 'crm'@'localhost' IDENTIFIED BY 'tY5gHkwUi';
+mysql -u crm -ptY5gHkwUi
+
+mysql -u webapp -pNcbd9uqetPkZcbgn-*
+
+ssh -L 3307:127.0.0.1:3306 root@82.180.145.245
+mZiDzndNMw83tpMd
+------------------\\
+
+user, sales , manager admin accounts

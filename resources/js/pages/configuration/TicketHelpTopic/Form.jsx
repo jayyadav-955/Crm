@@ -11,7 +11,6 @@ import SelectInput from '@/components/SelectInput';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export default function HelpTopicForm({ tickethelptopic }) {
-    // console.log(tickethelptopic)
 
     const { data, setData, post, processing, errors } = useForm({
         id: tickethelptopic?.id || '',

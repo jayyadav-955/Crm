@@ -61,7 +61,7 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
                         onChange={(e) => setData('title', e.target.value)}
                     />
                     <div className="grid grid-cols-2 gap-2">
-                        <SelectInput
+                        {can('assign-lead') && <SelectInput
                             label="Agent"
                             placeholder="Select Agent"
                             options={agents}
@@ -69,8 +69,7 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
                             value={data.agent_id.toString()}
                             error={errors.agent_id}
                             onValueChange={(value) => setData('agent_id', value)}
-                            disabled={!can('assign-lead')}
-                        />
+                        />}
 
                         <div>
                             <SearchSelect

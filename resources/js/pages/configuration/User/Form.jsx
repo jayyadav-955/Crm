@@ -9,12 +9,13 @@ import { tnumber } from '@/lib/utils';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import SelectInput from '@/components/SelectInput';
+import MultiSelectInput from '@/components/MultiSelectInput';
 
-export default function UserForm({ user, users, teams }) {
-    
+export default function UserForm({ user, users, teams, roles }) {
     const { data, setData, post, put, processing, errors } = useForm({
         name: user?.name || '',
         team_id: user?.team_id || '',
+        role_ids: user?.role_ids || [],
         manager_id: user?.manager_id || '',
         email: user?.email || '',
         phone: user?.phone || '',
@@ -62,7 +63,7 @@ export default function UserForm({ user, users, teams }) {
                             conditions={conditions.name}
                             onChange={(e) => setData('name', e.target.value)}
                         />
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-3 gap-3">
                             <SelectInput
                                 label="Team"
                                 placeholder="Select Team"
@@ -71,6 +72,16 @@ export default function UserForm({ user, users, teams }) {
                                 value={data.team_id.toString()}
                                 error={errors.team_id}
                                 onValueChange={(value) => setData('team_id', value)}
+                            />
+                            <MultiSelectInput
+                                label="Roles"
+                                keys={{ valuekey: 'id', titlekey: 'name' }}
+                                placeholder="Select Role/s"
+                                options={roles}
+                                values={data.role_ids?.filter((id) => !roles.includes(id))}
+                                error={errors.role_ids}
+                                setdata={(values) => setData((prevData) => ({ ...prevData, role_ids: values }))}
+                                required
                             />
                             <SelectInput
                                 label="Manager"
@@ -81,6 +92,8 @@ export default function UserForm({ user, users, teams }) {
                                 error={errors.manager_id}
                                 onValueChange={(value) => setData('manager_id', value)}
                             />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
                             <TextInput
                                 type="email"
                                 label="Email"

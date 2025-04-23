@@ -167,7 +167,7 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
                 </DialogFooter>
             </Modal>
 
-            <div className="w-full lg:w-3/4">
+            <div className="w-full lg:w-3/4 bg-white p-2 rounded-lg">
                 {/* Stepper Navigation */}
                 <div className="flex items-center border-b pb-4 gap-2 mb-4">
                     <Button onClick={() => setStep(1)} variant={step === 1 ? 'default' : 'outline'}>

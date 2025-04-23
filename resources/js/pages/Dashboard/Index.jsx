@@ -52,15 +52,6 @@ export default function Dashboard({
     targetAchievement,
     todaysEvents,
 }) {
-    const formattedData = {
-        total: formatTarget(targetAchievement.total),
-        data: targetAchievement.data.map((item) => ({
-            ...item,
-            value: formatTarget(item.value),
-        })),
-    };
-    console.log(JSON.stringify(weeklyRevenueSummary));
-
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
 
@@ -608,39 +599,6 @@ export default function Dashboard({
                             </div>
                         </div>
                     </Card>
-                    {/* <Card>
-                        <div className="p-4">
-                            <div className="mb-4 border-l-4 border-green-500 pl-3">
-                                <h2 className="text-lg font-semibold">Upcoming Transcations</h2>
-                            </div>
-
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full text-left text-sm">
-                                    <thead>
-                                        <tr className="border-b text-gray-500">
-                                            <th className="px-4 py-2">Company</th>
-                                            <th className="px-4 py-2">Due Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {todayEvents.map((client, idx) => (
-                                            <tr key={idx} className="border-b hover:bg-gray-50">
-                                                <td className="px-4 py-3 font-medium text-gray-800">
-                                                    <span>{client.title}</span>
-                                                </td>
-                                                <td className="px-4 py-3 text-gray-600">
-                                                    <span>{client.type}</span>
-                                                    <p className="text-sm text-green-800">
-                                                        <span>20,000</span>
-                                                    </p>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </Card> */}
 
                     <div className="rounded-xl bg-white p-4 shadow-md">
                         <h2 className="mb-2 text-lg font-semibold">Today's Events</h2>

@@ -53,8 +53,7 @@ function formatTo12Hour(timeStr) {
 }
 
 
-export default function Index({ company_count, sales, hotLeads, todaysTasks, topClients, categorySummary, weeklyRevenueSummary, monthlyRevenueSummary, todaysEvents,pendingTranscations }) {
-    console.log(pendingTranscations)
+export default function Index({ company_count, sales, todaysTasks, topClients, categorySummary, todaysEvents,pendingTranscations }) {
 
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');

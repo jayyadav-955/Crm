@@ -295,7 +295,7 @@ class OrderController extends Controller implements HasMiddleware
             }
 
             $hasManager = $request->user()->manager_id !== null;
-dd($request->payment_date);
+
             $order = Order::create([
                 'company_id' => $company->id,
                 'category_id' => $request->category_id,
@@ -306,7 +306,12 @@ dd($request->payment_date);
                 'manager_status' => $hasManager ? 'pending' : null,
                 'accounts_status' => 'pending',
                 'remark' => $request->remark,
-                'due_date' => $request->payment_type != 'prepaid' ? $request->payment_date?->addDays($company->credit_days) : null
+                'due_date' => $request->payment_type != 'prepaid'
+                    ? Carbon::parse($request->payment_date)?->addDays($company->credit_days)
+                    : null,
+                'is_new' => !Order::where('company_id', $company->id)
+                    ->where('category_id', $request->category_id)
+                    ->exists() ? true : false,
             ]);
 
             $orderId = $order->id;

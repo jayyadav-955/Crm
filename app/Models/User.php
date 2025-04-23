@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Builder;
 
 class User extends Authenticatable
 {
@@ -45,6 +46,15 @@ class User extends Authenticatable
         'ot_uuid',
         'remember_token',
     ];
+
+    public function scopeUserSearch(Builder $query, $term)
+    {
+        return $query->where(function ($query) use ($term) {
+            $query->orWhere('name', 'like', '%' . $term . '%')
+                ->orWhere('email', 'like', '%' . $term . '%')
+                ->orWhere('phone_no', 'like', '%' . $term . '%');
+        });
+    }
 
     public function team()
     {

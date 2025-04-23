@@ -251,7 +251,6 @@ const NewIndex = (props) => {
                                                             <Trash2Icon
                                                                 onClick={() => {
                                                                     deleteTask(item.id);
-                                                                    console.log('deleting task ', item.id);
                                                                 }}
                                                             />
                                                         </button>
@@ -281,12 +280,7 @@ const NewIndex = (props) => {
                                                             keys={{ valuekey: 'value', titlekey: 'label' }}
                                                             value={item.status}
                                                             onValueChange={(value) => {
-                                                                console.log(value);
-                                                                console.log(item);
-                                                                // Update status logic here
                                                                 handleSelect(item, value);
-                                                                // e.g. update item in list or call backend
-                                                                // setActiveStatusEditId(null); // Close dropdown
                                                             }}
                                                         />
                                                     )}

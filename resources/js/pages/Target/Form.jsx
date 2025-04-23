@@ -11,7 +11,6 @@ import { DialogClose } from '@radix-ui/react-dialog';
 import { useContext } from 'react';
 
 const TargetForm = ({ target }) => {
-    // console.log(target);
     const { can } = useRolePermissions();
 
     const hdata = usePage().props;

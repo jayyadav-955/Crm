@@ -10,7 +10,7 @@ import SearchSelect from '@/components/SearchSelect';
 
 const TicketForm = ({ ticket = null, agents, categories, helptopics, ticketsources }) => {
     const { can } = useRolePermissions();
-console.log(ticket)
+    
     const { data, setData, post, put, processing, errors } = useForm({
         subject: '',
         lead_id: ticket?.lead_id || '',

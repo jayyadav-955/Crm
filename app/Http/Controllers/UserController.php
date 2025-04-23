@@ -27,7 +27,7 @@ class UserController extends Controller
 
         $users = QueryBuilder::for(User::class)
             ->allowedFilters([
-                AllowedFilter::partial('search', 'name'),
+                AllowedFilter::scope('search', 'user_search'),
                 AllowedFilter::exact('team', 'team_id'),
                 AllowedFilter::exact('role', 'roles.id'),
             ])->with(['team:id,name', 'roles:id,name', 'manager:id,name']);
@@ -37,7 +37,7 @@ class UserController extends Controller
 
     public function index()
     {
-        $roles = NewRole::get();
+        $roles = NewRole::select('id', 'name')->get();
         $teams = Team::select('id', 'name')->get();
         return Inertia::render('configuration/User/Index', compact('teams', 'roles'));
     }
@@ -46,7 +46,8 @@ class UserController extends Controller
     {
         $teams = Team::select('id', 'name')->get();
         $users = User::select('id', 'name')->get();
-        return Inertia::render('configuration/User/Form', compact('teams', 'users'));
+        $roles = NewRole::select('id', 'name')->get();
+        return Inertia::render('configuration/User/Form', compact('teams', 'roles', 'users'));
     }
 
     /**
@@ -56,6 +57,8 @@ class UserController extends Controller
     {
         $request->validate([
             'team_id' => 'required|exists:teams,id',
+            'role_ids' => 'required|array',
+            'role_ids.*' => 'exists:roles,id',
             'manager_id' => 'nullable|exists:users,id',
             'name' => 'required|max:100',
             'email' => 'required|email|unique:users',
@@ -65,7 +68,7 @@ class UserController extends Controller
         ]);
 
         try {
-            User::create([
+            $user = User::create([
                 'team_id' => $request->team_id,
                 'manager_id' => $request->manager_id === 0 ? null : $request->manager_id,
                 'name' => $request->name,
@@ -74,6 +77,9 @@ class UserController extends Controller
                 'status' => $request->status,
                 'password' => Hash::make($request->password),
             ]);
+
+            $user->syncRoles($request->role_ids);
+
             return ResponseService::successRedirectResponse('users.index', null, 'userStore');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
@@ -84,7 +90,19 @@ class UserController extends Controller
     {
         $teams = Team::select('id', 'name')->get();
         $users = User::select('id', 'name')->whereNot('id', $user->id)->get(); //for manager selection
-        return Inertia::render('configuration/User/Form', compact('teams', 'user', 'users'));
+        $roles = NewRole::select('id', 'name')->get();
+
+        $user=[
+            'name' => $user->name,
+            'team_id' => $user->team_id,
+            'role_ids'=> $user->roles->pluck('id')->toArray(),
+            'manager_id' => $user->manager_id,
+            'email' => $user->email,
+            'phone_no' => $user->phone_no,
+            'status' => $user->status
+        ];
+        
+        return Inertia::render('configuration/User/Form', compact('teams', 'roles', 'user', 'users'));
     }
 
     /**
@@ -94,6 +112,8 @@ class UserController extends Controller
     {
         $request->validate([
             'team_id' => 'required|exists:teams,id',
+            'role_ids' => 'required|array',
+            'role_ids.*' => 'exists:roles,id',
             'manager_id' => 'nullable|exists:users,id',
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email,' . $user->id,
@@ -115,6 +135,8 @@ class UserController extends Controller
                     ? Hash::make($request->password)
                     : $user->password,
             ]);
+
+            $user->syncRoles($request->role_ids);
 
             return ResponseService::successRedirectResponse('users.index', null, 'userUpdate');
         } catch (\Throwable $e) {
