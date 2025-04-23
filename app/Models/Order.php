@@ -26,6 +26,7 @@ class Order extends Model
         'accounts_app_rej_by',
         'remark',
         'manager_remark',
+        'due_date',
         'is_new'
     ];
 

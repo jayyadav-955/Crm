@@ -42,7 +42,8 @@ export default function Show({ order }) {
                             { label: "Platform", value: order.platform_url?.link },
                             { label: "Username", value: order.username },
                             { label: "Created By", value: order.created_by?.name },
-                            { label: "Date", value: new Date(order.created_at).toLocaleString() }
+                            { label: "Date", value: new Date(order.created_at).toLocaleString() },
+                            { label: "Sale Type", value: order.is_new ? 'New' : 'Renewal (Old)' },
                         ].map((item, index) => (
                             <div key={index}>
                                 <h4 className="font-medium">{item.label}</h4>
