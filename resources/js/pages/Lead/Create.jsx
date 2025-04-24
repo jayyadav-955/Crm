@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 
 export default function CreateForm({ pipeline, lead, agents, leadsources, categories,latestCompanies }) {
 
+    console.log(latestCompanies)
     const { user } = usePage().props?.auth
 
     const { can } = useRolePermissions()
