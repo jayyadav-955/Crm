@@ -10,7 +10,7 @@ import SearchSelect from '@/components/SearchSelect';
 import MultiSelectInput from '@/components/MultiSelectInput';
 import { useEffect } from 'react';
 
-export default function CreateForm({ pipeline, lead, agents, leadsources, categories,latestCompanies }) {
+export default function CreateForm({ pipeline, lead, agents, leadsources, categories, latestCompanies }) {
 
     console.log(latestCompanies)
     const { user } = usePage().props?.auth
@@ -48,7 +48,6 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
         <AppLayout
             headData={{
                 title: `${pipeline?.title} Leads`,
-                button: <Button className={headbuttonclass} type="submit" form="leadForm" disabled={processing}>Save</Button>,
             }}
         >
             <Head title="Create Lead" />
@@ -113,6 +112,10 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
                         conditions={conditions.description}
                         onChange={(e) => setData('description', e.target.value)}
                     />
+
+                    <div className='flex justify-end'>
+                        <Button type="submit" form="leadForm" disabled={processing}>Save</Button>
+                    </div>
                 </form>
             </div>
         </AppLayout>
