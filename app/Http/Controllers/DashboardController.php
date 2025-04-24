@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Request;
 
 class DashboardController extends Controller
 {
@@ -55,13 +56,25 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
+        $from = request()->header('X-From-Date') ?? now()->startOfMonth()->toDateString();
+        $to = request()->header('X-To-Date') ?? now()->toDateString();
+
+        $dateRange = [
+            'from' => $from,
+            'to' => $to
+        ];
+
         $company_count = $this->getCompanyCount($user);
-        $orderStats = $this->getOrderStats($user);
-        $paymentSums = $this->getPaymentSums($user);
+        $orderStats = $this->getOrderStats($user, $dateRange);
+        $paymentSums = $this->getPaymentSums($user, $dateRange);
+
+        $taxAmount = $this->getTaxAmount($user, $dateRange);
 
         if ($user->team_id != config('services.ids.teams.sales') && $user->team_id != config('services.ids.teams.it')) {
 
             return Inertia::render('Dashboard/Accounts', [
+                'dateRange' => $dateRange,
+
                 'company_count' => [
                     'total' => array_sum($company_count),
                     'admin' => $company_count['Admin'] ?? 0,
@@ -81,7 +94,7 @@ class DashboardController extends Controller
                     'outstanding_payment' => $paymentSums['outstanding'],
                     'received_payment' => $paymentSums['received'],
 
-                    'tax_amount' => $this->getTaxAmount($user)
+                    'tax_amount' => $taxAmount
                 ],
                 'hotLeads' => $this->hotLeads($user),
                 'todaysTasks' => $this->todaysTasks($user),
@@ -101,6 +114,8 @@ class DashboardController extends Controller
         }
 
         return Inertia::render('Dashboard/Index', [
+            'dateRange' => $dateRange,
+
             'company_count' => [
                 'total' => array_sum($company_count),
                 'admin' => $company_count['Admin'] ?? 0,
@@ -111,6 +126,9 @@ class DashboardController extends Controller
                 'total_orders' => array_sum(array_column($orderStats, 'count')),
                 'total_amount' => array_sum(array_column($orderStats, 'amount')),
 
+                'new_sale' => array_sum(array_column($orderStats, 'new_sale')),
+                'renewal' => array_sum(array_column($orderStats, 'renewal')),
+
                 'pending_count' => $orderStats['pending']['count'] ?? 0,
                 'pending_amount' => $orderStats['pending']['amount'] ?? 0,
 
@@ -120,7 +138,7 @@ class DashboardController extends Controller
                 'outstanding_payment' => $paymentSums['outstanding'],
                 'received_payment' => $paymentSums['received'],
 
-                'tax_amount' => $this->getTaxAmount($user)
+                'tax_amount' => $this->getTaxAmount($user, $dateRange)
             ],
             'hotLeads' => $this->hotLeads($user),
             'todaysTasks' => $this->todaysTasks($user),
@@ -169,7 +187,7 @@ class DashboardController extends Controller
         return Event::whereDate('date', Carbon::today())->where('user_id', $user->id)->get(['title', 'start_time', 'end_time', 'type']);
     }
 
-    protected function getOrderStats($user)
+    protected function getOrderStats($user, $dateRange)
     {
         $query = Order::query();
 
@@ -179,10 +197,20 @@ class DashboardController extends Controller
             });
         }
 
+        $query->when($dateRange['from'], function ($q) use ($dateRange) {
+            $q->whereDate('created_at', '>=', $dateRange['from']);
+        });
+
+        $query->when($dateRange['to'], function ($q) use ($dateRange) {
+            $q->whereDate('created_at', '<=', $dateRange['to']);
+        });
+
         return $query->select(
             'accounts_status',
             DB::raw('COUNT(*) as count'),
-            DB::raw('SUM(total_amount) as amount')
+            DB::raw('SUM(total_amount) as amount'),
+            DB::raw("SUM(CASE WHEN is_new = 1 THEN total_amount ELSE 0 END) as new_sale"),
+            DB::raw("SUM(CASE WHEN is_new = 0 THEN total_amount ELSE 0 END) as renewal")
         )
             ->groupBy('accounts_status')
             ->get()
@@ -191,6 +219,8 @@ class DashboardController extends Controller
                     $item->accounts_status => [
                         'count' => (int) $item->count,
                         'amount' => (float) $item->amount,
+                        'new_sale' => (float) $item->new_sale,
+                        'renewal' => (float) $item->renewal
                     ]
                 ];
             })->toArray();
@@ -355,7 +385,7 @@ class DashboardController extends Controller
         ];
     }
 
-    protected function getPaymentSums($user)
+    protected function getPaymentSums($user, $dateRange)
     {
         $query = Order::where('accounts_status', 'approved');
 
@@ -364,6 +394,14 @@ class DashboardController extends Controller
                 $q->where('account_manager', $user->id);
             });
         }
+
+        $query->when($dateRange['from'], function ($q) use ($dateRange) {
+            $q->whereDate('created_at', '>=', $dateRange['from']);
+        });
+
+        $query->when($dateRange['to'], function ($q) use ($dateRange) {
+            $q->whereDate('created_at', '<=', $dateRange['to']);
+        });
 
         $data = $query->selectRaw('SUM(amount_pending) as total_pending, SUM(total_amount) as total_amount')->first();
 
@@ -433,9 +471,9 @@ class DashboardController extends Controller
             ->get(['title', 'start_time', 'end_time', 'status']);
     }
 
-    protected function getTaxAmount($user)
+    protected function getTaxAmount($user, $dateRange)
     {
-        return OrderItems::whereHas('order', function ($query) use ($user) {
+        return OrderItems::whereHas('order', function ($query) use ($user, $dateRange) {
             $query->where('accounts_status', 'approved');
 
             if ($user->team_id == config('services.ids.teams.sales')) {
@@ -443,6 +481,14 @@ class DashboardController extends Controller
                     $q->where('account_manager', $user->id);
                 });
             }
+
+            $query->when($dateRange['from'], function ($q) use ($dateRange) {
+                $q->whereDate('created_at', '>=', $dateRange['from']);
+            });
+
+            $query->when($dateRange['to'], function ($q) use ($dateRange) {
+                $q->whereDate('created_at', '<=', $dateRange['to']);
+            });
         })
             ->where('tax_percent', '!=', 0)
             ->selectRaw('SUM((total_amount * tax_percent) / 100) as tax_total')

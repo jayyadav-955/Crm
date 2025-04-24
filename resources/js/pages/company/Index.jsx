@@ -41,7 +41,7 @@ export default function Index({ business_types }) {
                 ]}
 
                 rows={[
-                    { accessorKey: "Name", cell: (company) => <Link href={route('company.show', company.id)}>{company.company_name}</Link> },
+                    { accessorKey: "Name", cell: (company) => <Link href={route('company.show', company.id)} className='underline decoration-primary'>{company.company_name}</Link> },
                     // { accessorKey: "Business Type", cell: (company) => company.business_type?.title },
                     { accessorKey: "Email", cell: (company) => company.email },
                     { accessorKey: "Phone", cell: (company) => company.phone },

@@ -10,7 +10,9 @@ export function AppSidebarHeader({ title, button }) {
     const [showDropdown, setShowDropdown] = useState(false);
 
     const [showPendingDropdown, setPendingDropdown] = useState(false);
-    const dropdownRef = useRef(null);
+
+    const dropdownNotificationRef = useRef(null);
+    const dropdownPaymentRef = useRef(null);
 
     const [openselect, setOpenselect] = useState(false);
     const [query, setQuery] = useState('');
@@ -35,9 +37,11 @@ export function AppSidebarHeader({ title, button }) {
     // Close dropdown on outside click
     useEffect(() => {
         const handleClickOutside = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-                setShowDropdown(false);
+            if (dropdownPaymentRef.current && !dropdownPaymentRef.current.contains(e.target)) {
                 setPendingDropdown(false);
+            }
+            if (dropdownNotificationRef.current && !dropdownNotificationRef.current.contains(e.target)) {
+                setShowDropdown(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -59,14 +63,12 @@ export function AppSidebarHeader({ title, button }) {
             </div>
             <div className="flex gap-4 items-center">
                 {pending_approval &&
-                    <div className="relative" ref={dropdownRef}>
+                    <div className="relative" ref={dropdownPaymentRef}>
                         <div
                             className="cursor-pointer"
                             onClick={() => setPendingDropdown((prev) => !prev)}
                         >
-                            <CreditCardIcon
-                                className={`h-5 w-5 text-gray-500 ${pending_approval.length ? 'animate-[ring_0.7s_ease-in-out_infinite]' : ''}`}
-                            />
+                            <CreditCardIcon className="h-5 w-5 text-gray-500" />
                             <span className="absolute -top-1.5 -right-1 bg-red-500 text-white text-[10px] font-bold px-1 py-0.3 rounded-full">
                                 {pending_approval.length}
                             </span>
@@ -100,7 +102,7 @@ export function AppSidebarHeader({ title, button }) {
                         </div>
                     </div>}
 
-                <div className="relative" ref={dropdownRef}>
+                <div className="relative" ref={dropdownNotificationRef}>
                     <div
                         className="cursor-pointer"
                         onClick={() => setShowDropdown((prev) => !prev)}

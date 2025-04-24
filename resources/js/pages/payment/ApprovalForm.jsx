@@ -73,7 +73,7 @@ export default function ApprovalForm({ pdata }) {
                     type="file"
                     label="Invoice"
                     value={data.invoice}
-                    error={errors.invoice}
+                    error={errors.invoice_file}
                     onChange={(e) => handleFileChange(e)}
                     accept="application/pdf, image/png, image/jpg, image/jpeg"
                     disabled={data.accounts_status !== 'approved'}

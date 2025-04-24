@@ -16,6 +16,7 @@ class Transaction extends Model implements HasMedia
         'transaction_type',
         'transaction_id',
         'remark',
+        'is_verified',
         'payment_date'
     ];
 

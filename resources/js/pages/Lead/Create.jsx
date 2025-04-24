@@ -10,7 +10,7 @@ import SearchSelect from '@/components/SearchSelect';
 import MultiSelectInput from '@/components/MultiSelectInput';
 import { useEffect } from 'react';
 
-export default function CreateForm({ pipeline, lead, agents, leadsources, categories,latestCompanies }) {
+export default function CreateForm({ pipeline, lead, agents, leadsources, categories }) {
 
     const { user } = usePage().props?.auth
 
@@ -46,8 +46,7 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
     return (
         <AppLayout
             headData={{
-                title: `${pipeline?.title} Leads`,
-                button: <Button className={headbuttonclass} type="submit" form="leadForm" disabled={processing}>Save</Button>,
+                title: `${pipeline?.title} Leads`
             }}
         >
             <Head title="Create Lead" />
@@ -77,7 +76,7 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
                                 path={route('company.search')}
                                 keys={{ valuekey: 'id', titlekey: 'company_name' }}
                                 datavalue={data.company_id}
-                                selectedData={latestCompanies}
+                                // selectedData={leadFormdata?.lead_customer}
                                 setdata={(value) => setData(prevData => ({ ...prevData, company_id: value }))}
                             />
                             <a href={route('company.create')} target='_blank' className="mt-0.5 text-xs font-bold ms-2 text-primary">Add New Company</a>
@@ -112,6 +111,9 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
                         conditions={conditions.description}
                         onChange={(e) => setData('description', e.target.value)}
                     />
+                    <div className='flex justify-end'>
+                        <Button type="submit" form="leadForm" disabled={processing}>Save</Button>
+                    </div>
                 </form>
             </div>
         </AppLayout>

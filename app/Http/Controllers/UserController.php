@@ -93,6 +93,7 @@ class UserController extends Controller
         $roles = NewRole::select('id', 'name')->get();
 
         $user=[
+            'id' => $user->id,
             'name' => $user->name,
             'team_id' => $user->team_id,
             'role_ids'=> $user->roles->pluck('id')->toArray(),

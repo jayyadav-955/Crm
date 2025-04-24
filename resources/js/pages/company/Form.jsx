@@ -121,7 +121,6 @@ const CompanyForm = ({ company, businesstypes }) => {
         <AppLayout
             headData={{
                 title: company ? "Edit Company" : "Create Company",
-                button: <Button className={headbuttonclass} type="submit" form="companyForm" disabled={processing}>Save</Button>,
             }}
         >
             <Head title="Create Company" />
@@ -272,10 +271,13 @@ const CompanyForm = ({ company, businesstypes }) => {
                             </>
                         }
                     </div>
+
+                    <div className="flex justify-end">
+                        <Button type="submit" form="companyForm" disabled={processing}>Save</Button>
+                    </div>
                 </form>
             </div>
         </AppLayout>
-
     );
 };
 

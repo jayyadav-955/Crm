@@ -25,7 +25,7 @@ export default function Index() {
                 columns={['Company Name', 'Service', 'Platform', 'Approval Status', 'Payment Type', 'Total Amount', 'Amount Pending', 'Payment Status','Created At']}
 
                 rows={[
-                    { accessorKey: "Company Name", cell: (order) => <Link href={route('payment.show', order.id)}>{order.company.company_name}</Link> },
+                    { accessorKey: "Company Name", cell: (order) => <Link href={route('payment.show', order.id)} className='underline decoration-primary'>{order.company.company_name}</Link> },
                     { accessorKey: "Service", cell: (order) => order.service.title },
                     { accessorKey: "Platform", cell: (order) => order.platform_url.link },
                     {

@@ -1,13 +1,14 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { useInitials } from '@/hooks/use-initials';
 import { currencyfy, getStatusMeta } from '@/lib/utils';
 import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
+import DateInput from '@/components/DateInput';
 
 const chartConfig = {
     SMS: {
@@ -41,6 +42,7 @@ const formatTarget = (num) => {
 };
 
 export default function Dashboard({
+    dateRange,
     company_count,
     sales,
     hotLeads,
@@ -71,8 +73,42 @@ export default function Dashboard({
     }));
     // this is the summary of the product categories
 
+    const [date, setDate] = useState({
+        from: dateRange?.from,
+        to: dateRange?.to
+    })
+
+    useEffect(() => {
+        if (date.from || date.to) {
+            router.reload({
+                // only: ['sales'],
+                headers: {
+                    'X-From-Date': date.from,
+                    'X-To-Date': date.to
+                },
+                preserveScroll: true,
+                preserveState: true
+            });
+        }
+    }, [date])
+
     return (
-        <AppLayout headData={{ title: 'Dashboard' }}>
+        <AppLayout headData={{
+            title: 'Dashboard', button: <div className="flex gap-2">
+                <DateInput
+                    placeholder='From'
+                    value={date.from}
+                    onChange={(e) => setDate({ ...date, from: e.target.value })}
+                    className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                />
+                <DateInput
+                    placeholder='To'
+                    value={date.to}
+                    onChange={(e) => setDate({ ...date, to: e.target.value })}
+                    className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                />
+            </div>
+        }}>
             <Head title="Dashboard" />
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
                 <div className="space-y-2 xl:col-span-3">
@@ -191,6 +227,14 @@ export default function Dashboard({
                                     <div className="flex items-center justify-between">
                                         <span>Total Amount</span>
                                         <span className="font-semibold text-green-600">{currencyfy(sales.approved_amount)}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>New Sale</span>
+                                        <span className="font-semibold text-green-600">{currencyfy(sales.new_sale)}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>Renewal</span>
+                                        <span className="font-semibold text-green-600">{currencyfy(sales.renewal)}</span>
                                     </div>
                                 </div>
 

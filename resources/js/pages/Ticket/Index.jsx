@@ -29,7 +29,7 @@ export default function Index({ pipeline }) {
                 columns={['Ticket No.', 'Helptopic','Company Name', 'Company Phone', 'Agent', 'Stage']}
 
                 rows={[
-                    { accessorKey: "Ticket No.", cell: (ticket) => <Link href={route('ticket.show', ticket.id)}>{ticket.ticketno}</Link> },
+                    { accessorKey: "Ticket No.", cell: (ticket) => <Link href={route('ticket.show', ticket.id)} className='underline decoration-primary'>{ticket.ticketno}</Link> },
                     { accessorKey: "Subject", cell: (ticket) => <Link href={route('ticket.show', ticket.id)}>{ticket.subject}</Link> },
                     { accessorKey: "Helptopic", cell: (ticket) => ticket.helptopic.title },
                     { accessorKey: "Company Name", cell: (ticket) => ticket.company.company_name },

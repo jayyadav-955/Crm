@@ -83,7 +83,7 @@ const successMessages = {
     ticketUpdate: 'Ticket Source updated successfully!',
     ticketDelete: 'Ticket Source deleted successfully!',
 
-    paymentStore: 'Credit requested successfully!',
+    paymentStore: 'Credit added successfully!',
 };
 
 export default successMessages;

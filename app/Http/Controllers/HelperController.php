@@ -32,13 +32,17 @@ class HelperController extends Controller
         $query = $request->input('query');
 
         if ($query) {
-            $customers = Company::accessFiltered()->where('company_name', 'like', '%' . $query . '%')
-                ->orWhere('email', 'like', '%' . $query . '%')
-                ->orWhere('a_email', 'like', '%' . $query . '%')
-                ->orWhere('phone', 'like', '%' . $query . '%')
-                ->orWhere('a_phone', 'like', '%' . $query . '%')
+            $customers = Company::accessFiltered()
+                ->where(function ($q) use ($query) {
+                    $q->where('company_name', 'like', '%' . $query . '%')
+                        ->orWhere('email', 'like', '%' . $query . '%')
+                        ->orWhere('a_email', 'like', '%' . $query . '%')
+                        ->orWhere('phone', 'like', '%' . $query . '%')
+                        ->orWhere('a_phone', 'like', '%' . $query . '%');
+                })
                 ->select('id', 'company_name', 'email', 'a_email', 'phone', 'a_phone')
                 ->get();
+
             return response()->json($customers);
         }
     }
@@ -46,14 +50,19 @@ class HelperController extends Controller
     public function globalSearch(Request $request)
     {
         $query = $request->input('query');
+
         if ($query) {
-            $company = Company::accessFiltered()->where('company_name', 'like', '%' . $query . '%')
-                ->orWhere('email', 'like', '%' . $query . '%')
-                ->orWhere('a_email', 'like', '%' . $query . '%')
-                ->orWhere('phone', 'like', '%' . $query . '%')
-                ->orWhere('a_phone', 'like', '%' . $query . '%')
+            $company = Company::accessFiltered()
+                ->where(function ($q) use ($query) {
+                    $q->where('company_name', 'like', '%' . $query . '%')
+                        ->orWhere('email', 'like', '%' . $query . '%')
+                        ->orWhere('a_email', 'like', '%' . $query . '%')
+                        ->orWhere('phone', 'like', '%' . $query . '%')
+                        ->orWhere('a_phone', 'like', '%' . $query . '%');
+                })
                 ->select('id', 'company_name', 'email', 'a_email', 'phone', 'a_phone')
                 ->get();
+
             return response()->json($company);
         }
     }

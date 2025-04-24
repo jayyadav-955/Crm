@@ -36,7 +36,7 @@ export default function Index({ pipeline }) {
                 columns={['Title', 'Company Name', 'Company Phone', 'Agent', 'Stage']}
 
                 rows={[
-                    { accessorKey: "Title", cell: (lead) => <Link href={route('lead.show', lead.id)}>{lead.title}</Link> },
+                    { accessorKey: "Title", cell: (lead) => <Link href={route('lead.show', lead.id)} className='underline decoration-primary'>{lead.title}</Link> },
                     { accessorKey: "Company Name", cell: (lead) => lead.company.company_name },
                     { accessorKey: "Company Phone", cell: (lead) => lead.company.phone },
                     { accessorKey: "Agent", cell: (lead) => lead.agent?.name },

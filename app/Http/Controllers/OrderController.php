@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -23,7 +24,8 @@ class OrderController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:list-payment|approve-payment', only: ['show']),
+            new Middleware('permission:list-payment|approve-payment', only: ['show', 'verifyTransaction']),
+            new Middleware('permission:create-payment|approve-payment', only: ['addpayment']),
         ];
     }
 
@@ -94,11 +96,19 @@ class OrderController extends Controller implements HasMiddleware
                 AllowedFilter::scope('search', 'company.company_search'),
             ]))->select('company_id', DB::raw('SUM(amount_pending) as total_pending'))
             ->groupBy('company_id')
+            ->where('accounts_status', 'approved')
             ->havingRaw('SUM(amount_pending) > 0')
             ->with([
                 'company:id,account_manager,company_name',
                 'company.accountManager:id,name'
             ]);
+
+        $user = Auth::user();
+
+        if ($user->team_id == config('services.ids.teams.sales')) {
+            $accessibleCompanyIds = Company::accessFiltered()->pluck('id');
+            $pendingTotals->whereIn('company_id', $accessibleCompanyIds);
+        }
 
         return response()->json(paginateResponse($pendingTotals, $perPage));
     }
@@ -117,7 +127,13 @@ class OrderController extends Controller implements HasMiddleware
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search'),
                 AllowedFilter::scope('company_search', 'payments.company.company_search'),
-
+                AllowedFilter::callback('is_verified', function ($query, $value) {
+                    if ($value == 1) {
+                        $query->where('is_verified', true);
+                    } elseif ($value == 2) {
+                        $query->where('is_verified', false);
+                    }
+                }),
                 AllowedFilter::callback('from', function ($query, $value) {
                     $query->where('payment_date', '>=', Carbon::parse($value));
                 }),
@@ -129,7 +145,7 @@ class OrderController extends Controller implements HasMiddleware
                 'payments:id,company_id',
                 'payments.company:id,company_name',
                 'bank:id,bank_name',
-            ])->orderByDesc('payment_date');;
+            ])->latest();
 
         return response()->json(paginateResponse($transactions, $perPage));
     }
@@ -138,72 +154,6 @@ class OrderController extends Controller implements HasMiddleware
     {
         $banks = Bank::select('id', 'bank_name')->where('status', 1)->get();
         return Inertia::render('payment/Transactions', compact('banks'));
-    }
-
-    public function addpayment(Request $request)
-    {
-        $request->validate([
-            'company_id' => 'required|exists:companies,id',
-            'bank_id' => 'required|exists:banks,id',
-            'amount' => 'required|numeric|min:0',
-            'payment_method' => 'required|in:neft,imps,cheque,cash_deposit,upi,shedule_neft',
-            'transaction_id' => 'required|max:100',
-            'p_screenshot' => 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
-            'payment_date' => 'required|date|before_or_equal:today',
-            'remark' => 'required|max:255'
-        ]);
-
-        DB::beginTransaction();
-
-        try {
-            $remainingAmount = $request->amount;
-
-            // Create transaction
-            $transaction = Transaction::create([
-                'bank_id' => $request->bank_id,
-                'amount' => $request->amount,
-                'transaction_type' => $request->payment_method,
-                'transaction_id' => $request->transaction_id,
-                'payment_date' => $request->payment_date,
-                'remark' => $request->remark
-            ]);
-
-            // Store screenshot
-            if ($request->hasFile('p_screenshot')) {
-                $transaction->addMedia($request->file('p_screenshot'))
-                    ->toMediaCollection('p_screenshots');
-            }
-
-            // Get old orders with pending amount
-            $orders = Order::where('company_id', $request->company_id)
-                ->where('accounts_status', 'approved')
-                ->where('amount_pending', '>', 0)
-                ->orderBy('created_at') // oldest first
-                ->get();
-
-            $attachedOrders = [];
-
-            foreach ($orders as $order) {
-                if ($remainingAmount <= 0) {
-                    break;
-                }
-
-                $deductAmount = min($remainingAmount, $order->amount_pending);
-                $order->amount_pending -= $deductAmount;
-                $order->save();
-
-                $order->transactions()->attach([$transaction->id]);
-
-                $remainingAmount -= $deductAmount;
-                $attachedOrders[] = $order->id;
-            }
-
-            DB::commit();
-            return ResponseService::successResponse('paymentStore');
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            ResponseService::errorResponse($e);
-        }
     }
 
     public function create($company_id)
@@ -352,7 +302,8 @@ class OrderController extends Controller implements HasMiddleware
                     'amount' => $transactionAmount,
                     'transaction_type' => $request->payment_method,
                     'transaction_id' => $request->transaction_id,
-                    'payment_date' => $request->payment_date
+                    'payment_date' => $request->payment_date,
+                    'is_verified' => true
                 ]);
                 $order->transactions()->attach([$transaction->id]);
 
@@ -419,6 +370,104 @@ class OrderController extends Controller implements HasMiddleware
 
         $message = $request->accounts_status == "approved" ? "Payment form approved successfully!" : "Payment form rejected successfully!";
         return ResponseService::successResponse($message);
+    }
+
+    public function addpayment(Request $request)
+    {
+        $request->validate([
+            'company_id' => 'required|exists:companies,id',
+            'bank_id' => 'required|exists:banks,id',
+            'amount' => 'required|numeric|min:0',
+            'payment_method' => 'required|in:neft,imps,cheque,cash_deposit,upi,shedule_neft',
+            'transaction_id' => 'required|max:100',
+            'p_screenshot' => 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
+            'payment_date' => 'required|date|before_or_equal:today',
+            'remark' => 'required|max:255'
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $remainingAmount = $request->amount;
+
+            $user = Auth::user();
+
+            // Create transaction
+            $transaction = Transaction::create([
+                'bank_id' => $request->bank_id,
+                'amount' => $request->amount,
+                'transaction_type' => $request->payment_method,
+                'transaction_id' => $request->transaction_id,
+                'payment_date' => $request->payment_date,
+                'remark' => $request->remark,
+                'is_verified' => $user->team_id == config('services.ids.teams.accounts') ? true : false
+            ]);
+
+            // Store screenshot
+            if ($request->hasFile('p_screenshot')) {
+                $transaction->addMedia($request->file('p_screenshot'))
+                    ->toMediaCollection('p_screenshots');
+            }
+
+            // Get old orders with pending amount
+            $orders = Order::where('company_id', $request->company_id)
+                ->where('accounts_status', 'approved')
+                ->where('amount_pending', '>', 0)
+                ->orderBy('created_at') // oldest first
+                ->get();
+
+            $attachedOrders = [];
+
+            foreach ($orders as $order) {
+                if ($remainingAmount <= 0) {
+                    break;
+                }
+
+                $deductAmount = min($remainingAmount, $order->amount_pending);
+                $order->amount_pending -= $deductAmount;
+                $order->save();
+
+                $order->transactions()->attach([$transaction->id]);
+
+                $remainingAmount -= $deductAmount;
+                $attachedOrders[] = $order->id;
+            }
+
+            DB::commit();
+            return ResponseService::successResponse('paymentStore');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            ResponseService::errorResponse($e);
+        }
+    }
+
+    // this is for verifying payment (postpaid), added by sales team for accounts team
+    public function verifyTransaction(Request $request, Transaction $transaction)
+    {
+        // $request->validate([
+        //     'company_id' => 'required|exists:companies,id',
+        //     'bank_id' => 'required|exists:banks,id',
+        //     'amount' => 'required|numeric|min:0',
+        //     'payment_method' => 'required|in:neft,imps,cheque,cash_deposit,upi,shedule_neft',
+        //     'transaction_id' => 'required|max:100',
+        //     'p_screenshot' => 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
+        //     'payment_date' => 'required|date|before_or_equal:today',
+        //     'remark' => 'required|max:255',
+        //     'is_verified' => true
+        // ]);
+
+        try {
+
+            // $transaction->update($request->all());
+
+            $transaction->update([
+                'is_verified' => true
+            ]);
+
+            ResponseService::successResponse('Transaction Verified Successfully');
+        } catch (\Throwable $e) {
+            ResponseService::errorResponse($e);
+        }
     }
 
     /**

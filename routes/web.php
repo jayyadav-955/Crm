@@ -145,6 +145,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/transactions/fetch', [OrderController::class, 'transactionfetch'])->name('transaction.fetch');
     Route::get('/transactions', [OrderController::class, 'transactions'])->name('transactions');
+    Route::post('/payment/{transaction}/verify-transaction', [OrderController::class, 'verifyTransaction'])->name('transaction.verify');
+
     // PAYMENT
 
     Route::post('/save-device-token', [NotificationController::class, 'storeDeviceToken'])->name('savetoken');

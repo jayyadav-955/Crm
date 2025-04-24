@@ -63,8 +63,10 @@ class HandleInertiaRequests extends Middleware
                     ];
                 });
         } elseif ($user?->team_id ==  config('services.ids.teams.accounts')) {
-            $pendingApproval = Order::where('manager_status', 'approved')
-                ->where('accounts_status', 'pending')
+            $pendingApproval =  Order::where(function ($query) {
+                $query->where('manager_status', 'approved')
+                    ->orWhere('manager_status', null);
+            })->where('accounts_status', 'pending')
                 ->with('company:id,company_name')
                 ->get()
                 ->map(function ($order) {
