@@ -1,25 +1,24 @@
-import Modal from "@/components/Modal";
-import SelectInput from "@/components/SelectInput";
-import TableCard from "@/components/TableCard";
-import TextInput from "@/components/TextInput";
-import { Button } from "@/components/ui/button";
-import { DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { AppContext } from "@/context/ContextProvider";
-import { document_types } from "@/lib/utils";
-import { useForm, usePage } from "@inertiajs/react";
-import { File } from "lucide-react";
-import { useContext, useState } from "react";
+import Modal from '@/components/Modal';
+import SelectInput from '@/components/SelectInput';
+import TableCard from '@/components/TableCard';
+import TextInput from '@/components/TextInput';
+import { Button } from '@/components/ui/button';
+import { DialogClose, DialogFooter } from '@/components/ui/dialog';
+import { AppContext } from '@/context/ContextProvider';
+import { document_types } from '@/lib/utils';
+import { useForm } from '@inertiajs/react';
+import { File } from 'lucide-react';
+import { useContext, useState } from 'react';
 
 const Form = ({ company_id, doc }) => {
-
-    const { setOpenModal } = useContext(AppContext)
+    const { setOpenModal } = useContext(AppContext);
 
     const { data, setData, post, processing, errors, setError } = useForm({
         id: doc?.id,
         company_id: company_id,
         document_id: doc?.document_id || '',
         document_file: '',
-        document_type: doc?.document_type || ''
+        document_type: doc?.document_type || '',
     });
 
     const lengthRules = {
@@ -48,7 +47,7 @@ const Form = ({ company_id, doc }) => {
             }
 
             setData('document_file', file);
-            return
+            return;
         }
     };
 
@@ -95,38 +94,49 @@ const Form = ({ company_id, doc }) => {
                             Close
                         </Button>
                     </DialogClose>
-                    <Button type="submit" disabled={processing}>Submit</Button>
+                    <Button type="submit" disabled={processing}>
+                        Submit
+                    </Button>
                 </DialogFooter>
             </div>
         </form>
-    )
-}
+    );
+};
 
 export default function Documents({ company }) {
+    const { setOpenModal } = useContext(AppContext);
 
-    const { setOpenModal } = useContext(AppContext)
+    const [doc, setDoc] = useState('');
 
-    const [doc, setDoc] = useState('')
-
-    const addDocument = (doc) => {
-        setDoc('')
-        setOpenModal(true)
-    }
+    const addDocument = () => {
+        console.log(6755)
+        setDoc('');
+        setOpenModal(true);
+    };
 
     const editDocument = (doc) => {
-        setDoc(doc)
-        setOpenModal(true)
-    }
+        setDoc(doc);
+        setOpenModal(true);
+    };
 
     return (
-        <div>
-            <div className="flex justify-between mb-2">
+        <div className="rounded-md bg-white shadow">
+            {/* <div className="mb-2 flex justify-between">
                 <h3 className="text-lg font-bold">Documents</h3>
-                <Button size="sm" onClick={() => addDocument()}>Add</Button>
+                <Button size="sm" onClick={() => addDocument()}>
+                    Add
+                </Button>
+            </div> */}
+
+            <div className="flex justify-between border-b border-gray-200 px-6 py-4">
+                <h3 className="text-xl font-bold text-gray-800">Documents</h3>
+                <Button size="sm" onClick={() => addDocument()}>
+                    Add
+                </Button>
             </div>
 
-            <Modal title='Document'>
-                <Form company_id={company.id} doc={doc} />
+            <Modal title="Document">
+                <Form company_id={company.id} doc={doc}/>
             </Modal>
 
             <TableCard
@@ -134,15 +144,24 @@ export default function Documents({ company }) {
                 data={company.documents}
                 path="company.document"
                 rows={[
-                    { cell: (document) => document_types.find(t => t.value === document.document_type)?.label },
+                    { cell: (document) => document_types.find((t) => t.value === document.document_type)?.label },
                     { cell: (document) => document.document_id },
-                    { cell: (document) => document.attachment?.url && <a href={document.attachment?.url} target='_blank' className="text-primary"><File /></a> },
+                    {
+                        cell: (document) =>
+                            document.attachment?.url && (
+                                <a href={document.attachment?.url} target="_blank" className="text-primary">
+                                    <File />
+                                </a>
+                            ),
+                    },
                 ]}
                 action={{
-                    edit: (document) => { editDocument(document) },
+                    edit: (document) => {
+                        editDocument(document);
+                    },
                     delete: true,
                 }}
             />
         </div>
-    )
+    );
 }

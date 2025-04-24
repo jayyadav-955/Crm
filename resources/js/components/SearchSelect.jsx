@@ -25,7 +25,7 @@ export default function SearchSelect({ label, keys, path, datavalue, setdata, se
     const [openselect, setOpenselect] = useState(false);
     const [query, setQuery] = useState('');
     const [results, setResult] = useState([]);
-
+    
     const handleInputChange = async (e) => {
         const { value } = e.target;
         setQuery(value);
@@ -38,7 +38,7 @@ export default function SearchSelect({ label, keys, path, datavalue, setdata, se
                 console.error('Error fetching search results:', error);
             }
         } else {
-            setResult([]);
+            setResult(selectedData);
         }
     };
 
@@ -52,7 +52,7 @@ export default function SearchSelect({ label, keys, path, datavalue, setdata, se
     };
 
     useEffect(() => {
-        selectedData && setResult([selectedData])
+        selectedData && setResult(selectedData)
     }, [selectedData])
 
     const { valuekey, titlekey } = keys

@@ -10,7 +10,7 @@ import SearchSelect from '@/components/SearchSelect';
 import MultiSelectInput from '@/components/MultiSelectInput';
 import { useEffect } from 'react';
 
-export default function CreateForm({ pipeline, lead, agents, leadsources, categories }) {
+export default function CreateForm({ pipeline, lead, agents, leadsources, categories,latestCompanies }) {
 
     const { user } = usePage().props?.auth
 
@@ -77,7 +77,7 @@ export default function CreateForm({ pipeline, lead, agents, leadsources, catego
                                 path={route('company.search')}
                                 keys={{ valuekey: 'id', titlekey: 'company_name' }}
                                 datavalue={data.company_id}
-                                // selectedData={leadFormdata?.lead_customer}
+                                selectedData={latestCompanies}
                                 setdata={(value) => setData(prevData => ({ ...prevData, company_id: value }))}
                             />
                             <a href={route('company.create')} target='_blank' className="mt-0.5 text-xs font-bold ms-2 text-primary">Add New Company</a>

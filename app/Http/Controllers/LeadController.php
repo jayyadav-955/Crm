@@ -11,6 +11,8 @@ use App\Models\Stage;
 use App\Models\User;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
+use App\Models\Company;
+
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
@@ -75,7 +77,11 @@ class LeadController extends Controller implements HasMiddleware
 
         $categories = Category::select('id', 'title')->get();
 
-        return Inertia::render('Lead/Create', compact('pipeline', 'agents', 'stages', 'leadsources', 'categories'));
+        // $latestCompanies = Company::select('id', 'company_name')->get();
+        $latestCompanies = Company::latest()->take(5)->select('id', 'company_name')->get();
+
+
+        return Inertia::render('Lead/Create', compact('pipeline', 'agents', 'stages', 'leadsources', 'categories','latestCompanies'));
     }
 
     /**

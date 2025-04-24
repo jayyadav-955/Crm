@@ -35,20 +35,39 @@ class Company extends Model
 
     protected $casts=['charge_tax'=>'boolean'];
 
+    protected $appends=['full_address'];
+
     public function businessType()
     {
         return $this->belongsTo(BusinessType::class, 'business_type');
     }
 
-    public function cityState()
+public function cityState()
     {
         return $this->belongsTo(PostalCode::class, 'pincode', 'pincode');
     }
+
+    public function getFullAddressAttribute()
+{
+    $address = $this->address_line;
+
+    if ($this->relationLoaded('cityState') && $this->cityState) {
+        $city = $this->cityState->district;
+        $state = $this->cityState->state;
+        $pincode = $this->pincode;
+
+        $address .= ", $city, $state - $pincode";
+    }
+
+    return $address;
+}
 
     public function accountManager()
     {
         return $this->belongsTo(User::class, 'account_manager');
     }
+
+    
 
     public function scopeCompanySearch(Builder $query, $term)
     {
