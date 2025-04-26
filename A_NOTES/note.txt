@@ -18,7 +18,7 @@ generate ticker no base of helptopic
 hot/ cold ticket
 
 
-------------------------\
+------------------------\f
 
 meeting type
 
@@ -50,12 +50,7 @@ for few months give option of old/new sale in payment form
 --------------------
 
 CREATE USER 'crm'@'localhost' IDENTIFIED BY 'tY5gHkwUi';
-mysql -u crm -ptY5gHkwUi
 
-mysql -u webapp -pNcbd9uqetPkZcbgn-*
-
-ssh -L 3307:127.0.0.1:3306 root@82.180.145.245
-mZiDzndNMw83tpMd
 ------------------\\
 
 user, sales , manager admin accounts

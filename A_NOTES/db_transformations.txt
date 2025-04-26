@@ -1,0 +1,56 @@
+ALTER TABLE `companies` CHANGE `id` `id` BIGINT(20) NOT NULL AUTO_INCREMENT, 
+CHANGE `clientname` `cp_name` VARCHAR(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL, 
+CHANGE `clientcompanyname` `company_name` VARCHAR(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL, 
+CHANGE `clientemail` `email` VARCHAR(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL, 
+CHANGE `clientnumber` `phone` VARCHAR(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL, 
+CHANGE `clientaddress` `address_line` VARCHAR(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL, 
+CHANGE `altno` `a_phone` VARCHAR(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+CHANGE `alem` `a_email` VARCHAR(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL, 
+CHANGE `clientgst` `charge_tax` VARCHAR(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL, 
+CHANGE `created_at` `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+CHANGE `userid` `account_manager` VARCHAR(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL;
+
+ALTER TABLE `companies`
+  DROP `state`,
+  DROP `username`,
+  DROP `senderid`,
+  DROP `panadhar`,
+  DROP `peid`,
+  DROP `peidproof`,
+  DROP `fullname`;
+
+
+UPDATE companies
+SET businessindustry = CASE businessindustry
+    WHEN 'Education' THEN '28'
+    WHEN 'Marriage Bureau' THEN '1'
+    WHEN 'Personal Use' THEN '2'
+    WHEN 'Gym' THEN '4'
+    WHEN 'Political' THEN '5'
+    WHEN 'Public Sector' THEN '6'
+    WHEN 'IT  Company' THEN '7'
+    WHEN 'RealEstate' THEN '8'
+    WHEN 'Media and Advertisment' THEN '9'
+    WHEN 'Financial Institution' THEN '10'
+    WHEN 'Reseller' THEN '11'
+    WHEN 'Telecom' THEN '12'
+    WHEN 'Admin' THEN '13'
+    WHEN 'Garments' THEN '14'
+    WHEN 'Ecommerce' THEN '15'
+    WHEN 'Tips And Alert' THEN '16'
+    WHEN 'Wholesalers Distributors or Manufacturers' THEN '17'
+    WHEN 'Automobile and Transport' THEN '18'
+    WHEN 'Travel' THEN '19'
+    WHEN 'Retail and FMCG' THEN '20'
+    WHEN 'Lifestyle Clubs' THEN '21'
+    WHEN 'Stock and Commodity' THEN '22'
+    WHEN 'MobileRecharge' THEN '23'
+    WHEN 'demoaccount' THEN '24'
+    WHEN 'Logistics' THEN '25'
+    WHEN 'Hospitality' THEN '26'
+    WHEN 'Agriculture' THEN '27'
+    ELSE businessindustry
+END;
+
+ 
+-----------------------------------------------------------------------

@@ -28,7 +28,7 @@ class LeadController extends Controller implements HasMiddleware
             'auth',
             new Middleware('permission:list-lead|create-lead|edit-lead|delete-lead', only: ['index', 'fetch', 'show']),
             new Middleware('permission:create-lead', only: ['create', 'store']),
-            new Middleware('permission:edit-lead', only: ['agentupdate','stageupdate','update','note']),
+            new Middleware('permission:edit-lead', only: ['agentupdate', 'stageupdate', 'update', 'note']),
             new Middleware('permission:delete-lead', only: ['destroy']),
         ];
     }
@@ -77,11 +77,13 @@ class LeadController extends Controller implements HasMiddleware
 
         $categories = Category::select('id', 'title')->get();
 
-        // $latestCompanies = Company::select('id', 'company_name')->get();
-        $latestCompanies = Company::latest()->take(5)->select('id', 'company_name')->get();
+        $latestCompanies = Company::accessFiltered()
+            ->select('id', 'company_name')
+            ->latest()
+            ->take(5)
+            ->get();
 
-
-        return Inertia::render('Lead/Create', compact('pipeline', 'agents', 'stages', 'leadsources', 'categories','latestCompanies'));
+        return Inertia::render('Lead/Create', compact('pipeline', 'agents', 'stages', 'leadsources', 'categories', 'latestCompanies'));
     }
 
     /**

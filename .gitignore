@@ -1,5 +1,4 @@
-/A_NOTES
-/.phpunit.cache
+/A_NOTES/hiddenNote.txt
 /bootstrap/ssr
 /node_modules
 /public/build

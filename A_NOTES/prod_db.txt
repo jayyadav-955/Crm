@@ -1,0 +1,4 @@
+ALTER TABLE `orders` ADD `is_new` TINYINT NOT NULL DEFAULT '0' AFTER `due_date`;
+-------------------------------------------------------------------------------------
+
+ALTER TABLE `transactions` ADD `is_verified` TINYINT NOT NULL AFTER `remark`;
