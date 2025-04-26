@@ -140,6 +140,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Account Teams
 
     Route::get('/payment/{order_id}', [OrderController::class, 'show'])->name('payment.show');
+    Route::get('/payment/{order_id}/edit', [OrderController::class, 'edit'])->name('payment.edit');
+    Route::post('/payment/{order_id}/update', [OrderController::class, 'update'])->name('payment.update');
+
+
     Route::post('/payment/{order_id}/managerstatus', [OrderController::class, 'managerstatus'])->name('payment.managerstatus');
     Route::post('/payment/{order_id}/status', [OrderController::class, 'status'])->name('payment.accstatus');
 

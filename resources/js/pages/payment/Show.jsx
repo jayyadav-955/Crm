@@ -1,22 +1,20 @@
-import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { File, PencilIcon, UploadCloudIcon } from 'lucide-react';
-import TableCard from '@/components/TableCard';
-import { capitalize, payment_methods, payment_types, status } from '@/lib/utils';
 import Modal from '@/components/Modal';
-import { useContext, useState } from 'react';
+import TableCard from '@/components/TableCard';
 import { AppContext } from '@/context/ContextProvider';
+import AppLayout from '@/layouts/app-layout';
+import useRolePermissions from '@/lib/permissionutils';
+import { capitalize, payment_methods, payment_types } from '@/lib/utils';
+import { Head, Link } from '@inertiajs/react';
+import { File, PencilIcon, PenIcon } from 'lucide-react';
+import { useContext, useState } from 'react';
 import ApprovalForm from './ApprovalForm';
 import ManagerApprovalForm from './ManagerApprovalForm';
-import useRolePermissions from '@/lib/permissionutils';
 
 export default function Show({ order }) {
-
     const { can, hasRole } = useRolePermissions();
+    const { setOpenModal } = useContext(AppContext);
 
-    const { setOpenModal } = useContext(AppContext)
-
-    const [formType, setformType] = useState('accounts')
+    const [formType, setformType] = useState('accounts');
 
     const [modalData, setModalData] = useState('');
 
@@ -24,26 +22,23 @@ export default function Show({ order }) {
         <AppLayout headData={{ title: order.company.company_name }}>
             <Head title="Company Details" />
 
-            <div className="p-6 bg-white shadow-lg rounded-xl space-y-10">
-
+            <div className="space-y-10 rounded-xl bg-white p-6 shadow-lg">
                 {/* MODAL FORMS */}
                 <Modal title="Payment Approval Form">
-                    {formType === 'accounts'
-                        ? <ApprovalForm pdata={modalData} />
-                        : <ManagerApprovalForm pdata={modalData} />}
+                    {formType === 'accounts' ? <ApprovalForm pdata={modalData} /> : <ManagerApprovalForm pdata={modalData} />}
                 </Modal>
 
                 {/* HEADER INFO */}
-                <section className="border p-4 rounded-lg">
-                    <h3 className="text-2xl font-bold text-gray-800 mb-4">Order Details</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-700">
+                <section className="rounded-lg border p-4">
+                    <h3 className="mb-4 text-2xl font-bold text-gray-800">Order Details</h3>
+                    <div className="grid grid-cols-1 gap-4 text-gray-700 md:grid-cols-3">
                         {[
-                            { label: "Service Name", value: order.service?.title },
-                            { label: "Platform", value: order.platform_url?.link },
-                            { label: "Username", value: order.username },
-                            { label: "Created By", value: order.created_by?.name },
-                            { label: "Date", value: new Date(order.created_at).toLocaleString() },
-                            { label: "Sale Type", value: order.is_new ? 'New' : 'Renewal (Old)' },
+                            { label: 'Service Name', value: order.service?.title },
+                            { label: 'Platform', value: order.platform_url?.link },
+                            { label: 'Username', value: order.username },
+                            { label: 'Created By', value: order.created_by?.name },
+                            { label: 'Date', value: new Date(order.created_at).toLocaleString() },
+                            { label: 'Sale Type', value: order.is_new ? 'New' : 'Renewal (Old)' },
                         ].map((item, index) => (
                             <div key={index}>
                                 <h4 className="font-medium">{item.label}</h4>
@@ -54,9 +49,9 @@ export default function Show({ order }) {
                 </section>
 
                 {/* APPROVAL STATUS */}
-                <section className="border p-4 rounded-lg">
-                    <h3 className="text-2xl font-bold text-gray-800 mb-4">Approval Status</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <section className="rounded-lg border p-4">
+                    <h3 className="mb-4 text-2xl font-bold text-gray-800">Approval Status</h3>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                         {order.manager_status !== null && (
                             <div>
                                 <h4 className="font-medium text-gray-700">Manager Approval</h4>
@@ -69,7 +64,7 @@ export default function Show({ order }) {
                                                 setformType('manager');
                                                 setOpenModal(true);
                                             }}
-                                            className="hover:text-blue-500 transition"
+                                            className="transition hover:text-blue-500"
                                         >
                                             <PencilIcon size={18} />
                                         </button>
@@ -81,18 +76,20 @@ export default function Show({ order }) {
                             <h4 className="font-medium text-gray-700">Accounts Approval</h4>
                             <div className="flex items-center gap-2 text-gray-500">
                                 <span>{capitalize(order.accounts_status)}</span>
-                                {(can('approve-payment') && (order.manager_status === 'approved' || order.manager_status === null) && order.accounts_status === 'pending') && (
-                                    <button
-                                        onClick={() => {
-                                            setModalData(order);
-                                            setformType('accounts');
-                                            setOpenModal(true);
-                                        }}
-                                        className="hover:text-blue-500 transition"
-                                    >
-                                        <PencilIcon size={18} />
-                                    </button>
-                                )}
+                                {can('approve-payment') &&
+                                    (order.manager_status === 'approved' || order.manager_status === null) &&
+                                    order.accounts_status === 'pending' && (
+                                        <button
+                                            onClick={() => {
+                                                setModalData(order);
+                                                setformType('accounts');
+                                                setOpenModal(true);
+                                            }}
+                                            className="transition hover:text-blue-500"
+                                        >
+                                            <PencilIcon size={18} />
+                                        </button>
+                                    )}
                             </div>
                         </div>
                         <div>
@@ -103,8 +100,17 @@ export default function Show({ order }) {
                 </section>
 
                 {/* SERVICE ITEMS */}
-                <section className="border p-4 rounded-lg space-y-4">
-                    <h3 className="text-2xl font-bold text-gray-800">Service Items</h3>
+                <section className="space-y-4 rounded-lg border p-4">
+                    <div className="flex justify-between">
+                        <h3 className="text-2xl font-bold text-gray-800">Service Items</h3>
+
+                        {can('approve-payment') && order.payment_type === 'postpaid' && order.transactions.length === 0 && (
+                            <Link href={route('payment.edit', order.id)}>
+                                <PenIcon />
+                            </Link>
+                        )}
+                    </div>
+
                     <TableCard
                         columns={['Title', 'Quantity', 'Extra Qty', 'Total Qty', 'Unit Price', 'GST Amount', 'Total Amount']}
                         data={order.order_items}
@@ -117,20 +123,20 @@ export default function Show({ order }) {
                             { cell: (item) => item.unit_price },
                             {
                                 cell: (item) =>
-                                    ((item.total_amount / (100 + parseFloat(item.tax_percent))) * parseFloat(item.tax_percent)).toFixed(2)
+                                    ((item.total_amount / (100 + parseFloat(item.tax_percent))) * parseFloat(item.tax_percent)).toFixed(2),
                             },
-                            { cell: (item) => item.total_amount }
+                            { cell: (item) => item.total_amount },
                         ]}
                     />
                 </section>
 
                 {/* PAYMENT DETAILS */}
-                <section className="border p-4 rounded-lg">
-                    <h3 className="text-2xl font-bold text-gray-800 mb-4">Payment Details</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-700">
+                <section className="rounded-lg border p-4">
+                    <h3 className="mb-4 text-2xl font-bold text-gray-800">Payment Details</h3>
+                    <div className="grid grid-cols-1 gap-4 text-gray-700 md:grid-cols-3">
                         <div>
                             <h4 className="font-medium">Payment Type</h4>
-                            <p className="text-gray-500">{payment_types.find(item => item.value === order.payment_type)?.label || 'N/A'}</p>
+                            <p className="text-gray-500">{payment_types.find((item) => item.value === order.payment_type)?.label || 'N/A'}</p>
                         </div>
                         <div>
                             <h4 className="font-medium">Total Amount (inc. Tax)</h4>
@@ -144,32 +150,42 @@ export default function Show({ order }) {
                 </section>
 
                 {/* TRANSACTIONS */}
-                <section className="border p-4 rounded-lg space-y-4">
+                <section className="space-y-4 rounded-lg border p-4">
                     <h3 className="text-2xl font-bold text-gray-800">Transactions</h3>
                     <TableCard
-                        columns={['Transaction Id', 'Transaction Type', 'Bank', 'Amount', 'P. Screenshot', 'Invoice', 'Payment Date', 'Entered On', 'Remark']}
+                        columns={[
+                            'Transaction Id',
+                            'Transaction Type',
+                            'Bank',
+                            'Amount',
+                            'P. Screenshot',
+                            'Invoice',
+                            'Payment Date',
+                            'Entered On',
+                            'Remark',
+                        ]}
                         data={order.transactions}
                         path="transaction"
                         rows={[
                             { cell: (item) => item.transaction_id || 'N/A' },
-                            { cell: (item) => payment_methods.find(i => i.value === item.transaction_type)?.label || 'N/A' },
+                            { cell: (item) => payment_methods.find((i) => i.value === item.transaction_type)?.label || 'N/A' },
                             { cell: (item) => item.bank?.bank_name },
                             { cell: (item) => item.amount || '0.00' },
                             {
                                 cell: (item) =>
                                     item.screen_shot && (
-                                        <a href={item.screen_shot?.url} target='_blank' className="text-blue-600 hover:underline">
+                                        <a href={item.screen_shot?.url} target="_blank" className="text-blue-600 hover:underline">
                                             <File />
                                         </a>
-                                    )
+                                    ),
                             },
                             {
                                 cell: (item) =>
                                     item.invoice && (
-                                        <a href={item.invoice?.url} target='_blank' className="text-blue-600 hover:underline">
+                                        <a href={item.invoice?.url} target="_blank" className="text-blue-600 hover:underline">
                                             <File />
                                         </a>
-                                    )
+                                    ),
                             },
                             { cell: (item) => item.payment_date },
                             { cell: (item) => new Date(item.created_at).toLocaleString() },
@@ -178,7 +194,6 @@ export default function Show({ order }) {
                     />
                 </section>
             </div>
-
         </AppLayout>
     );
 }

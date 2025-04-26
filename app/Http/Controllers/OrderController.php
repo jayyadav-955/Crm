@@ -482,4 +482,104 @@ class OrderController extends Controller implements HasMiddleware
             ResponseService::errorResponse($e);
         }
     }
+
+    public function edit($order_id)
+    {
+
+        $exists = DB::table('order_transaction')
+            ->where('order_id', $order_id)
+            ->exists();
+
+        if ($exists && !cando('approve-payment')) {
+            return ResponseService::warningResponse('Unauthorized to perform this operation.');
+        }
+
+
+        $orderQuery = Order::with([
+            'company:id,company_name,charge_tax',
+            'service:id,title',
+            'platform_url:id,link',
+            'createdBy:id,name',
+            'managerAppRejBy:id,name',
+            'accountsAppRejBy:id,name',
+            'orderItems',
+            'transactions',
+            'transactions.bank:id,bank_name',
+        ])->where('payment_type', 'postpaid');
+
+
+
+        $order = $orderQuery->findOrFail($order_id);
+
+        return Inertia::render('payment/EditPayment', compact('order'));
+    }
+
+    public function update(Request $request, $order_id)
+    {
+        $exists = DB::table('order_transaction')
+            ->where('order_id', $order_id)
+            ->exists();
+
+        if ($request->payment_type !== 'postpaid' || $exists) {
+            return ResponseService::warningResponse('Unauthorized to perform this operation.');
+        }
+
+        $request->validate([
+            'order_items' => 'required|array',
+            'order_items.*.quantity' => 'required|integer|min:0',
+            'order_items.*.unit_price' => 'required|numeric|min:0',
+            'order_items.*.extra_quantity' => 'required|integer|min:0',
+        ]);
+
+        try {
+            DB::beginTransaction();
+            $tax_percent = $request->charge_tax ? 18 : 0;
+            $net_amount = 0;
+
+            // Calculate total amount before creating the order
+            foreach ($request->order_items as $order_items) {
+                if ($order_items['quantity'] > 0) {
+                    $withoutTax = $order_items['quantity'] * $order_items['unit_price'];
+                    $totalAmount = $withoutTax + $withoutTax * ($tax_percent / 100);
+                    $net_amount += $totalAmount;
+                }
+            }
+
+            $order = Order::findOrFail($order_id);
+            $order->update([
+                'total_amount' => $net_amount,
+            ]);
+
+            foreach ($request->order_items as $order_item) {
+                if ($order_item['quantity'] > 0) {
+                    $withoutTax = $order_item['quantity'] * $order_item['unit_price'];
+                    $totalAmount = $withoutTax + $withoutTax * ($tax_percent / 100);
+
+                    OrderItems::where('order_id', $order_id)
+                        ->where('service_id', $order_item['service_id']) // note: use from data
+                        ->update([
+                            'unit_price' => $order_item['unit_price'],
+                            'quantity' => $order_item['quantity'],
+                            'extra_quantity' => $order_item['extra_quantity'],
+                            'tax_percent' => $tax_percent,
+                            'total_amount' => $totalAmount,
+                        ]);
+                }
+            }
+
+            if ($request->payment_type === 'postpaid') {
+                $amountPending = $net_amount; //for postpaid
+            }
+
+            $order->update([
+                'amount_pending' => $amountPending
+            ]);
+
+            DB::commit();
+            return ResponseService::successRedirectResponse('payment.show', $order_id, 'paymentUpdated');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            ResponseService::errorResponse($e);
+        }
+    }
 }
