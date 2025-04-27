@@ -24,8 +24,9 @@ class OrderController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:list-payment|approve-payment', only: ['show', 'verifyTransaction']),
+            new Middleware('permission:list-payment|approve-payment', only: ['show']),
             new Middleware('permission:create-payment|approve-payment', only: ['addpayment']),
+            new Middleware('permission:approve-payment', only: ['verifyTransaction', 'edit', 'update']),
         ];
     }
 
@@ -470,59 +471,21 @@ class OrderController extends Controller implements HasMiddleware
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Company $company)
-    {
-        try {
-            // $company->delete();
-            ResponseService::successResponse('companyDelete');
-        } catch (\Throwable $e) {
-            ResponseService::errorResponse($e);
-        }
-    }
-
     public function edit($order_id)
     {
-
-        $exists = DB::table('order_transaction')
-            ->where('order_id', $order_id)
-            ->exists();
-
-        if ($exists && !cando('approve-payment')) {
-            return ResponseService::warningResponse('Unauthorized to perform this operation.');
-        }
-
-
-        $orderQuery = Order::with([
+        $order = Order::with([
             'company:id,company_name,charge_tax',
             'service:id,title',
             'platform_url:id,link',
-            'createdBy:id,name',
-            'managerAppRejBy:id,name',
-            'accountsAppRejBy:id,name',
             'orderItems',
-            'transactions',
-            'transactions.bank:id,bank_name',
-        ])->where('payment_type', 'postpaid');
-
-
-
-        $order = $orderQuery->findOrFail($order_id);
+        ])->where('payment_type', 'postpaid')->findOrFail($order_id);
 
         return Inertia::render('payment/EditPayment', compact('order'));
     }
 
     public function update(Request $request, $order_id)
     {
-        $exists = DB::table('order_transaction')
-            ->where('order_id', $order_id)
-            ->exists();
-
-        if ($request->payment_type !== 'postpaid' || $exists) {
-            return ResponseService::warningResponse('Unauthorized to perform this operation.');
-        }
+        $order = Order::where('payment_type', 'postpaid')->findOrFail($order_id);
 
         $request->validate([
             'order_items' => 'required|array',
@@ -533,7 +496,9 @@ class OrderController extends Controller implements HasMiddleware
 
         try {
             DB::beginTransaction();
-            $tax_percent = $request->charge_tax ? 18 : 0;
+
+            $tax_percent = $order->company->charge_tax ? 18 : 0;
+
             $net_amount = 0;
 
             // Calculate total amount before creating the order
@@ -544,11 +509,6 @@ class OrderController extends Controller implements HasMiddleware
                     $net_amount += $totalAmount;
                 }
             }
-
-            $order = Order::findOrFail($order_id);
-            $order->update([
-                'total_amount' => $net_amount,
-            ]);
 
             foreach ($request->order_items as $order_item) {
                 if ($order_item['quantity'] > 0) {
@@ -567,18 +527,28 @@ class OrderController extends Controller implements HasMiddleware
                 }
             }
 
-            if ($request->payment_type === 'postpaid') {
-                $amountPending = $net_amount; //for postpaid
-            }
-
             $order->update([
-                'amount_pending' => $amountPending
+                'total_amount' => $net_amount,
+                'amount_pending' => $net_amount
             ]);
 
             DB::commit();
             return ResponseService::successRedirectResponse('payment.show', $order_id, 'paymentUpdated');
         } catch (\Throwable $e) {
             DB::rollBack();
+            ResponseService::errorResponse($e);
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Order $order)
+    {
+        try {
+            $order->delete();
+            ResponseService::successResponse('paymentDelete');
+        } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
         }
     }

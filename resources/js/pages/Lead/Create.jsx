@@ -4,15 +4,12 @@ import TextInput from '@/components/TextInput';
 import AppLayout from '@/layouts/app-layout';
 import TextareaInput from '@/components/TextareaInput';
 import SelectInput from '@/components/SelectInput';
-import { headbuttonclass } from '@/lib/utils';
 import useRolePermissions from '@/lib/permissionutils';
 import SearchSelect from '@/components/SearchSelect';
 import MultiSelectInput from '@/components/MultiSelectInput';
-import { useEffect } from 'react';
 
 export default function CreateForm({ pipeline, lead, agents, leadsources, categories, latestCompanies }) {
-
-    console.log(latestCompanies)
+    
     const { user } = usePage().props?.auth
 
     const { can } = useRolePermissions()

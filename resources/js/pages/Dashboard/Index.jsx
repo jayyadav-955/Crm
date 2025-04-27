@@ -9,6 +9,8 @@ import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } fr
 import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
 import DateInput from '@/components/DateInput';
+import SelectInput from '@/components/SelectInput';
+import useRolePermissions from '@/lib/permissionutils';
 
 const chartConfig = {
     SMS: {
@@ -42,6 +44,7 @@ const formatTarget = (num) => {
 };
 
 export default function Dashboard({
+    salesAgents,
     dateRange,
     company_count,
     sales,
@@ -59,6 +62,8 @@ export default function Dashboard({
 
     const getInitials = useInitials();
 
+    const { can } = useRolePermissions()
+
     // this is the summary of the product categories
 
     const totalCount = Object.values(categorySummary).reduce((sum, val) => sum + parseFloat(val), 0);
@@ -71,7 +76,8 @@ export default function Dashboard({
         color: COLORS[index % COLORS.length],
         percent: ((parseFloat(count) / totalCount) * 100).toFixed(2),
     }));
-    // this is the summary of the product categories
+
+    const [user, setUser] = useState('');
 
     const [date, setDate] = useState({
         from: dateRange?.from,
@@ -79,10 +85,11 @@ export default function Dashboard({
     })
 
     useEffect(() => {
-        if (date.from || date.to) {
+        if (date.from || date.to || user) {
             router.reload({
                 // only: ['sales'],
                 headers: {
+                    'X-Selected-User': user,
                     'X-From-Date': date.from,
                     'X-To-Date': date.to
                 },
@@ -90,11 +97,20 @@ export default function Dashboard({
                 preserveState: true
             });
         }
-    }, [date])
+    }, [date, user])
 
     return (
         <AppLayout headData={{
             title: 'Dashboard', button: <div className="flex gap-2">
+                {can('dashboard-all') &&
+                    <SelectInput
+                        placeholder="Select User"
+                        options={salesAgents}
+                        keys={{ valuekey: 'id', titlekey: 'name' }}
+                        value={user.toString()}
+                        onValueChange={(value) => setUser(value)}
+                        triggerClasses="w-auto max-h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                    />}
                 <DateInput
                     placeholder='From'
                     value={date.from}

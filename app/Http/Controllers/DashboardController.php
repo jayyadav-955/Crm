@@ -10,12 +10,10 @@ use App\Models\Order;
 use App\Models\OrderItems;
 use App\Models\Target;
 use App\Models\Task;
-use App\Notifications\UserNotification;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Request;
 
 class DashboardController extends Controller
 {
@@ -54,10 +52,22 @@ class DashboardController extends Controller
 
     public function index()
     {
+
         $user = Auth::user();
 
         $from = request()->header('X-From-Date') ?? now()->startOfMonth()->toDateString();
         $to = request()->header('X-To-Date') ?? now()->toDateString();
+
+        $selectedUser = request()->header('X-Selected-User');
+
+        // if (cando('dashboard-all')) {
+        if ($user->team_id == config('services.ids.teams.it')) {
+            $salesAgents = User::where('team_id', config('services.ids.teams.sales'))->get();
+
+            if ($selectedUser) {
+                $user = User::find($selectedUser);
+            }
+        }
 
         $dateRange = [
             'from' => $from,
@@ -70,7 +80,7 @@ class DashboardController extends Controller
 
         $taxAmount = $this->getTaxAmount($user, $dateRange);
 
-        if ($user->team_id != config('services.ids.teams.sales') && $user->team_id != config('services.ids.teams.it')) {
+        if ($user->team_id == config('services.ids.teams.accounts')) {
 
             return Inertia::render('Dashboard/Accounts', [
                 'dateRange' => $dateRange,
@@ -101,7 +111,7 @@ class DashboardController extends Controller
 
                 'topClients' => $this->getTopClients($user),
 
-                'categorySummary' => $this->categorySummary($user),
+                'categorySummary' => $this->categorySummary($user, $dateRange),
 
                 'weeklyRevenueSummary' => $this->weeklyRevenueSummary($user),
 
@@ -114,8 +124,8 @@ class DashboardController extends Controller
         }
 
         return Inertia::render('Dashboard/Index', [
+            'salesAgents' => $salesAgents ?? null,
             'dateRange' => $dateRange,
-
             'company_count' => [
                 'total' => array_sum($company_count),
                 'admin' => $company_count['Admin'] ?? 0,
@@ -145,7 +155,7 @@ class DashboardController extends Controller
 
             'topClients' => $this->getTopClients($user),
 
-            'categorySummary' => $this->categorySummary($user),
+            'categorySummary' => $this->categorySummary($user, $dateRange),
 
             'weeklyRevenueSummary' => $this->weeklyRevenueSummary($user),
 
@@ -226,9 +236,8 @@ class DashboardController extends Controller
             })->toArray();
     }
 
-    protected function categorySummary($user)
+    protected function categorySummary($user, $dateRange)
     {
-        // Subquery for filtering orders with conditions and joining companies
         $ordersSubquery = Order::select('orders.*')
             ->where('accounts_status', 'approved')
             ->when($user->team_id == config('services.ids.teams.sales'), function ($query) use ($user) {
@@ -236,6 +245,14 @@ class DashboardController extends Controller
                     $q->where('account_manager', $user->id);
                 });
             });
+
+        $ordersSubquery->when($dateRange['from'], function ($q) use ($dateRange) {
+            $q->whereDate('created_at', '>=', $dateRange['from']);
+        });
+
+        $ordersSubquery->when($dateRange['to'], function ($q) use ($dateRange) {
+            $q->whereDate('created_at', '<=', $dateRange['to']);
+        });
 
         // Full query with left join to include all categories
         $results = DB::table('categories')

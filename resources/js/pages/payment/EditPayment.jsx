@@ -11,11 +11,7 @@ import { Head, useForm } from '@inertiajs/react';
 const EditPayment = ({ order }) => {
     const [step, setStep] = useState(1);
     const { data, setData, post, processing, errors } = useForm({
-        platform_url: order?.platform_url.link || '',
-        service: order.service.title || '',
         order_items: order.order_items || {},
-        charge_tax: order.company.charge_tax,
-        payment_type: order.payment_type,
     });
 
     const handleServiceChange = (serviceId, field, value) => {
@@ -45,14 +41,6 @@ const EditPayment = ({ order }) => {
         else {
             newValue = newValue.replace(/^0+/, '') || '0';
         }
-
-        // setData('order_items', {
-        //     ...data.order_items,
-        //     [serviceId]: {
-        //         ...(data.order_items[serviceId] || {}),
-        //         [field]: newValue,
-        //     },
-        // });
 
         const updatedItems = data.order_items.map((item) => {
             if (item.service_id === serviceId) {
@@ -87,29 +75,7 @@ const EditPayment = ({ order }) => {
         };
     };
 
-    const { subtotal, gstSubtotal, grandTotal } = calculateSubtotal();
-
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        const maxSize = 2 * 1024 * 1024;
-        const allowedTypes = ['application/pdf', 'image/png', 'image/jpg', 'image/jpeg'];
-
-        if (file) {
-            if (file.size > maxSize) {
-                alert('File size exceeds the 2MB limit.');
-                setData('p_screenshot', '');
-                return;
-            }
-
-            if (!allowedTypes.includes(file.type)) {
-                alert('Only .pdf, .png, .jpg, .jpeg files are allowed.');
-                setData('p_screenshot', '');
-                return;
-            }
-
-            setData('p_screenshot', file);
-        }
-    };
+    const { gstSubtotal, grandTotal } = calculateSubtotal();
 
     const submit = (e) => {
         e.preventDefault();
@@ -148,8 +114,8 @@ const EditPayment = ({ order }) => {
                     {step === 1 && (
                         <>
                             <div className="grid grid-cols-2 gap-2">
-                                <TextInput label="Service" placeholder="Select Service" value={data.service} readOnly />
-                                <TextInput label="Platform" placeholder="Select Platform" value={data.platform_url} readOnly />
+                                <TextInput label="Service" placeholder="Select Service" value={order.service.title} readOnly />
+                                <TextInput label="Platform" placeholder="Select Platform" value={order.platform_url.link} readOnly />
                             </div>
 
                             <div className="grid grid-cols-6 gap-2 font-bold">
