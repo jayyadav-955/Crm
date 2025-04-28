@@ -1,25 +1,24 @@
 import Modal from '@/components/Modal';
+import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
+import useRolePermissions from '@/lib/permissionutils';
 import { Head, Link, router, WhenVisible } from '@inertiajs/react';
-import { Check, Mail, MapPin, PenIcon, Phone } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { MapPin, PenIcon } from 'lucide-react';
 import { useContext, useState } from 'react';
 import Agent from './components/Agent';
 import Note from './components/Note';
 import Stage from './components/Stage';
 import LeadEdit from './Edit';
-import { AppContext } from '@/context/ContextProvider';
-import useRolePermissions from '@/lib/permissionutils';
-import { motion, AnimatePresence } from 'framer-motion';
 
-export default function Show({ lead, leadsources, categories }) {
+export default function Show({ lead, leadsources, categories, can_edit }) {
+    const { setOpenModal } = useContext(AppContext);
 
-    const { setOpenModal } = useContext(AppContext)
-
-    const { can } = useRolePermissions();
+    const { can, hasAnyPermission } = useRolePermissions();
 
     const editLead = () => {
-        setOpenModal(true)
-    }
+        setOpenModal(true);
+    };
 
     const [expanded, setExpanded] = useState(false);
 
@@ -40,13 +39,13 @@ export default function Show({ lead, leadsources, categories }) {
                 data: {
                     type: type,
                 },
-                only: ['lead','flash'],
+                only: ['lead', 'flash'],
                 preserveState: true,
                 preserveScroll: true,
                 onFinish: () => {
                     setExpanded(false);
                 },
-            })
+            });
         }
     };
 
@@ -59,9 +58,7 @@ export default function Show({ lead, leadsources, categories }) {
             <Head title={lead.title} />
 
             <Modal title="Edit Lead">
-                <WhenVisible data={['leadsources', 'categories']} buffer={500} fallback={
-                    <div>Loading...</div>
-                }>
+                <WhenVisible data={['leadsources', 'categories']} buffer={500} fallback={<div>Loading...</div>}>
                     <LeadEdit lead={lead} />
                 </WhenVisible>
             </Modal>
@@ -73,20 +70,18 @@ export default function Show({ lead, leadsources, categories }) {
                         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                             <div className="md:flex md:items-center md:justify-between">
                                 <div className="min-w-0 flex-1">
-                                    <h1 className="text-2xl leading-7 font-bold text-gray-900 sm:truncate">
-                                        {lead.company.company_name}
-                                    </h1>
+                                    <h1 className="text-2xl leading-7 font-bold text-gray-900 sm:truncate">{lead.company.company_name}</h1>
                                     <div className="mt-1 flex flex-col sm:mt-0 sm:flex-row sm:flex-wrap sm:space-x-6">
                                         <div className="mt-2 flex items-center space-x-2 text-sm text-gray-500">
                                             <MapPin size={16} />
                                             <span>{lead.company.city_state?.district}</span>
                                         </div>
-                                        <div className="mt-2 relative text-sm w-40">
+                                        <div className="relative mt-2 w-40 text-sm">
                                             <div className="flex items-center space-x-2">
                                                 <motion.button
                                                     layout
                                                     onClick={() => setExpanded((prev) => !prev)}
-                                                    className={`px-2 py-1 rounded-full text-xs font-semibold border ${currentType?.color} border-transparent cursor-pointer`}
+                                                    className={`rounded-full border px-2 py-1 text-xs font-semibold ${currentType?.color} cursor-pointer border-transparent`}
                                                 >
                                                     {currentType?.value}
                                                 </motion.button>
@@ -100,13 +95,13 @@ export default function Show({ lead, leadsources, categories }) {
                                                         animate={{ opacity: 1, x: 0 }}
                                                         exit={{ opacity: 0, x: 20 }}
                                                         transition={{ duration: 0.2 }}
-                                                        className="absolute top-10 left-0 z-10 flex space-x-2 bg-white p-2 rounded-lg shadow"
+                                                        className="absolute top-10 left-0 z-10 flex space-x-2 rounded-lg bg-white p-2 shadow"
                                                     >
                                                         {otherTypes.map((opt) => (
                                                             <button
                                                                 key={opt.value}
                                                                 onClick={() => handleSelect(opt.value)}
-                                                                className={`px-3 py-1 rounded-full text-xs font-semibold border ${opt.color} border-transparent hover:brightness-90 transition`}
+                                                                className={`rounded-full border px-3 py-1 text-xs font-semibold ${opt.color} border-transparent transition hover:brightness-90`}
                                                             >
                                                                 {opt.value}
                                                             </button>
@@ -146,7 +141,11 @@ export default function Show({ lead, leadsources, categories }) {
                                         </button>
                                     </span>
                                 </div> */}
-                                {can('edit-lead') && <button onClick={editLead} className="text-blue-500"><PenIcon size={18} /></button>}
+                                {can_edit && (
+                                    <button onClick={editLead} className="text-blue-500">
+                                        <PenIcon size={18} />
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -160,22 +159,27 @@ export default function Show({ lead, leadsources, categories }) {
 
                         <div className="px-6 py-2">
                             {[
-                                { 'Title': lead.title },
+                                { Title: lead.title },
                                 { 'Contact Person': lead.company.cp_name },
-                                { 'Email': lead.company.email },
-                                { 'Phone': lead.company.phone },
-                                { 'Source': lead.source?.title },
-                                { 'Description': <p>{lead.description}</p> },
+                                { Email: lead.company.email },
+                                { Phone: lead.company.phone },
+                                { Source: lead.source?.title },
+                                { Description: <p>{lead.description}</p> },
                                 {
-                                    'Services': (
+                                    Services: (
                                         <div className="gap-2">
                                             {lead.categories.map((item, index) => (
-                                                <div key={index} className="flex items-center justify-between py-2 gap-4">
-                                                    <div className="rounded bg-gray-100 px-2 py-0.5">
-                                                        {item.title}
-                                                    </div>
+                                                <div key={index} className="flex items-center justify-between gap-4 py-2">
+                                                    <div className="rounded bg-gray-100 px-2 py-0.5">{item.title}</div>
 
-                                                    <Link href={route('ticket.lead')} method="get" data={{ 'lead': lead.id, 'service': item.id }} className="text-sm text-blue-500 hover:underline">Create Ticket</Link>
+                                                    <Link
+                                                        href={route('ticket.lead')}
+                                                        method="get"
+                                                        data={{ lead: lead.id, service: item.id }}
+                                                        className="text-sm text-blue-500 hover:underline"
+                                                    >
+                                                        Create Ticket
+                                                    </Link>
                                                 </div>
                                             ))}
                                         </div>
@@ -209,6 +213,6 @@ export default function Show({ lead, leadsources, categories }) {
                     </div>
                 </div>
             </div>
-        </AppLayout >
+        </AppLayout>
     );
 }

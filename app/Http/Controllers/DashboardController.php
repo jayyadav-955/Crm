@@ -60,11 +60,10 @@ class DashboardController extends Controller
 
         $selectedUser = request()->header('X-Selected-User');
 
-        // if (cando('dashboard-all')) {
-        if ($user->team_id == config('services.ids.teams.it')) {
+        if (cando('dashboard-all')) {
             $salesAgents = User::where('team_id', config('services.ids.teams.sales'))->get();
-
-            if ($selectedUser) {
+            
+            if ($selectedUser!=0) {
                 $user = User::find($selectedUser);
             }
         }

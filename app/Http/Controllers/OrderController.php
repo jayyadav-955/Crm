@@ -485,6 +485,14 @@ class OrderController extends Controller implements HasMiddleware
 
     public function update(Request $request, $order_id)
     {
+        $exists = DB::table('order_transaction')
+            ->where('order_id', $order_id)
+            ->exists();
+
+        if ($exists) {
+            return ResponseService::warningResponse('Unauthorized to perform this operation.');
+        }
+        
         $order = Order::where('payment_type', 'postpaid')->findOrFail($order_id);
 
         $request->validate([

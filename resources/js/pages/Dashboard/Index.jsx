@@ -1,16 +1,16 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, router, usePage } from '@inertiajs/react';
 
+import DateInput from '@/components/DateInput';
+import SelectInput from '@/components/SelectInput';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { useInitials } from '@/hooks/use-initials';
+import useRolePermissions from '@/lib/permissionutils';
 import { currencyfy, getStatusMeta } from '@/lib/utils';
 import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
-import DateInput from '@/components/DateInput';
-import SelectInput from '@/components/SelectInput';
-import useRolePermissions from '@/lib/permissionutils';
 
 const chartConfig = {
     SMS: {
@@ -42,7 +42,6 @@ const formatTarget = (num) => {
     if (num >= 1_000) return (num / 1_000).toFixed(0) + 'K';
     return num;
 };
-
 export default function Dashboard({
     salesAgents,
     dateRange,
@@ -58,11 +57,11 @@ export default function Dashboard({
     todaysEvents,
 }) {
     const { auth } = usePage().props;
-    const [duration, setDuration] = useState('monthly');
 
+    const [duration, setDuration] = useState('monthly');
     const getInitials = useInitials();
 
-    const { can } = useRolePermissions()
+    const { can, hasRole, hasTeam } = useRolePermissions();
 
     // this is the summary of the product categories
 
@@ -77,12 +76,12 @@ export default function Dashboard({
         percent: ((parseFloat(count) / totalCount) * 100).toFixed(2),
     }));
 
-    const [user, setUser] = useState('');
+    const [user, setUser] = useState('0');
 
     const [date, setDate] = useState({
         from: dateRange?.from,
-        to: dateRange?.to
-    })
+        to: dateRange?.to,
+    });
 
     useEffect(() => {
         if (date.from || date.to || user) {
@@ -91,40 +90,46 @@ export default function Dashboard({
                 headers: {
                     'X-Selected-User': user,
                     'X-From-Date': date.from,
-                    'X-To-Date': date.to
+                    'X-To-Date': date.to,
                 },
                 preserveScroll: true,
-                preserveState: true
+                preserveState: true,
             });
         }
-    }, [date, user])
+    }, [date, user]);
 
     return (
-        <AppLayout headData={{
-            title: 'Dashboard', button: <div className="flex gap-2">
-                {can('dashboard-all') &&
-                    <SelectInput
-                        placeholder="Select User"
-                        options={salesAgents}
-                        keys={{ valuekey: 'id', titlekey: 'name' }}
-                        value={user.toString()}
-                        onValueChange={(value) => setUser(value)}
-                        triggerClasses="w-auto max-h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
-                    />}
-                <DateInput
-                    placeholder='From'
-                    value={date.from}
-                    onChange={(e) => setDate({ ...date, from: e.target.value })}
-                    className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
-                />
-                <DateInput
-                    placeholder='To'
-                    value={date.to}
-                    onChange={(e) => setDate({ ...date, to: e.target.value })}
-                    className="w-auto h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
-                />
-            </div>
-        }}>
+        <AppLayout
+            headData={{
+                title: 'Dashboard',
+                button: (
+                    <div className="flex gap-2">
+                        {can('dashboard-all') && (
+                            <SelectInput
+                                placeholder="Select User"
+                                options={[{ id: '0', name: 'All' }, ...salesAgents]}
+                                keys={{ valuekey: 'id', titlekey: 'name' }}
+                                value={user.toString()}
+                                onValueChange={(value) => setUser(value)}
+                                triggerClasses="w-auto max-h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                            />
+                        )}
+                        <DateInput
+                            placeholder="From"
+                            value={date.from}
+                            onChange={(e) => setDate({ ...date, from: e.target.value })}
+                            className="h-7 w-auto bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                        />
+                        <DateInput
+                            placeholder="To"
+                            value={date.to}
+                            onChange={(e) => setDate({ ...date, to: e.target.value })}
+                            className="h-7 w-auto bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                        />
+                    </div>
+                ),
+            }}
+        >
             <Head title="Dashboard" />
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
                 <div className="space-y-2 xl:col-span-3">
@@ -339,7 +344,7 @@ export default function Dashboard({
                                                 ))}
                                     </LineChart>
                                 </ChartContainer>
-                                <div className="flex justify-center mt-4 gap-4 text-sm text-gray-700">
+                                <div className="mt-4 flex justify-center gap-4 text-sm text-gray-700">
                                     {Object.entries(chartConfig).map(([key, config]) => (
                                         <div key={key} className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded" style={{ backgroundColor: config.color }}></span>
@@ -503,47 +508,50 @@ export default function Dashboard({
                         </div>
 
                         {/* Todays Tasks*/}
-                        <div className="rounded-2xl bg-white p-6 shadow-md">
-                            <div className="mb-6 border-l-4 border-indigo-500 pl-4">
-                                <h2 className="text-xl font-bold text-gray-800">Today's Tasks</h2>
-                            </div>
 
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full text-left text-sm">
-                                    <thead>
-                                        <tr className="border-b bg-gray-50 text-xs tracking-wide text-gray-600 uppercase">
-                                            <th className="px-6 py-3">Title</th>
-                                            <th className="px-6 py-3">Time</th>
-                                            <th className="px-6 py-3">Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {todaysTasks.map((task, index) => (
-                                            <tr key={index} className="border-b transition hover:bg-gray-50">
-                                                <td className="px-6 py-4 font-medium text-gray-800">{task.title}</td>
-                                                <td className="px-6 py-4 text-gray-500">
-                                                    <span className="block">
-                                                        {task.start_time} &rarr; {task.end_time}
-                                                    </span>
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    {(() => {
-                                                        const statusMeta = getStatusMeta(task.status);
-                                                        return (
-                                                            <div
-                                                                className={`flex rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap text-white ${statusMeta.color}`}
-                                                            >
-                                                                {statusMeta.label}
-                                                            </div>
-                                                        );
-                                                    })()}
-                                                </td>
+                        {hasTeam('sales') && (
+                            <div className="rounded-2xl bg-white p-6 shadow-md">
+                                <div className="mb-6 border-l-4 border-indigo-500 pl-4">
+                                    <h2 className="text-xl font-bold text-gray-800">Today's Tasks</h2>
+                                </div>
+
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full text-left text-sm">
+                                        <thead>
+                                            <tr className="border-b bg-gray-50 text-xs tracking-wide text-gray-600 uppercase">
+                                                <th className="px-6 py-3">Title</th>
+                                                <th className="px-6 py-3">Time</th>
+                                                <th className="px-6 py-3">Status</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {todaysTasks.map((task, index) => (
+                                                <tr key={index} className="border-b transition hover:bg-gray-50">
+                                                    <td className="px-6 py-4 font-medium text-gray-800">{task.title}</td>
+                                                    <td className="px-6 py-4 text-gray-500">
+                                                        <span className="block">
+                                                            {task.start_time} &rarr; {task.end_time}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        {(() => {
+                                                            const statusMeta = getStatusMeta(task.status);
+                                                            return (
+                                                                <div
+                                                                    className={`flex rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap text-white ${statusMeta.color}`}
+                                                                >
+                                                                    {statusMeta.label}
+                                                                </div>
+                                                            );
+                                                        })()}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-                        </div>
+                        )}
 
                         <div className="rounded-xl bg-white p-6 shadow-sm">
                             <div className="mb-4 flex items-start justify-between">
@@ -660,34 +668,36 @@ export default function Dashboard({
                         </div>
                     </Card>
 
-                    <div className="rounded-xl bg-white p-4 shadow-md">
-                        <h2 className="mb-2 text-lg font-semibold">Today's Events</h2>
-                        <div className="relative">
-                            {/* Timeline vertical line */}
-                            <div className="absolute top-0 left-1 h-full w-0.5 bg-gray-200"></div>
+                    {hasTeam('sales') && (
+                        <div className="rounded-xl bg-white p-4 shadow-md">
+                            <h2 className="mb-2 text-lg font-semibold">Today's Events</h2>
+                            <div className="relative">
+                                {/* Timeline vertical line */}
+                                <div className="absolute top-0 left-1 h-full w-0.5 bg-gray-200"></div>
 
-                            <ul className="space-y-2">
-                                {todaysEvents.map((event, idx) => (
-                                    <li key={idx} className="flex items-start space-x-4">
-                                        {/* Timeline Dot */}
-                                        <div className="relative z-10 mt-1">
-                                            <div
-                                                className={`h-3 w-3 rounded-full border-2 border-white ${event.type === 'call' ? 'bg-green-300' : 'bg-yellow-300'} shadow`}
-                                            ></div>
-                                        </div>
-
-                                        {/* Checkbox and Content */}
-                                        <div className="flex flex-col">
-                                            <div className="flex items-center space-x-2">
-                                                <span className="text-sm font-medium text-gray-800">{event.title}</span>
+                                <ul className="space-y-2">
+                                    {todaysEvents.map((event, idx) => (
+                                        <li key={idx} className="flex items-start space-x-4">
+                                            {/* Timeline Dot */}
+                                            <div className="relative z-10 mt-1">
+                                                <div
+                                                    className={`h-3 w-3 rounded-full border-2 border-white ${event.type === 'call' ? 'bg-green-300' : 'bg-yellow-300'} shadow`}
+                                                ></div>
                                             </div>
-                                            <span className="text-xs text-gray-500">{event.start_time}</span>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
+
+                                            {/* Checkbox and Content */}
+                                            <div className="flex flex-col">
+                                                <div className="flex items-center space-x-2">
+                                                    <span className="text-sm font-medium text-gray-800">{event.title}</span>
+                                                </div>
+                                                <span className="text-xs text-gray-500">{event.start_time}</span>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

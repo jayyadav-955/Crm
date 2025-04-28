@@ -61,7 +61,10 @@ class LeadController extends Controller implements HasMiddleware
     public function index($slug)
     {
         $pipeline = Pipeline::where('slug', $slug)->firstOrFail();
-        return Inertia::render('Lead/Index', compact('pipeline'));
+
+        return Inertia::render('Lead/Index', [
+            'pipeline' => $pipeline,
+        ]);
     }
 
     /**
@@ -133,6 +136,14 @@ class LeadController extends Controller implements HasMiddleware
     {
         $lead = Lead::findByPermission($lead_id);
 
+        if ($lead->agent_id == Auth::id()) {
+            $canEdit = true;
+        } elseif (cando('edit-lead-others')) {
+            $canEdit = true;
+        } else {
+            $canEdit = false;
+        }
+
         return Inertia::render('Lead/Show', [
             'leadid' => Inertia::always($lead->id),
             'lead' => fn() => $lead->load([
@@ -142,6 +153,7 @@ class LeadController extends Controller implements HasMiddleware
                 'source:id,title',
                 'categories:id,title'
             ]),
+            'can_edit' => $canEdit,
             'agent' => fn() => $lead->agent()->select('id', 'name')->first(),
             'stage' => fn() => $lead->stage()->select('id', 'title', 'indexno')->first(),
             'notes' => Inertia::lazy(fn() => $lead->notes()->latest()->get()),

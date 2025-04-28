@@ -21,6 +21,7 @@ class RoleController extends Controller
 
         $desiredOrder = [
             'access_control',
+            'dashboard',
             'settings',
             'company',
             'lead',

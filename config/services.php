@@ -41,6 +41,7 @@ return [
             'sales' => 2,
             'support' => 5,
             'accounts' => 1,
+            'management'=>6
         ],
         'service_categories' => [
             'whatsapp' => 1,
