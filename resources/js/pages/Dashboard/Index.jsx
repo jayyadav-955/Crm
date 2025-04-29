@@ -594,7 +594,7 @@ export default function Dashboard({
                                 <CardHeader>
                                     <div className="justify flex justify-between">
                                         <div>
-                                            <CardTitle>Overall Sale</CardTitle>
+                                            <CardTitle>Overall Sale(Monthly)</CardTitle>
                                         </div>
                                         {/* <SelectInput
                                             placeholder="Select Duration"

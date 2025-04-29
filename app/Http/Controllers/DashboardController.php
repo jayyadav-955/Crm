@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+
     public function fetch()
     {
         $adminCount = Company::where('client_type', 'Admin')->count();
@@ -62,8 +63,8 @@ class DashboardController extends Controller
 
         if (cando('dashboard-all')) {
             $salesAgents = User::where('team_id', config('services.ids.teams.sales'))->get();
-            
-            if ($selectedUser!=0) {
+
+            if ($selectedUser != 0) {
                 $user = User::find($selectedUser);
             }
         }
@@ -122,6 +123,59 @@ class DashboardController extends Controller
             ]);
         }
 
+        if ($user->team_id == config('services.ids.teams.management')) {
+
+            return Inertia::render('Dashboard/Admin/Index', [
+                'salesAgents' => $salesAgents ?? null,
+                'dateRange' => $dateRange,
+                'company_count' => [
+                    'total' => array_sum($company_count),
+                    'admin' => $company_count['Admin'] ?? 0,
+                    'users' => $company_count['User'] ?? 0,
+                    'reseller' => $company_count['Reseller'] ?? 0
+                ],
+                'sales' => [
+                    'total_orders' => array_sum(array_column($orderStats, 'count')),
+                    'total_amount' => array_sum(array_column($orderStats, 'amount')),
+
+                    'new_sale' => array_sum(array_column($orderStats, 'new_sale')),
+                    'renewal' => array_sum(array_column($orderStats, 'renewal')),
+
+                    'pending_count' => $orderStats['pending']['count'] ?? 0,
+                    'pending_amount' => $orderStats['pending']['amount'] ?? 0,
+
+                    'approved_count' => $orderStats['approved']['count'] ?? 0,
+                    'approved_amount' => $orderStats['approved']['amount'] ?? 0,
+
+                    'outstanding_payment' => $paymentSums['outstanding'],
+                    'received_payment' => $paymentSums['received'],
+
+                    'tax_amount' => $this->getTaxAmount($user, $dateRange)
+                ],
+                'hotLeads' => $this->hotLeads($user),
+                'todaysTasks' => $this->todaysTasks($user),
+
+                'topClients' => $this->getTopClients($user),
+
+                'categorySummary' => $this->categorySummary($user, $dateRange),
+
+                'weeklyRevenueSummary' => $this->weeklyRevenueSummary($user),
+
+                'monthlyRevenueSummary' => $this->monthlyRevenueSummary($user),
+
+                'targetAchievement' => $this->targetAchievement($user),
+
+                'todaysEvents' => $this->todaysEvents($user),
+
+                'allUserStatistics' => $this->userStatistics(),
+
+                'latestPurchase' => $this->latestPurchases(),
+
+                'topSalesExecutives' => $this->topSalesExecutives()
+            ]);
+        }
+
+
         return Inertia::render('Dashboard/Index', [
             'salesAgents' => $salesAgents ?? null,
             'dateRange' => $dateRange,
@@ -164,6 +218,147 @@ class DashboardController extends Controller
 
             'todaysEvents' => $this->todaysEvents($user),
         ]);
+    }
+
+    protected function userStatisticsCompany()
+    {
+
+        $company = Company::select('account_manager', DB::raw('COUNT(id) as total'))
+            ->with(['accountManager:id,name'])
+            ->groupBy('account_manager')
+            ->get();
+
+        return $company;
+    }
+
+    protected function userStatisticsOrders()
+    {
+        $query = Order::query();
+
+        $orders = $query
+            ->select('is_new', 'created_by', DB::raw('SUM(total_amount) as total_amount'))
+            ->with(['createdBy:id,name'])
+            ->where('accounts_status', 'approved')
+            ->groupBy('is_new', 'created_by')
+            ->get();
+        $grouped = $orders->groupBy('created_by')->map(function ($items) {
+            $user = $items->first()->createdBy;
+
+            return [
+                'created_by' => [
+                    'id' => $user->id ?? null,
+                    'name' => $user->name ?? 'Unknown',
+                ],
+                'new_sales' => $items->where('is_new', 1)->sum('total_amount'),
+                'renewal' => $items->where('is_new', 0)->sum('total_amount'),
+            ];
+        })->values();
+
+        return $grouped;
+    }
+
+    protected function userStatistics()
+    {
+        $companyCounts = Company::select('account_manager', DB::raw('COUNT(id) as company_count'))
+            ->with('accountManager:id,name')
+            ->groupBy('account_manager')
+            ->get()
+            ->keyBy('account_manager');
+
+
+        // For all the below queries date filter will be used
+        $pendingApproval = Order::select('created_by', DB::raw('SUM(amount_pending) as pending_approval'))
+            ->where('accounts_status', 'pending')
+            ->groupBy('created_by')
+            ->get()
+            ->keyBy('created_by');
+
+        $pendingAmount = Order::select('created_by', DB::raw('SUM(amount_pending) as pending_amount'))
+            ->groupBy('created_by')
+            ->get()
+            ->keyBy('created_by');
+
+        $totalPayment = Order::select('created_by', DB::raw('SUM(total_amount) as total_amount'))
+            ->where('accounts_status', 'approved')
+            ->groupBy('created_by')
+            ->get()
+            ->keyBy('created_by');
+
+        $sales = Order::select('is_new', 'created_by', DB::raw('SUM(total_amount) as total_amount'))
+            ->where('accounts_status', 'approved')
+            ->groupBy('is_new', 'created_by')
+            ->get()
+            ->groupBy('created_by');
+
+        // === Collect all unique user IDs (from orders & companies) ===
+
+        $userIds = collect()
+            ->merge($pendingApproval->keys())
+            ->merge($pendingAmount->keys())
+            ->merge($totalPayment->keys())
+            ->merge($sales->keys())
+            ->merge($companyCounts->keys()) // from account_manager
+            ->unique();
+
+        // === Load users ===
+
+        $users = User::whereIn('id', $userIds)->select('id', 'name')->get()->keyBy('id');
+
+        // === Merge and return unified result ===
+
+        return $userIds->map(function ($userId) use (
+            $companyCounts,
+            $pendingApproval,
+            $pendingAmount,
+            $totalPayment,
+            $sales,
+            $users
+        ) {
+            $total = $totalPayment[$userId]->total_amount ?? 0;
+            $pending = $pendingAmount[$userId]->pending_amount ?? 0;
+            $salesItems = $sales[$userId] ?? collect();
+
+            return [
+                'user' => [
+                    'id' => $users[$userId]->id ?? null,
+                    'name' => $users[$userId]->name ?? 'Unknown',
+                ],
+                'company_count' => $companyCounts[$userId]->company_count ?? 0,
+                'pending_approval' => $pendingApproval[$userId]->pending_approval ?? 0,
+                'pending_amount' => $pending,
+                'total_amount' => $total,
+                'received_amount' => $total - $pending,
+                'new_sales' => $salesItems->where('is_new', 1)->sum('total_amount'),
+                'renewal' => $salesItems->where('is_new', 0)->sum('total_amount'),
+            ];
+        })->values();
+    }
+
+
+    protected function latestPurchases()
+    {
+
+        $latestOrders = Order::select('id', 'company_id', 'category_id', 'total_amount', 'created_at')
+            ->latest()
+            ->where('accounts_status', 'approved')
+            ->with(['service:id,title', 'company:id,company_name'])
+            ->take(10)
+            ->get();
+
+        return  $latestOrders;
+    }
+
+    protected function topSalesExecutives()
+    {
+        $salesPerson = Order::select('created_by', DB::raw('SUM(total_amount) as total_amount'))
+            ->with(['createdBy:id,name'])
+            ->where('accounts_status', 'approved')
+            ->groupBy('created_by')
+            ->orderBy('total_amount', 'DESC')
+            ->take(10)
+            ->get();
+
+        return $salesPerson;
     }
 
     protected function pendingTranscations()
@@ -268,7 +463,12 @@ class DashboardController extends Controller
     protected function weeklyRevenueSummary($user)
     {
         // Step 1: Get raw weekly data grouped by weekday and category
+        $startOfWeek = Carbon::now()->startOfWeek(); // Sunday
+        $endOfWeek = Carbon::now()->endOfWeek();     // Saturday
+
+
         $weeklyData = Order::where('accounts_status', 'approved')
+            ->whereBetween('orders.created_at', [$startOfWeek, $endOfWeek])
             ->whereHas('company', function ($query) use ($user) {
                 if ($user->team_id == config('services.ids.teams.sales')) {
                     $query->where('account_manager', $user->id);
@@ -289,7 +489,7 @@ class DashboardController extends Controller
                     return [$item->category_name => (float) $item->total_sale];
                 });
             });
-
+        // dd($weeklyData);
         // Step 2: Collect all unique categories from the whole week
         $allCategories = $weeklyData->flatMap(function ($day) {
             return $day->keys();
