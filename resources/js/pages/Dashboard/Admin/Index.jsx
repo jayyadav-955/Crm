@@ -46,6 +46,7 @@ const formatTarget = (num) => {
 export default function Dashboard({
     salesAgents,
     dateRange,
+    salesDateRange,
     company_count,
     sales,
     hotLeads,
@@ -59,7 +60,6 @@ export default function Dashboard({
     topSalesExecutives,
 }) {
     const { auth } = usePage().props;
-    console.log(latestPurchase);
 
     const [duration, setDuration] = useState('monthly');
     const getInitials = useInitials();
@@ -84,20 +84,26 @@ export default function Dashboard({
         to: dateRange?.to,
     });
 
+    const [salesDate, setSalesDate] = useState({
+        from: salesDateRange?.sales_from,
+        to: salesDateRange?.sales_to,
+    });
+
     useEffect(() => {
-        if (date.from || date.to) {
+        if (date.from || date.to || salesDate.from || salesDate.to) {
             router.reload({
-                // only: ['sales'],
                 headers: {
-                    'X-Selected-User': user,
-                    'X-From-Date': date.from,
-                    'X-To-Date': date.to,
+                    ...(user && { 'X-Selected-User': user }),
+                    ...(date.from && { 'X-From-Date': date.from }),
+                    ...(date.to && { 'X-To-Date': date.to }),
+                    ...(salesDate.from && { 'X-Sales-From-Date': salesDate.from }),
+                    ...(salesDate.to && { 'X-Sales-To-Date': salesDate.to }),
                 },
                 preserveScroll: true,
                 preserveState: true,
             });
         }
-    }, [date]);
+    }, [date, salesDate]);
 
     return (
         <AppLayout
@@ -653,7 +659,7 @@ export default function Dashboard({
                                 <CardHeader>
                                     <div className="justify flex justify-between">
                                         <div>
-                                            <CardTitle>Overall Sale</CardTitle>
+                                            <CardTitle>Overall Sale(Yearly)</CardTitle>
                                         </div>
                                         {/* <SelectInput
                                             placeholder="Select Duration"
@@ -758,24 +764,24 @@ export default function Dashboard({
                 </div> */}
 
                 {/* display user wise sales in table */}
-                {/* <div className="space-y-2 rounded rounded-md bg-white xl:col-span-3">
-                    <div className="flex items-end justify-end gap-2">
-                        <DateInput
-                            placeholder="From"
-                            value={date.from}
-                            onChange={(e) => setDate({ ...date, from: e.target.value })}
-                            className="h-7 w-auto bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
-                        />
-                        <DateInput
-                            placeholder="To"
-                            value={date.to}
-                            onChange={(e) => setDate({ ...date, to: e.target.value })}
-                            className="h-7 w-auto bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
-                        />
-                    </div>
-                </div> */}
                 <div className="space-y-2 xl:col-span-3">
-                    <div className="flex h-8 gap-2 rounded rounded-md border bg-white">Sales Executives</div>
+                    <div className="text-md justify flex h-12 justify-between gap-2 rounded rounded-md border bg-white px-1 py-2">
+                        <div className="font-semibold">Sales Executives</div>
+                        <div className="flex gap-2">
+                            <DateInput
+                                placeholder="From"
+                                value={salesDate.from}
+                                onChange={(e) => setSalesDate({ ...salesDate, from: e.target.value })}
+                                className="h-7 w-auto bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                            />
+                            <DateInput
+                                placeholder="To"
+                                value={salesDate.to}
+                                onChange={(e) => setSalesDate({ ...salesDate, to: e.target.value })}
+                                className="h-7 w-auto bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="space-y-2 xl:col-span-3">
@@ -783,7 +789,7 @@ export default function Dashboard({
                         <TableCard
                             columns={[
                                 'Sales User',
-                                'Total Companies',
+                                'Clients',
                                 'Total Amount',
                                 'Received Amount',
                                 'Outstandings',

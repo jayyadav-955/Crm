@@ -59,6 +59,9 @@ class DashboardController extends Controller
         $from = request()->header('X-From-Date') ?? now()->startOfMonth()->toDateString();
         $to = request()->header('X-To-Date') ?? now()->toDateString();
 
+        $sales_from = request()->header('X-Sales-From-Date') ?? now()->startOfMonth()->toDateString();
+        $sales_to = request()->header('X-Sales-To-Date') ?? now()->toDateString();
+
         $selectedUser = request()->header('X-Selected-User');
 
         if (cando('dashboard-all')) {
@@ -72,6 +75,12 @@ class DashboardController extends Controller
         $dateRange = [
             'from' => $from,
             'to' => $to
+        ];
+
+        // will be used for management only
+        $salesDateRange = [
+            'sales_from' => $sales_from,
+            'sales_to' => $sales_to
         ];
 
         $company_count = $this->getCompanyCount($user);
@@ -128,6 +137,7 @@ class DashboardController extends Controller
             return Inertia::render('Dashboard/Admin/Index', [
                 'salesAgents' => $salesAgents ?? null,
                 'dateRange' => $dateRange,
+                'salesDateRange' => $salesDateRange,
                 'company_count' => [
                     'total' => array_sum($company_count),
                     'admin' => $company_count['Admin'] ?? 0,
@@ -167,7 +177,7 @@ class DashboardController extends Controller
 
                 'todaysEvents' => $this->todaysEvents($user),
 
-                'allUserStatistics' => $this->userStatistics(),
+                'allUserStatistics' => $this->userStatistics($salesDateRange),
 
                 'latestPurchase' => $this->latestPurchases(),
 
@@ -257,7 +267,7 @@ class DashboardController extends Controller
         return $grouped;
     }
 
-    protected function userStatistics()
+    protected function userStatistics($salesDateRange)
     {
         $companyCounts = Company::select('account_manager', DB::raw('COUNT(id) as company_count'))
             ->with('accountManager:id,name')
@@ -269,23 +279,35 @@ class DashboardController extends Controller
         // For all the below queries date filter will be used
         $pendingApproval = Order::select('created_by', DB::raw('SUM(amount_pending) as pending_approval'))
             ->where('accounts_status', 'pending')
+            ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
+                $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
+            })
             ->groupBy('created_by')
             ->get()
             ->keyBy('created_by');
 
         $pendingAmount = Order::select('created_by', DB::raw('SUM(amount_pending) as pending_amount'))
+            ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
+                $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
+            })
             ->groupBy('created_by')
             ->get()
             ->keyBy('created_by');
 
         $totalPayment = Order::select('created_by', DB::raw('SUM(total_amount) as total_amount'))
             ->where('accounts_status', 'approved')
+            ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
+                $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
+            })
             ->groupBy('created_by')
             ->get()
             ->keyBy('created_by');
 
         $sales = Order::select('is_new', 'created_by', DB::raw('SUM(total_amount) as total_amount'))
             ->where('accounts_status', 'approved')
+            ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
+                $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
+            })
             ->groupBy('is_new', 'created_by')
             ->get()
             ->groupBy('created_by');

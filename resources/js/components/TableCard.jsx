@@ -28,7 +28,7 @@ export default function TableCard({ columns, data, rows, path, action }) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-[100px]"></TableHead>
+                        <TableHead className="w-[100px]">Sr.No</TableHead>
                         {columns.map((column, index) => (
                             <TableHead key={index}>{column}</TableHead>
                         ))}
