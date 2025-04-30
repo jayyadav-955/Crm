@@ -55,7 +55,7 @@ class DashboardController extends Controller
     {
 
         $user = Auth::user();
-
+        $sales_user = (object) ['id' => 0];
         $from = request()->header('X-From-Date') ?? now()->startOfMonth()->toDateString();
         $to = request()->header('X-To-Date') ?? now()->toDateString();
 
@@ -64,13 +64,20 @@ class DashboardController extends Controller
 
         $selectedUser = request()->header('X-Selected-User');
 
+        $selectedSalesUser = request()->header('X-Selected-sales-User');
+
         if (cando('dashboard-all')) {
             $salesAgents = User::where('team_id', config('services.ids.teams.sales'))->get();
 
             if ($selectedUser != 0) {
                 $user = User::find($selectedUser);
             }
+
+            if ($selectedSalesUser != 0 && $selectedSalesUser != null) {
+                $sales_user = User::find($selectedSalesUser);
+            }
         }
+
 
         $dateRange = [
             'from' => $from,
@@ -177,7 +184,7 @@ class DashboardController extends Controller
 
                 'todaysEvents' => $this->todaysEvents($user),
 
-                'allUserStatistics' => $this->userStatistics($salesDateRange),
+                'allUserStatistics' => $this->userStatistics($salesDateRange, $sales_user),
 
                 'latestPurchase' => $this->latestPurchases(),
 
@@ -267,7 +274,7 @@ class DashboardController extends Controller
         return $grouped;
     }
 
-    protected function userStatistics($salesDateRange)
+    protected function userStatistics($salesDateRange, $sales_user)
     {
         $companyCounts = Company::select('account_manager', DB::raw('COUNT(id) as company_count'))
             ->with('accountManager:id,name')
@@ -279,6 +286,9 @@ class DashboardController extends Controller
         // For all the below queries date filter will be used
         $pendingApproval = Order::select('created_by', DB::raw('SUM(amount_pending) as pending_approval'))
             ->where('accounts_status', 'pending')
+            ->when($sales_user->id != 0, function ($q) use ($sales_user) {
+                $q->where('created_by', $sales_user->id);
+            })
             ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
                 $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
             })
@@ -287,6 +297,9 @@ class DashboardController extends Controller
             ->keyBy('created_by');
 
         $pendingAmount = Order::select('created_by', DB::raw('SUM(amount_pending) as pending_amount'))
+            ->when($sales_user->id != 0, function ($q) use ($sales_user) {
+                $q->where('created_by', $sales_user->id);
+            })
             ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
                 $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
             })
@@ -295,6 +308,9 @@ class DashboardController extends Controller
             ->keyBy('created_by');
 
         $totalPayment = Order::select('created_by', DB::raw('SUM(total_amount) as total_amount'))
+            ->when($sales_user->id != 0, function ($q) use ($sales_user) {
+                $q->where('created_by', $sales_user->id);
+            })
             ->where('accounts_status', 'approved')
             ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
                 $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
@@ -304,6 +320,9 @@ class DashboardController extends Controller
             ->keyBy('created_by');
 
         $sales = Order::select('is_new', 'created_by', DB::raw('SUM(total_amount) as total_amount'))
+            ->when($sales_user->id != 0, function ($q) use ($sales_user) {
+                $q->where('created_by', $sales_user->id);
+            })
             ->where('accounts_status', 'approved')
             ->when($salesDateRange['sales_from'] && $salesDateRange['sales_to'], function ($q) use ($salesDateRange) {
                 $q->whereBetween(DB::raw('DATE(created_at)'), [$salesDateRange['sales_from'], $salesDateRange['sales_to']]);
@@ -322,7 +341,11 @@ class DashboardController extends Controller
             ->merge($companyCounts->keys()) // from account_manager
             ->unique();
 
-        // === Load users ===
+        // if user is selected then it will filter the selected user and return the same
+        if ($sales_user->id != 0) {
+            $userIds = collect([$sales_user->id]);
+        }
+
 
         $users = User::whereIn('id', $userIds)->select('id', 'name')->get()->keyBy('id');
 

@@ -2,6 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, router, usePage } from '@inertiajs/react';
 
 import DateInput from '@/components/DateInput';
+import SelectInput from '@/components/SelectInput';
 import TableCard from '@/components/TableCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
@@ -79,6 +80,8 @@ export default function Dashboard({
 
     const [user, setUser] = useState('0');
 
+    const [salesUser, setSalesUser] = useState('0');
+
     const [date, setDate] = useState({
         from: dateRange?.from,
         to: dateRange?.to,
@@ -90,7 +93,7 @@ export default function Dashboard({
     });
 
     useEffect(() => {
-        if (date.from || date.to || salesDate.from || salesDate.to) {
+        if (date.from || date.to || salesDate.from || salesDate.to || salesUser) {
             router.reload({
                 headers: {
                     ...(user && { 'X-Selected-User': user }),
@@ -98,12 +101,13 @@ export default function Dashboard({
                     ...(date.to && { 'X-To-Date': date.to }),
                     ...(salesDate.from && { 'X-Sales-From-Date': salesDate.from }),
                     ...(salesDate.to && { 'X-Sales-To-Date': salesDate.to }),
+                    ...(salesUser && { 'X-Selected-sales-User': salesUser }),
                 },
                 preserveScroll: true,
                 preserveState: true,
             });
         }
-    }, [date, salesDate]);
+    }, [date, salesDate, salesUser]);
 
     return (
         <AppLayout
@@ -111,16 +115,6 @@ export default function Dashboard({
                 title: 'Management Dashboard',
                 button: (
                     <div className="flex gap-2">
-                        {/* {can('dashboard-all') && (
-                            <SelectInput
-                                placeholder="Select User"
-                                options={[{ id: '0', name: 'All' }, ...salesAgents]}
-                                keys={{ valuekey: 'id', titlekey: 'name' }}
-                                value={user.toString()}
-                                onValueChange={(value) => setUser(value)}
-                                triggerClasses="w-auto max-h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
-                            />
-                        )} */}
                         <DateInput
                             placeholder="From"
                             value={date.from}
@@ -768,6 +762,16 @@ export default function Dashboard({
                     <div className="text-md justify flex h-12 justify-between gap-2 rounded rounded-md border bg-white px-1 py-2">
                         <div className="font-semibold">Sales Executives</div>
                         <div className="flex gap-2">
+                            {can('dashboard-all') && (
+                                <SelectInput
+                                    placeholder="Select User"
+                                    options={[{ id: '0', name: 'All' }, ...salesAgents]}
+                                    keys={{ valuekey: 'id', titlekey: 'name' }}
+                                    value={salesUser.toString()}
+                                    onValueChange={(value) => setSalesUser(value)}
+                                    triggerClasses="w-auto max-h-7 bg-[#f3f5f7] bg-gradient-to-b from-[#ffffff]"
+                                />
+                            )}
                             <DateInput
                                 placeholder="From"
                                 value={salesDate.from}
