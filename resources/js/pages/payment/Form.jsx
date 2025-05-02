@@ -323,7 +323,10 @@ const CompanyForm = ({ company, services, banks, pendingCredits }) => {
                                         type="date"
                                         label="Payment Date"
                                         value={data.payment_date}
-                                        max={new Date().toISOString().split('T')[0]}
+                                        min={data.payment_type !== 'postpaid' 
+                                            ? new Date(Date.now() - 86400000).toISOString().split('T')[0] 
+                                            : undefined}
+                                        max={new Date().toISOString().split('T')[0]} // today
                                         error={errors.payment_date}
                                         onChange={(e) => setData('payment_date', e.target.value)}
                                     />
