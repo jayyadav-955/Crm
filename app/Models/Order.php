@@ -4,9 +4,13 @@ namespace App\Models;
 
 use App\Observers\OrderObserver;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Order extends Model
+class Order extends Model implements HasMedia
 {
+    use InteractsWithMedia;
+
     protected static function booted()
     {
         static::observe(OrderObserver::class);
@@ -27,7 +31,9 @@ class Order extends Model
         'remark',
         'manager_remark',
         'due_date',
-        'is_new'
+        'is_new',
+        'invoice_number', // Invoice number from the tally 
+        'invoice_date' // Invoice date from the tally 
     ];
 
     protected $appends = ['username'];

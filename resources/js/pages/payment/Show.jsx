@@ -63,22 +63,27 @@ export default function Show({ order }) {
                                 <h4 className="font-medium text-gray-700">Manager Approval</h4>
                                 <div className="flex items-center gap-2 text-gray-500">
                                     <span>{capitalize(order.manager_status)}</span>
-                                    {hasRole('Sales Manager') && order.manager_status !== 'approved' && hoursDiff < 24 && (
-                                        <button
-                                            onClick={() => {
-                                                setModalData(order);
-                                                setformType('manager');
-                                                setOpenModal(true);
-                                            }}
-                                            className="transition hover:text-blue-500"
-                                        >
-                                            <PencilIcon size={18} />
-                                        </button>
-                                    )}
+                                    {hasRole('Sales Manager') &&
+                                        order.manager_status !== 'approved' &&
+                                        (hoursDiff < 24 || order.payment_type === 'postpaid') && (
+                                            <button
+                                                onClick={() => {
+                                                    setModalData(order);
+                                                    setformType('manager');
+                                                    setOpenModal(true);
+                                                }}
+                                                className="transition hover:text-blue-500"
+                                            >
+                                                <PencilIcon size={18} />
+                                            </button>
+                                        )}
                                 </div>
-                                {order.manager_status !== 'approved' && order.accounts_status !== 'approved' && hoursDiff > 24 && (
-                                    <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>
-                                )}
+                                {order.manager_status !== 'approved' &&
+                                    order.accounts_status !== 'approved' &&
+                                    hoursDiff > 24 &&
+                                    order.payment_type !== 'postpaid' && (
+                                        <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>
+                                    )}
                             </div>
                         )}
                         <div>
@@ -87,8 +92,8 @@ export default function Show({ order }) {
                                 <span>{capitalize(order.accounts_status)}</span>
                                 {can('approve-payment') &&
                                     (order.manager_status === 'approved' || order.manager_status === null) &&
-                                    order.accounts_status === 'pending' &&
-                                    hoursDiff < 24 && (
+                                    (order.payment_type === 'postpaid' || hoursDiff < 24) &&
+                                    order.accounts_status === 'pending' && (
                                         <button
                                             onClick={() => {
                                                 setModalData(order);
@@ -101,9 +106,12 @@ export default function Show({ order }) {
                                         </button>
                                     )}
                             </div>
-                            {order.manager_status == 'approved' && order.accounts_status !== 'approved' && hoursDiff > 24 && (
-                                <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>
-                            )}
+                            {(order.manager_status === 'approved' || order.manager_status === null) &&
+                                order.accounts_status !== 'approved' &&
+                                hoursDiff > 24 &&
+                                order.payment_type !== 'postpaid' && (
+                                    <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>
+                                )}
                         </div>
                         <div>
                             <h4 className="font-medium text-gray-700">Approved/Rejected By</h4>

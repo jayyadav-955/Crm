@@ -19,6 +19,8 @@ use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
+
+
 class OrderController extends Controller implements HasMiddleware
 {
     public static function middleware(): array
@@ -345,27 +347,36 @@ class OrderController extends Controller implements HasMiddleware
     public function status(Request $request, $order_id)
     {
         $request->validate([
+            'invoice_number' => 'required|max:50',
+            'invoice_date' => 'required|date',
             'accounts_status' => 'required|in:approved,rejected',
             'transaction_remark' => 'required|max:255',
-            'invoice_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048|required_if:accounts_status,approved',
+            'invoice_file' => 'nullable|file|mimes:pdf|max:2048|required_if:accounts_status,approved',
         ]);
 
         $order = Order::find($order_id);
 
         $order->update([
             'accounts_status' => $request->accounts_status,
-            'accounts_app_rej_by' => $request->user()->id
+            'accounts_app_rej_by' => $request->user()->id,
+            'invoice_number' => $request->invoice_number,
+            'invoice_date' => $request->invoice_date
         ]);
 
         if ($request->accounts_status === "approved") {
             if (in_array($order->payment_type, ['prepaid', 'partial_paid'])) {
-                $transaction = $order->transactions()->first();
-                $transaction->update(['remark' => $request->transaction_remark]);
+            $transaction = $order->transactions()->first();
+            $transaction->update(['remark' => $request->transaction_remark]);
 
-                if ($request->hasFile('invoice_file')) {
-                    $transaction->addMedia($request->file('invoice_file'))
-                        ->toMediaCollection('invoices');
-                }
+            if ($request->hasFile('invoice_file')) {
+                $order->addMedia($request->file('invoice_file'))
+                    ->toMediaCollection('invoices');
+            }
+            }
+
+            if($order->payment_type === 'postpaid'){
+                // store inoive pdf against order and when transcation is added then by sales user then display that invoice agsingt each line item of the transcation
+                
             }
         }
 
@@ -492,7 +503,7 @@ class OrderController extends Controller implements HasMiddleware
         if ($exists) {
             return ResponseService::warningResponse('Unauthorized to perform this operation.');
         }
-        
+
         $order = Order::where('payment_type', 'postpaid')->findOrFail($order_id);
 
         $request->validate([

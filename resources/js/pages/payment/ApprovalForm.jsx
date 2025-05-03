@@ -1,26 +1,29 @@
-import SelectInput from "@/components/SelectInput";
-import TextareaInput from "@/components/TextareaInput";
-import TextInput from "@/components/TextInput";
-import { Button } from "@/components/ui/button";
-import { DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { AppContext } from "@/context/ContextProvider";
-import { status } from "@/lib/utils";
-import { useForm } from "@inertiajs/react";
-import { useContext } from "react";
+import SelectInput from '@/components/SelectInput';
+import TextareaInput from '@/components/TextareaInput';
+import TextInput from '@/components/TextInput';
+import { Button } from '@/components/ui/button';
+import { DialogClose, DialogFooter } from '@/components/ui/dialog';
+import { AppContext } from '@/context/ContextProvider';
+import { status } from '@/lib/utils';
+import { useForm } from '@inertiajs/react';
+import { useContext } from 'react';
 
 export default function ApprovalForm({ pdata }) {
-    const { setOpenModal } = useContext(AppContext)
+    const { setOpenModal } = useContext(AppContext);
 
     const { data, setData, post, processing, errors } = useForm({
         accounts_status: '',
         invoice_file: '',
         transaction_remark: '',
+        invoice_number: '',
+        invoice_date: '',
     });
 
+    // while uploding invoice only pdf should be
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         const maxSize = 2 * 1024 * 1024;
-        const allowedTypes = ['application/pdf', 'image/png', 'image/jpg', 'image/jpeg'];
+        const allowedTypes = ['application/pdf'];
 
         if (file) {
             if (file.size > maxSize) {
@@ -30,7 +33,7 @@ export default function ApprovalForm({ pdata }) {
             }
 
             if (!allowedTypes.includes(file.type)) {
-                alert('Only .pdf, .png, .jpg, .jpeg files are allowed.');
+                alert('Only .pdf files are allowed.');
                 setData('invoice_file', '');
                 return;
             }
@@ -62,6 +65,22 @@ export default function ApprovalForm({ pdata }) {
                     error={errors.accounts_status}
                     onValueChange={(value) => setData('accounts_status', value)}
                 />
+                <TextInput
+                    type="text"
+                    label="Invoice Number"
+                    value={data.invoice_number}
+                    error={errors.invoice_number}
+                    onChange={(e) => setData('invoice_number', e.target.value)}
+                    required
+                />
+                <TextInput
+                    type="date"
+                    label="Invoice Date"
+                    value={data.invoice_date}
+                    error={errors.invoice_date}
+                    onChange={(e) => setData('invoice_date', e.target.value)}
+                    required
+                />
                 <TextareaInput
                     label="Remark"
                     value={data.transaction_remark}
@@ -84,9 +103,11 @@ export default function ApprovalForm({ pdata }) {
                             Close
                         </Button>
                     </DialogClose>
-                    <Button type="submit" disabled={processing}>Submit</Button>
+                    <Button type="submit" disabled={processing}>
+                        Submit
+                    </Button>
                 </DialogFooter>
             </div>
         </form>
-    )
+    );
 }
