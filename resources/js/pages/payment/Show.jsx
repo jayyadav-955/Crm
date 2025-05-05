@@ -11,6 +11,7 @@ import ApprovalForm from './ApprovalForm';
 import ManagerApprovalForm from './ManagerApprovalForm';
 
 export default function Show({ order }) {
+    console.log(JSON.stringify(order));
     const orderCreatedAt = new Date(order.created_at); // Assuming order.created_at is a valid date string
     const now = new Date();
 
@@ -33,11 +34,10 @@ export default function Show({ order }) {
                 <Modal title="Payment Approval Form">
                     {formType === 'accounts' ? <ApprovalForm pdata={modalData} /> : <ManagerApprovalForm pdata={modalData} />}
                 </Modal>
-
                 {/* HEADER INFO */}
                 <section className="rounded-lg border p-4">
                     <h3 className="mb-4 text-2xl font-bold text-gray-800">Order Details</h3>
-                    <div className="grid grid-cols-1 gap-4 text-gray-700 md:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 text-gray-700 md:grid-cols-4">
                         {[
                             { label: 'Service Name', value: order.service?.title },
                             { label: 'Platform', value: order.platform_url?.link },
@@ -45,6 +45,16 @@ export default function Show({ order }) {
                             { label: 'Created By', value: order.created_by?.name },
                             { label: 'Date', value: new Date(order.created_at).toLocaleString() },
                             { label: 'Sale Type', value: order.is_new ? 'New' : 'Renewal (Old)' },
+                            {
+                                label: 'Invoice File',
+                                value: order.invoice?.url ? (
+                                    <a href={order.invoice.url} target="_blank" className="text-blue-600 hover:underline">
+                                        <File />
+                                    </a>
+                                ) : (
+                                    'N/A'
+                                ),
+                            },
                         ].map((item, index) => (
                             <div key={index}>
                                 <h4 className="font-medium">{item.label}</h4>
@@ -119,7 +129,6 @@ export default function Show({ order }) {
                         </div>
                     </div>
                 </section>
-
                 {/* SERVICE ITEMS */}
                 <section className="space-y-4 rounded-lg border p-4">
                     <div className="flex justify-between">
@@ -150,7 +159,6 @@ export default function Show({ order }) {
                         ]}
                     />
                 </section>
-
                 {/* PAYMENT DETAILS */}
                 <section className="rounded-lg border p-4">
                     <h3 className="mb-4 text-2xl font-bold text-gray-800">Payment Details</h3>
@@ -169,7 +177,6 @@ export default function Show({ order }) {
                         </div>
                     </div>
                 </section>
-
                 {/* TRANSACTIONS */}
                 <section className="space-y-4 rounded-lg border p-4">
                     <h3 className="text-2xl font-bold text-gray-800">Transactions</h3>
@@ -180,7 +187,7 @@ export default function Show({ order }) {
                             'Bank',
                             'Amount',
                             'P. Screenshot',
-                            'Invoice',
+                            // 'Invoice',
                             'Payment Date',
                             'Entered On',
                             'Remark',
@@ -200,14 +207,28 @@ export default function Show({ order }) {
                                         </a>
                                     ),
                             },
-                            {
-                                cell: (item) =>
-                                    item.invoice && (
-                                        <a href={item.invoice?.url} target="_blank" className="text-blue-600 hover:underline">
-                                            <File />
-                                        </a>
-                                    ),
-                            },
+                            // {
+                            //     cell: (item) =>
+                            //         item.invoice && (
+                            //             <a href={item.invoice?.url} target="_blank" className="text-blue-600 hover:underline">
+                            //                 <File />
+                            //             </a>
+                            //         ),
+                            // },
+                            // {
+                            //     cell: (item) => {
+                            //         const isPostpaid = order.payment_type === 'postpaid';
+                            //         const invoice = isPostpaid ? order.invoice : item.invoice;
+                            
+                            //         return invoice?.url ? (
+                            //             <a href={invoice.url} target="_blank" className="text-blue-600 hover:underline">
+                            //                 <File />
+                            //             </a>
+                            //         ) : (
+                            //             <span className="text-gray-500">N/A</span>
+                            //         );
+                            //     },
+                            // },
                             { cell: (item) => item.payment_date },
                             { cell: (item) => new Date(item.created_at).toLocaleString() },
                             { cell: (item) => item.remark },

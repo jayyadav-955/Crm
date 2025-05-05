@@ -1,17 +1,11 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, usePage } from '@inertiajs/react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-} from '@/components/ui/chart';
-import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } from 'lucide-react';
-import React, { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, XAxis } from 'recharts';
-import { currencyfy, getStatusMeta } from '@/lib/utils';
+import { Card } from '@/components/ui/card';
 import { useInitials } from '@/hooks/use-initials';
+import { currencyfy, getStatusMeta } from '@/lib/utils';
+import { ChartNoAxesCombined, Clock, Crown, HandCoins, IndianRupee, Percent } from 'lucide-react';
+import { useState } from 'react';
 
 const chartConfig = {
     SMS: {
@@ -48,13 +42,11 @@ function formatTo12Hour(timeStr) {
     return date.toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
-        hour12: true
+        hour12: true,
     });
 }
 
-
-export default function Index({ company_count, sales, todaysTasks, topClients, categorySummary, todaysEvents,pendingTranscations }) {
-
+export default function Index({ company_count, sales, todaysTasks, topClients, categorySummary, todaysEvents, pendingTranscations }) {
     const { auth } = usePage().props;
     const [duration, setDuration] = useState('monthly');
 
@@ -62,12 +54,9 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
 
     // this is the summary of the product categories
 
-    const totalCount = Object.values(categorySummary).reduce(
-        (sum, val) => sum + parseFloat(val),
-        0
-    );
+    const totalCount = Object.values(categorySummary).reduce((sum, val) => sum + parseFloat(val), 0);
 
-    const COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-green-500',];
+    const COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-green-500'];
 
     const productData = Object.entries(categorySummary).map(([name, count], index) => ({
         name,
@@ -80,12 +69,12 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
     return (
         <AppLayout headData={{ title: 'Dashboard' }}>
             <Head title="Dashboard" />
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 bg-[#f4f9fb] p-6 -my-6 -mx-2">
-                <div className="xl:col-span-3 space-y-2">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="-mx-2 -my-6 grid grid-cols-1 gap-4 bg-[#f4f9fb] p-6 xl:grid-cols-4">
+                <div className="space-y-2 xl:col-span-3">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <div className="grid grid-cols-2 gap-4">
                             {/* Welcome Card */}
-                            <div className="col-span-2 relative flex items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-10 py-12 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="relative col-span-2 flex items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-10 py-12 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="max-w-md">
                                     <p className="mb-1 border-l-4 border-cyan-500 pl-2 text-sm text-cyan-600">Hi, Welcome Back</p>
                                     <h2 className="mb-1 text-2xl font-semibold text-gray-900">
@@ -102,55 +91,67 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                     </p>
                                 </div>
 
-                                <img src="/assets/crm_welcom_img.png" alt="Welcome Illustration"
-                                    className="absolute right-0 bottom-0 w-48 md:w-56 pointer-events-none select-none" />
+                                <img
+                                    src="/assets/crm_welcom_img.png"
+                                    alt="Welcome Illustration"
+                                    className="pointer-events-none absolute right-0 bottom-0 w-48 select-none md:w-56"
+                                />
 
-                                <img src="/assets/bg_img.png" alt="Background"
-                                    className="absolute top-0 right-0 w-32 object-cover pointer-events-none select-none" />
+                                <img
+                                    src="/assets/bg_img.png"
+                                    alt="Background"
+                                    className="pointer-events-none absolute top-0 right-0 w-32 object-cover select-none"
+                                />
                             </div>
 
                             {/* Outstanding */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h3 className="text-lg font-semibold text-gray-800">Outstanding</h3>
                                     </div>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500 text-white shadow-md">
-                                        <HandCoins className="h-5 w-5" />
+                                        <a href={route('payment.pending')} target="_blank">
+                                            <HandCoins className="h-5 w-5" />
+                                        </a>
                                     </div>
                                 </div>
 
                                 <div className="mt-6">
                                     <div className="text-sm text-gray-600">Total Outstanding</div>
-                                    <div className="text-2xl font-bold text-blue-600 mt-1">{currencyfy(sales.outstanding_payment)}</div>
+                                    <div className="mt-1 text-2xl font-bold text-blue-600">{currencyfy(sales.outstanding_payment)}</div>
                                 </div>
                             </div>
 
                             {/* Received Payment */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h3 className="text-lg font-semibold text-gray-800">Received Payment</h3>
                                     </div>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white shadow-md">
-                                        <IndianRupee className="h-5 w-5" />
+                                        <a href={route('transactions')} target="_blank">
+                                            <IndianRupee className="h-5 w-5" />
+                                        </a>
                                     </div>
                                 </div>
 
                                 <div className="mt-6">
                                     <div className="text-sm text-gray-600">Total Received</div>
-                                    <div className="text-2xl font-bold text-green-600 mt-1">{currencyfy(sales.received_payment)}</div>
+                                    <div className="mt-1 text-2xl font-bold text-green-600">{currencyfy(sales.received_payment)}</div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             {/* customer */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-semibold text-gray-800">Customers</h3>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-500 text-white shadow">
-                                        <Crown className="h-5 w-5" />
+                                        <a href={route('company.index')} target="_blank">
+                                            <Crown className="h-5 w-5" />
+                                        </a>
                                     </div>
                                 </div>
 
@@ -175,7 +176,7 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                             </div>
 
                             {/* sale */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-semibold text-gray-800">Sales Overview</h3>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-pink-500 text-white shadow">
@@ -194,18 +195,21 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                     </div>
                                 </div>
 
-                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-pink-400 pl-2">
+                                <p className="mt-5 border-l-2 border-dashed border-pink-400 pl-2 text-xs text-gray-400 italic">
                                     * Includes only approved forms amount
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h3 className="text-lg font-semibold text-gray-800">Pending Approval</h3>
                                     </div>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-400 text-white shadow-md">
-                                        <Clock className="h-5 w-5" />
+
+                                        <a href={route('payment.index')} target="_blank">
+                                            <Clock className="h-5 w-5" />
+                                        </a>
                                     </div>
                                 </div>
 
@@ -220,13 +224,13 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                     </div>
                                 </div>
 
-                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-yellow-400 pl-2">
+                                <p className="mt-5 border-l-2 border-dashed border-yellow-400 pl-2 text-xs text-gray-400 italic">
                                     * Forms not yet approved by accounts
                                 </p>
                             </div>
 
                             {/* Total Tax */}
-                            <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+                            <div className="rounded-2xl bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-semibold text-gray-800">Total Tax (GST)</h3>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500 text-white shadow">
@@ -236,10 +240,10 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
 
                                 <div className="mt-5 flex items-center justify-between text-sm text-gray-600">
                                     <span className="text-base">GST Amount</span>
-                                    <span className="font-semibold text-red-600 text-base">{currencyfy(sales.tax_amount)}</span>
+                                    <span className="text-base font-semibold text-red-600">{currencyfy(sales.tax_amount)}</span>
                                 </div>
 
-                                <p className="mt-5 text-xs text-gray-400 italic border-l-2 border-dashed border-red-400 pl-2">
+                                <p className="mt-5 border-l-2 border-dashed border-red-400 pl-2 text-xs text-gray-400 italic">
                                     * Calculated on order items with applicable tax
                                 </p>
                             </div>
@@ -284,7 +288,6 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                 </ChartContainer>
                             </CardContent>
                         </Card> */}
-
 
                         {/* <div className="rounded-2xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                             <div className="mb-4">
@@ -382,15 +385,15 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                         </div>
 
                         {/* Todays Tasks*/}
-                        <div className="p-6 bg-white rounded-2xl shadow-md">
+                        <div className="rounded-2xl bg-white p-6 shadow-md">
                             <div className="mb-6 border-l-4 border-indigo-500 pl-4">
                                 <h2 className="text-xl font-bold text-gray-800">Today's Tasks</h2>
                             </div>
 
                             <div className="overflow-x-auto">
-                                <table className="min-w-full text-sm text-left">
+                                <table className="min-w-full text-left text-sm">
                                     <thead>
-                                        <tr className="border-b bg-gray-50 text-gray-600 uppercase tracking-wide text-xs">
+                                        <tr className="border-b bg-gray-50 text-xs tracking-wide text-gray-600 uppercase">
                                             <th className="px-6 py-3">Title</th>
                                             <th className="px-6 py-3">Time</th>
                                             <th className="px-6 py-3">Status</th>
@@ -398,8 +401,8 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                     </thead>
                                     <tbody>
                                         {todaysTasks.map((task, index) => (
-                                            <tr key={index} className="border-b hover:bg-gray-50 transition">
-                                                <td className="px-6 py-4 text-gray-800 font-medium">{task.title}</td>
+                                            <tr key={index} className="border-b transition hover:bg-gray-50">
+                                                <td className="px-6 py-4 font-medium text-gray-800">{task.title}</td>
                                                 <td className="px-6 py-4 text-gray-500">
                                                     <span className="block">
                                                         {task.start_time} &rarr; {task.end_time}
@@ -410,7 +413,7 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                                         const statusMeta = getStatusMeta(task.status);
                                                         return (
                                                             <div
-                                                                className={`flex px-3 py-1 text-xs font-semibold text-white rounded-full whitespace-nowrap ${statusMeta.color}`}
+                                                                className={`flex rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap text-white ${statusMeta.color}`}
                                                             >
                                                                 {statusMeta.label}
                                                             </div>
@@ -455,7 +458,6 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                 ))}
                             </div>
                         </div> */}
-
 
                         {/* Overall Sale */}
                         {/* <div>
@@ -570,7 +572,7 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                     </Card>
 
                     <div className="rounded-xl bg-white p-4 shadow-md">
-                        <h2 className="text-lg font-semibold mb-2">Today's Events</h2>
+                        <h2 className="mb-2 text-lg font-semibold">Today's Events</h2>
                         <div className="relative">
                             {/* Timeline vertical line */}
                             <div className="absolute top-0 left-1 h-full w-0.5 bg-gray-200"></div>
@@ -580,15 +582,15 @@ export default function Index({ company_count, sales, todaysTasks, topClients, c
                                     <li key={idx} className="flex items-start space-x-4">
                                         {/* Timeline Dot */}
                                         <div className="relative z-10 mt-1">
-                                            <div className={`h-3 w-3 rounded-full border-2 border-white ${event.type === 'call' ? 'bg-green-300' : 'bg-yellow-300'} shadow`}></div>
+                                            <div
+                                                className={`h-3 w-3 rounded-full border-2 border-white ${event.type === 'call' ? 'bg-green-300' : 'bg-yellow-300'} shadow`}
+                                            ></div>
                                         </div>
 
                                         {/* Checkbox and Content */}
                                         <div className="flex flex-col">
                                             <div className="flex items-center space-x-2">
-                                                <span className="text-sm font-medium text-gray-800">
-                                                    {event.title}
-                                                </span>
+                                                <span className="text-sm font-medium text-gray-800">{event.title}</span>
                                             </div>
                                             <span className="text-xs text-gray-500">{formatTo12Hour(event.start_time)}</span>
                                         </div>

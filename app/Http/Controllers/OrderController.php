@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItems;
 use App\Models\Service;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Services\ResponseService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -65,10 +66,14 @@ class OrderController extends Controller implements HasMiddleware
 
     public function accountsFetch(Request $request)
     {
+
         $perPage = $request->input('perpage', 10);
         $orders = QueryBuilder::for(Order::class)
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search', 'company.company_search'),
+                AllowedFilter::callback('created_by', function ($query, $value) {
+                    $query->where('created_by', $value);
+                }),
             ]))
             ->with([
                 'company:id,company_name',
@@ -78,8 +83,10 @@ class OrderController extends Controller implements HasMiddleware
                 'managerAppRejBy:id,name',
                 'accountsAppRejBy:id,name'
             ])
-            ->where('manager_status', 'approved')
-            ->orWhereNull('manager_status')
+            ->where(function ($q) {
+                $q->where('manager_status', 'approved')
+                    ->orWhereNull('manager_status');
+            })
             ->latest();
 
         return response()->json(paginateResponse($orders, $perPage));
@@ -87,7 +94,9 @@ class OrderController extends Controller implements HasMiddleware
 
     public function accountIndex()
     {
-        return Inertia::render('payment/AccountIndex');
+        $sales_users = User::select('id', 'name')->where('team_id', config('services.ids.teams.sales'))->get();
+
+        return Inertia::render('payment/AccountIndex', compact('sales_users'));
     }
 
     public function pendingFetch(Request $request)
@@ -130,6 +139,7 @@ class OrderController extends Controller implements HasMiddleware
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search'),
                 AllowedFilter::scope('company_search', 'payments.company.company_search'),
+
                 AllowedFilter::callback('is_verified', function ($query, $value) {
                     if ($value == 1) {
                         $query->where('is_verified', true);
@@ -143,9 +153,15 @@ class OrderController extends Controller implements HasMiddleware
                 AllowedFilter::callback('to', function ($query, $value) {
                     $query->where('payment_date', '<=', Carbon::parse($value));
                 }),
+                AllowedFilter::callback('created_by', function ($query, $value) {
+                    $query->whereHas('payments', function ($q) use ($value) {
+                        $q->where('created_by', $value);
+                    });
+                })
             ]))
             ->with([
-                'payments:id,company_id',
+                'payments:id,company_id,created_by,payment_type',
+                'payments.createdBy:id,name',
                 'payments.company:id,company_name',
                 'bank:id,bank_name',
             ])->latest();
@@ -156,7 +172,10 @@ class OrderController extends Controller implements HasMiddleware
     public function transactions()
     {
         $banks = Bank::select('id', 'bank_name')->where('status', 1)->get();
-        return Inertia::render('payment/Transactions', compact('banks'));
+        $sales_users = User::select('id', 'name')->where('team_id', config('services.ids.teams.sales'))->get();
+
+
+        return Inertia::render('payment/Transactions', compact('banks', 'sales_users'));
     }
 
     public function create($company_id)
@@ -356,6 +375,15 @@ class OrderController extends Controller implements HasMiddleware
 
         $order = Order::find($order_id);
 
+        if (in_array($order->payment_type, ['prepaid', 'partial_paid'])) {
+            $createdAt = $order->created_at;
+            $now = now();
+
+            if ($createdAt->diffInHours($now) > 24) {
+                return ResponseService::warningResponse('Status can only be updated within 24 hours for prepaid or partial-paid orders.');
+            }
+        }
+
         $order->update([
             'accounts_status' => $request->accounts_status,
             'accounts_app_rej_by' => $request->user()->id,
@@ -365,18 +393,14 @@ class OrderController extends Controller implements HasMiddleware
 
         if ($request->accounts_status === "approved") {
             if (in_array($order->payment_type, ['prepaid', 'partial_paid'])) {
-            $transaction = $order->transactions()->first();
-            $transaction->update(['remark' => $request->transaction_remark]);
+                $transaction = $order->transactions()->first();
+                $transaction->update(['remark' => $request->transaction_remark]);
+            }
 
             if ($request->hasFile('invoice_file')) {
+                // Attach invoice to the order (not transaction)
                 $order->addMedia($request->file('invoice_file'))
                     ->toMediaCollection('invoices');
-            }
-            }
-
-            if($order->payment_type === 'postpaid'){
-                // store inoive pdf against order and when transcation is added then by sales user then display that invoice agsingt each line item of the transcation
-                
             }
         }
 

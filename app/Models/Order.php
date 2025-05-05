@@ -36,7 +36,19 @@ class Order extends Model implements HasMedia
         'invoice_date' // Invoice date from the tally 
     ];
 
-    protected $appends = ['username'];
+    protected $appends = ['invoice', 'username'];
+
+    public function getInvoiceAttribute()
+    {
+        $media = $this->getFirstMedia('invoices');
+        return $media ? [
+            'file_type' => $media->mime_type,
+            'name' => $media->name,
+            'file_name' => $media->file_name,
+            'url' => $media->getUrl(),
+        ] : null;
+    }
+
 
     public function company()
     {

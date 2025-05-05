@@ -9,6 +9,7 @@ use App\Models\CompanyService;
 use App\Models\Document;
 use App\Models\FcmToken;
 use App\Models\PlatformUrl;
+use App\Models\User;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
+
 
 
 class CompanyController extends Controller implements HasMiddleware
@@ -41,6 +43,8 @@ class CompanyController extends Controller implements HasMiddleware
             ->allowedFilters(array_merge([
                 AllowedFilter::scope('search', 'company_search'),
                 AllowedFilter::exact('business_type', 'business_type'),
+                AllowedFilter::exact('account_manager', 'account_manager'),
+
             ]))
             ->with([
                 'businessType:id,title',
@@ -64,7 +68,9 @@ class CompanyController extends Controller implements HasMiddleware
     public function index()
     {
         $business_types = BusinessType::select('id', 'title')->get();
-        return Inertia::render('company/Index', compact('business_types'));
+        $sales_users = User::select('id', 'name') ->where('team_id',config('services.ids.teams.sales'))->get();
+
+        return Inertia::render('company/Index', compact('business_types', 'sales_users'));
     }
 
     public function create()

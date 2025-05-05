@@ -1,59 +1,88 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { useContext } from 'react';
-import { AppContext } from '@/context/ContextProvider';
 import DataTable from '@/components/DataTable';
-import AppLayout from '@/layouts/app-layout';
-import { headbuttonclass } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { CreditCardIcon } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 import useRolePermissions from '@/lib/permissionutils';
+import { headbuttonclass } from '@/lib/utils';
+import { Head, Link, router } from '@inertiajs/react';
 
-export default function Index() {
+export default function Index({ sales_users }) {
     const { can } = useRolePermissions();
 
     return (
         <AppLayout
             headData={{
                 title: 'Payments',
-                button: can('create-company') && <Button className={headbuttonclass} onClick={() => router.get(route('company.create'))}>Add New</Button>,
+                button: can('create-company') && (
+                    <Button className={headbuttonclass} onClick={() => router.get(route('company.create'))}>
+                        Add New
+                    </Button>
+                ),
             }}
         >
             <Head title="Payment" />
             <DataTable
                 dataurl={route('payment.accountfetch')}
                 tableid="acc_payment_table"
-                columns={['Company Name', 'Service', 'Platform', 'Approval Status', 'Payment Type', 'Total Amount', 'Amount Pending', 'Payment Status','Created At']}
-
-                rows={[
-                    { accessorKey: "Company Name", cell: (order) => <Link href={route('payment.show', order.id)} className='underline decoration-primary'>{order.company.company_name}</Link> },
-                    { accessorKey: "Service", cell: (order) => order.service.title },
-                    { accessorKey: "Platform", cell: (order) => order.platform_url.link },
+                columns={[
+                    'Company Name',
+                    'Service',
+                    'Platform',
+                    'Approval Status',
+                    'Payment Type',
+                    'Total Amount',
+                    'Amount Pending',
+                    'Payment Status',
+                    'Created At',
+                ]}
+                filters={[
                     {
-                        accessorKey: "Approval Status",
-                        cell: (order) => {
-                            if (order.accounts_status === 'pending') {
-                                return <div className="w-20 bg-yellow-500 text-white text-center px-2 py-1 rounded-full text-xs">Pending</div>;
-                            }
-                            if (order.accounts_status === 'approved') {
-                                return <div className="w-20 bg-green-500 text-white text-center px-2 py-1 rounded-full text-xs">Approved</div>;
-                            }
-                            if (order.accounts_status === 'rejected') {
-                                return <div className="w-20 bg-red-500 text-white text-center px-2 py-1 rounded-full text-xs">Rejected</div>;
-                            }
-                            return <div className="w-20 bg-gray-400 text-white text-center px-2 py-1 rounded-full text-xs">Unknown</div>;
-                        }
+                        name: 'created_by',
+                        options: sales_users,
+                        keys: { valuekey: 'id', titlekey: 'name' },
+                        title: 'Sales User',
+                        type: 'select',
                     },
-                    { accessorKey: "Total Amount", cell: (order) => order.total_amount },
-                    { accessorKey: "Amount Pending", cell: (order) => order.amount_pending },
+                ]}
+                rows={[
                     {
-                        accessorKey: "Payment Status", cell: (order) => (order.amount_pending == 0 ?
-                            <div className="w-20 bg-green-500 text-white text-center px-2 py-1 rounded-full text-xs">Paid</div>
-                            : <div className="w-20 bg-red-500 text-white text-center px-2 py-1 rounded-full text-xs">Pending</div>
+                        accessorKey: 'Company Name',
+                        cell: (order) => (
+                            <Link href={route('payment.show', order.id)} className="decoration-primary underline">
+                                {order.company.company_name}
+                            </Link>
                         ),
                     },
-                    { accessorKey: "Created At", cell: (order) => new Date(order.created_at).toLocaleString() },
+                    { accessorKey: 'Service', cell: (order) => order.service.title },
+                    { accessorKey: 'Platform', cell: (order) => order.platform_url.link },
+                    {
+                        accessorKey: 'Approval Status',
+                        cell: (order) => {
+                            if (order.accounts_status === 'pending') {
+                                return <div className="w-20 rounded-full bg-yellow-500 px-2 py-1 text-center text-xs text-white">Pending</div>;
+                            }
+                            if (order.accounts_status === 'approved') {
+                                return <div className="w-20 rounded-full bg-green-500 px-2 py-1 text-center text-xs text-white">Approved</div>;
+                            }
+                            if (order.accounts_status === 'rejected') {
+                                return <div className="w-20 rounded-full bg-red-500 px-2 py-1 text-center text-xs text-white">Rejected</div>;
+                            }
+                            return <div className="w-20 rounded-full bg-gray-400 px-2 py-1 text-center text-xs text-white">Unknown</div>;
+                        },
+                    },
+                    { accessorKey: 'Total Amount', cell: (order) => order.total_amount },
+                    { accessorKey: 'Amount Pending', cell: (order) => order.amount_pending },
+                    {
+                        accessorKey: 'Payment Status',
+                        cell: (order) =>
+                            order.amount_pending == 0 ? (
+                                <div className="w-20 rounded-full bg-green-500 px-2 py-1 text-center text-xs text-white">Paid</div>
+                            ) : (
+                                <div className="w-20 rounded-full bg-red-500 px-2 py-1 text-center text-xs text-white">Pending</div>
+                            ),
+                    },
+                    { accessorKey: 'Created At', cell: (order) => new Date(order.created_at).toLocaleString() },
                 ]}
             />
-        </AppLayout >
+        </AppLayout>
     );
 }
