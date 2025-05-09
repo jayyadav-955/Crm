@@ -4,7 +4,7 @@ import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
 import useRolePermissions from '@/lib/permissionutils';
 import { Head, router } from '@inertiajs/react';
-import { CheckCheckIcon, File } from 'lucide-react';
+import { CheckCheckIcon, File, Hash } from 'lucide-react';
 import { useContext, useState } from 'react';
 import PendingPaymentForm from './Components/PendingPaymentForm';
 
@@ -46,6 +46,7 @@ export default function Transactions({ banks, sales_users }) {
                     'Amount',
                     'P. Screenshot',
                     'Invoice',
+                    'Order(S)',
                     'Payment Date',
                     'Created By',
                     'Is Verified',
@@ -74,7 +75,10 @@ export default function Transactions({ banks, sales_users }) {
                     },
                 ].filter(Boolean)}
                 rows={[
-                    { accessorKey: 'Company', cell: (transaction) => transaction.payments[0]?.company.company_name },
+                    {
+                        accessorKey: 'Company',
+                        cell: (transaction) => transaction.payments[0]?.company.company_name,
+                    },
                     { accessorKey: 'Transaction Id', cell: (transaction) => transaction.transaction_id },
                     { accessorKey: 'Transaction Type', cell: (transaction) => transaction.transaction_type },
                     { accessorKey: 'Bank', cell: (transaction) => transaction.bank?.bank_name },
@@ -91,8 +95,7 @@ export default function Transactions({ banks, sales_users }) {
                     {
                         accessorKey: 'Invoice',
                         cell: (transaction) => {
-                            const isPostpaid = transaction.payments?.[0]?.payment_type === 'postpaid';
-                            const invoiceUrl = isPostpaid ? transaction.payments?.[0]?.invoice?.url : transaction.invoice?.url;
+                            const invoiceUrl = transaction.payments?.[0]?.invoice?.url;
 
                             return invoiceUrl ? (
                                 <a href={invoiceUrl} target="_blank" className="text-primary transition hover:text-blue-600">
@@ -103,6 +106,25 @@ export default function Transactions({ banks, sales_users }) {
                             );
                         },
                     },
+                    {
+                        accessorKey: 'Order(S)',
+                        cell: (transaction) => (
+                            <div className="flex w-[100px] flex-col space-y-1">
+                                {transaction.payments.map((payment) => (
+                                    <a
+                                        key={payment.id}
+                                        href={route('payment.show', payment.id)}
+                                        target="_blank"
+                                        className="flex items-center space-x-1 text-blue-600 underline"
+                                    >
+                                        <Hash size={14} />
+                                        <span>{'Order-' + payment.id}</span>
+                                    </a>
+                                ))}
+                            </div>
+                        ),
+                    },
+
                     { accessorKey: 'Payment Date', cell: (transaction) => transaction.payment_date },
                     { accessorKey: 'Created By', cell: (transaction) => transaction.payments[0]?.created_by.name },
 

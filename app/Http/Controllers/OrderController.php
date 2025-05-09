@@ -125,6 +125,7 @@ class OrderController extends Controller implements HasMiddleware
         return response()->json(paginateResponse($pendingTotals, $perPage));
     }
 
+
     public function pendingPayment()
     {
         $banks = Bank::select('id', 'bank_name')->where('status', 1)->get();
@@ -164,6 +165,8 @@ class OrderController extends Controller implements HasMiddleware
                 'payments.createdBy:id,name',
                 'payments.company:id,company_name',
                 'bank:id,bank_name',
+                'payments.service:id,title',
+
             ])->latest();
 
         return response()->json(paginateResponse($transactions, $perPage));
@@ -325,9 +328,14 @@ class OrderController extends Controller implements HasMiddleware
                     'transaction_type' => $request->payment_method,
                     'transaction_id' => $request->transaction_id,
                     'payment_date' => $request->payment_date,
-                    'is_verified' => true
+                    'is_verified' => true,
+                    'remark' => $request->remark,
                 ]);
-                $order->transactions()->attach([$transaction->id]);
+                // $order->transactions()->attach([$transaction->id]);
+
+                $order->transactions()->attach($transaction->id, [
+                    'amount_deducted' => $transactionAmount
+                ]);
 
                 // attach p_screenshot to Transaction model
                 if ($request->hasFile('p_screenshot')) {
@@ -365,24 +373,66 @@ class OrderController extends Controller implements HasMiddleware
 
     public function status(Request $request, $order_id)
     {
-        $request->validate([
-            'invoice_number' => 'required|max:50',
-            'invoice_date' => 'required|date',
-            'accounts_status' => 'required|in:approved,rejected',
-            'transaction_remark' => 'required|max:255',
-            'invoice_file' => 'nullable|file|mimes:pdf|max:2048|required_if:accounts_status,approved',
-        ]);
 
         $order = Order::find($order_id);
+        $request->merge(['payment_type' => $order->payment_type]);
 
-        if (in_array($order->payment_type, ['prepaid', 'partial_paid'])) {
+
+        $request->validate([
+            'invoice_number' => 'nullable|max:50|required_if:payment_type,prepaid,partial_paid',
+            'invoice_date'   => 'nullable|date|required_if:payment_type,prepaid,partial_paid',
+            'accounts_status' => 'required|in:approved,rejected',
+            'transaction_remark' => 'required|max:255',
+            'invoice_file' => [
+                'sometimes',
+                function ($attribute, $value, $fail) use ($request) {
+                    $type = $request->payment_type;
+                    $hasFile = $request->hasFile('invoice_file');
+
+                    // Case 1: prepaid or partial_paid always require file
+                    if (in_array($type, ['prepaid', 'partial_paid']) && !$hasFile) {
+                        return $fail('Invoice PDF is required.');
+                    }
+
+                    // Case 2: postpaid with invoice number or date requires file
+                    if (
+                        $type === 'postpaid' &&
+                        ($request->invoice_number || $request->invoice_date) &&
+                        !$hasFile
+                    ) {
+                        return $fail('Invoice PDF is required.');
+                    }
+
+                    // If file is present, check format
+                    if ($hasFile) {
+                        $file = $request->file('invoice_file');
+                        if (!$file->isValid()) {
+                            return $fail('Uploaded file is not valid.');
+                        }
+
+                        if (!in_array($file->extension(), ['pdf'])) {
+                            return $fail('Invoice must be a PDF.');
+                        }
+
+                        if ($file->getSize() > 2 * 1024 * 1024) {
+                            return $fail('Invoice must not exceed 2MB.');
+                        }
+                    }
+                },
+            ],
+        ]);
+
+
+
+        if (in_array($order->payment_type, ['prepaid', 'partial_paid', 'postpaid'])) {
             $createdAt = $order->created_at;
             $now = now();
 
-            if ($createdAt->diffInHours($now) > 24) {
-                return ResponseService::warningResponse('Status can only be updated within 24 hours for prepaid or partial-paid orders.');
+            if ($createdAt->diffInHours($now) > 24 && $request->accounts_status !== "approved" ) {
+                return ResponseService::warningResponse('Status can only be updated within 24 hours for orders.');
             }
         }
+
 
         $order->update([
             'accounts_status' => $request->accounts_status,
@@ -463,7 +513,11 @@ class OrderController extends Controller implements HasMiddleware
                 $order->amount_pending -= $deductAmount;
                 $order->save();
 
-                $order->transactions()->attach([$transaction->id]);
+                $order->transactions()->attach($transaction->id, [
+                    'amount_deducted' => $deductAmount
+                ]);
+
+                // //  $order->transactions()->attach([$transaction->id]);
 
                 $remainingAmount -= $deductAmount;
                 $attachedOrders[] = $order->id;

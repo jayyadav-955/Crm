@@ -96,6 +96,7 @@ class Order extends Model implements HasMedia
 
     public function transactions()
     {
-        return $this->belongsToMany(Transaction::class, 'order_transaction', 'order_id', 'transaction_id');
+        return $this->belongsToMany(Transaction::class, 'order_transaction', 'order_id', 'transaction_id')
+            ->withPivot('amount_deducted');
     }
 }

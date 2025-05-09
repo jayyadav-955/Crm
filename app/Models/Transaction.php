@@ -26,7 +26,8 @@ class Transaction extends Model implements HasMedia
 
     public function payments()
     {
-        return $this->belongsToMany(Order::class, 'order_transaction', 'transaction_id', 'order_id');
+        return $this->belongsToMany(Order::class, 'order_transaction', 'transaction_id', 'order_id')
+            ->withPivot('amount_deducted');
     }
 
     public function bank()

@@ -73,27 +73,22 @@ export default function Show({ order }) {
                                 <h4 className="font-medium text-gray-700">Manager Approval</h4>
                                 <div className="flex items-center gap-2 text-gray-500">
                                     <span>{capitalize(order.manager_status)}</span>
-                                    {hasRole('Sales Manager') &&
-                                        order.manager_status !== 'approved' &&
-                                        (hoursDiff < 24 || order.payment_type === 'postpaid') && (
-                                            <button
-                                                onClick={() => {
-                                                    setModalData(order);
-                                                    setformType('manager');
-                                                    setOpenModal(true);
-                                                }}
-                                                className="transition hover:text-blue-500"
-                                            >
-                                                <PencilIcon size={18} />
-                                            </button>
-                                        )}
-                                </div>
-                                {order.manager_status !== 'approved' &&
-                                    order.accounts_status !== 'approved' &&
-                                    hoursDiff > 24 &&
-                                    order.payment_type !== 'postpaid' && (
-                                        <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>
+                                    {hasRole('Sales Manager') && order.manager_status !== 'approved' && hoursDiff < 24 && (
+                                        <button
+                                            onClick={() => {
+                                                setModalData(order);
+                                                setformType('manager');
+                                                setOpenModal(true);
+                                            }}
+                                            className="transition hover:text-blue-500"
+                                        >
+                                            <PencilIcon size={18} />
+                                        </button>
                                     )}
+                                </div>
+                                {order.manager_status !== 'approved' && order.accounts_status !== 'approved' && hoursDiff > 24 && (
+                                    <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>
+                                )}
                             </div>
                         )}
                         <div>
@@ -102,8 +97,8 @@ export default function Show({ order }) {
                                 <span>{capitalize(order.accounts_status)}</span>
                                 {can('approve-payment') &&
                                     (order.manager_status === 'approved' || order.manager_status === null) &&
-                                    (order.payment_type === 'postpaid' || hoursDiff < 24) &&
-                                    order.accounts_status === 'pending' && (
+                                    ((order.accounts_status === 'pending' && hoursDiff < 24) ||
+                                        (order.accounts_status === 'approved' && !order.invoice && order.payment_type === 'postpaid')) && (
                                         <button
                                             onClick={() => {
                                                 setModalData(order);
@@ -118,10 +113,7 @@ export default function Show({ order }) {
                             </div>
                             {(order.manager_status === 'approved' || order.manager_status === null) &&
                                 order.accounts_status !== 'approved' &&
-                                hoursDiff > 24 &&
-                                order.payment_type !== 'postpaid' && (
-                                    <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>
-                                )}
+                                hoursDiff > 24 && <span className="text-sm text-red-500">Transactions older than 24 hours cannot be approved.</span>}
                         </div>
                         <div>
                             <h4 className="font-medium text-gray-700">Approved/Rejected By</h4>
@@ -134,7 +126,7 @@ export default function Show({ order }) {
                     <div className="flex justify-between">
                         <h3 className="text-2xl font-bold text-gray-800">Service Items</h3>
 
-                        {can('approve-payment') && order.payment_type === 'postpaid' && order.transactions.length === 0 && (
+                        {can('approve-payment') && order.payment_type === 'postpaid' && order.transactions.length === 0 && !order.invoice && (
                             <Link href={route('payment.edit', order.id)}>
                                 <PenIcon />
                             </Link>
@@ -198,7 +190,8 @@ export default function Show({ order }) {
                             { cell: (item) => item.transaction_id || 'N/A' },
                             { cell: (item) => payment_methods.find((i) => i.value === item.transaction_type)?.label || 'N/A' },
                             { cell: (item) => item.bank?.bank_name },
-                            { cell: (item) => item.amount || '0.00' },
+                            { cell: (item) => item.pivot.amount_deducted || '0.00' },
+
                             {
                                 cell: (item) =>
                                     item.screen_shot && (
@@ -219,7 +212,7 @@ export default function Show({ order }) {
                             //     cell: (item) => {
                             //         const isPostpaid = order.payment_type === 'postpaid';
                             //         const invoice = isPostpaid ? order.invoice : item.invoice;
-                            
+
                             //         return invoice?.url ? (
                             //             <a href={invoice.url} target="_blank" className="text-blue-600 hover:underline">
                             //                 <File />
