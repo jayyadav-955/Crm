@@ -12,14 +12,14 @@ export default function ApprovalForm({ pdata }) {
     const { setOpenModal } = useContext(AppContext);
 
     const { data, setData, post, processing, errors } = useForm({
-        accounts_status: pdata.accounts_status||'',
+        accounts_status: pdata.accounts_status || '',
         invoice_file: '',
         transaction_remark: '',
         invoice_number: '',
         invoice_date: '',
     });
 
-        // payment_type: pdata?.payment_type || '',
+    // payment_type: pdata?.payment_type || '',
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         const maxSize = 2 * 1024 * 1024;
@@ -64,7 +64,7 @@ export default function ApprovalForm({ pdata }) {
                     value={data.accounts_status}
                     error={errors.accounts_status}
                     onValueChange={(value) => setData('accounts_status', value)}
-                    disabled={data.accounts_status}
+                    disabled={data.accounts_status && data.accounts_status !== 'pending' && data.accounts_status !== 'rejected'}
                 />
                 <TextInput
                     type="text"

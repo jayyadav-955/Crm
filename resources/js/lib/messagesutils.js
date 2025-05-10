@@ -85,7 +85,7 @@ const successMessages = {
 
     paymentStore: 'Credit requested successfully!',
     paymentUpdated:"Quantity updated successfully!",
-    paymentDelete:"Payment deleted successfully!"
+    paymentDelete:"Order deleted successfully!"
 };
 
 export default successMessages;

@@ -130,6 +130,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/payment/{company_id}/create', [OrderController::class, 'create'])->name('payment.create');
     Route::post('/payment/{company_id}/store', [OrderController::class, 'store'])->name('payment.store');
 
+
     // Account Teams
     Route::get('/payment/pending', [OrderController::class, 'pendingPayment'])->name('payment.pending');
     Route::get('/payment/pendingfetch', [OrderController::class, 'pendingFetch'])->name('payment.pendingfetch');
@@ -142,6 +143,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/payment/{order_id}', [OrderController::class, 'show'])->name('payment.show');
     Route::get('/payment/{order_id}/edit', [OrderController::class, 'edit'])->name('payment.edit');
     Route::post('/payment/{order_id}/update', [OrderController::class, 'update'])->name('payment.update');
+    // delete order
+    Route::delete('/payment/delete/{order_id}', [OrderController::class, 'delete_order'])->name('payment.delete_order');
+
 
 
     Route::post('/payment/{order_id}/managerstatus', [OrderController::class, 'managerstatus'])->name('payment.managerstatus');

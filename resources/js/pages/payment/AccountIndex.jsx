@@ -1,12 +1,25 @@
 import DataTable from '@/components/DataTable';
 import { Button } from '@/components/ui/button';
+import { AppContext } from '@/context/ContextProvider';
 import AppLayout from '@/layouts/app-layout';
 import useRolePermissions from '@/lib/permissionutils';
 import { headbuttonclass } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
+import { useContext } from 'react';
 
 export default function Index({ sales_users }) {
     const { can } = useRolePermissions();
+    const { setOpenAlertWarn, setAwData } = useContext(AppContext);
+    console.log("can('approve-payment')", can('approve-payment'));
+
+    const deleteOrder = (id) => {
+        console.log('delete order with id ', id);
+        setAwData({
+            path: route('payment.delete_order', id),
+            action: 'explode',
+        });
+        setOpenAlertWarn(true);
+    };
 
     return (
         <AppLayout
@@ -82,6 +95,9 @@ export default function Index({ sales_users }) {
                     },
                     { accessorKey: 'Created At', cell: (order) => new Date(order.created_at).toLocaleString() },
                 ]}
+                action={{
+                    delete: can('approve-payment') ? (order_id) => deleteOrder(order_id) : null,
+                }}
             />
         </AppLayout>
     );

@@ -99,7 +99,7 @@ export default function Show({ order }) {
                                     (order.manager_status === 'approved' || order.manager_status === null) &&
                                     ((order.accounts_status === 'pending' && hoursDiff < 24) ||
                                         (order.accounts_status === 'approved' && !order.invoice && order.payment_type === 'postpaid')) && (
-                                        <button
+                                        <button 
                                             onClick={() => {
                                                 setModalData(order);
                                                 setformType('accounts');
@@ -126,7 +126,7 @@ export default function Show({ order }) {
                     <div className="flex justify-between">
                         <h3 className="text-2xl font-bold text-gray-800">Service Items</h3>
 
-                        {can('approve-payment') && order.payment_type === 'postpaid' && order.transactions.length === 0 && !order.invoice && (
+                        {can('approve-payment') && order.accounts_status !== 'rejected' && order.payment_type === 'postpaid' && order.transactions.length === 0 && !order.invoice && (
                             <Link href={route('payment.edit', order.id)}>
                                 <PenIcon />
                             </Link>

@@ -328,7 +328,7 @@ class OrderController extends Controller implements HasMiddleware
                     'transaction_type' => $request->payment_method,
                     'transaction_id' => $request->transaction_id,
                     'payment_date' => $request->payment_date,
-                    'is_verified' => true,
+                    // 'is_verified' => true,
                     'remark' => $request->remark,
                 ]);
                 // $order->transactions()->attach([$transaction->id]);
@@ -375,8 +375,12 @@ class OrderController extends Controller implements HasMiddleware
     {
 
         $order = Order::find($order_id);
+
         $request->merge(['payment_type' => $order->payment_type]);
 
+        if ($order->payment_type == 'postpaid' && $order->invoice_number != null) {
+            return ResponseService::warningResponse('Invoice can be upload only once.');
+        }
 
         $request->validate([
             'invoice_number' => 'nullable|max:50|required_if:payment_type,prepaid,partial_paid',
@@ -428,7 +432,7 @@ class OrderController extends Controller implements HasMiddleware
             $createdAt = $order->created_at;
             $now = now();
 
-            if ($createdAt->diffInHours($now) > 24 && $request->accounts_status !== "approved" ) {
+            if ($createdAt->diffInHours($now) > 24 && $request->accounts_status !== "approved") {
                 return ResponseService::warningResponse('Status can only be updated within 24 hours for orders.');
             }
         }
@@ -572,17 +576,24 @@ class OrderController extends Controller implements HasMiddleware
         return Inertia::render('payment/EditPayment', compact('order'));
     }
 
+    // below function update the service items from the postpaid orders
+
     public function update(Request $request, $order_id)
     {
         $exists = DB::table('order_transaction')
             ->where('order_id', $order_id)
             ->exists();
 
+        $order = Order::where('payment_type', 'postpaid')->findOrFail($order_id);
+
+
         if ($exists) {
             return ResponseService::warningResponse('Unauthorized to perform this operation.');
         }
 
-        $order = Order::where('payment_type', 'postpaid')->findOrFail($order_id);
+        if ($order->accounts_status == 'rejected') {
+            return ResponseService::warningResponse('Rejected order cannot be edited.');
+        }
 
         $request->validate([
             'order_items' => 'required|array',
@@ -647,6 +658,38 @@ class OrderController extends Controller implements HasMiddleware
             ResponseService::successResponse('paymentDelete');
         } catch (\Throwable $e) {
             ResponseService::errorResponse($e);
+        }
+    }
+
+    public function delete_order($order_id)
+    {
+        try {
+            $order = Order::findOrFail($order_id);
+
+            if ($order->accounts_status === 'pending') {
+                if ($order->payment_type === 'postpaid') {
+                    // Soft delete the order directly
+                    $order->delete();
+                }
+
+                if (in_array($order->payment_type, ['prepaid', 'partial_paid'])) {
+                    // Optionally: delete related transactions if no payment made
+                    // Assuming there's a relationship like $order->transactions()
+
+                    // if ($order->transactions()->exists()) {
+                    //     return ResponseService::warningResponse('Cannot delete order with payment transactions.');
+                    // }
+
+                    $order->transactions()->delete(); // this also needs soft deletes in transaction model
+                    $order->delete();
+                }
+
+                return ResponseService::successResponse('Order deleted successfully.');
+            }
+
+            return ResponseService::warningResponse('Only pending orders can be deleted.');
+        } catch (\Throwable $e) {
+            return ResponseService::errorResponse($e);
         }
     }
 }

@@ -4,12 +4,13 @@ namespace App\Models;
 
 use App\Observers\OrderObserver;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Order extends Model implements HasMedia
 {
-    use InteractsWithMedia;
+    use InteractsWithMedia, SoftDeletes;
 
     protected static function booted()
     {
@@ -33,7 +34,9 @@ class Order extends Model implements HasMedia
         'due_date',
         'is_new',
         'invoice_number', // Invoice number from the tally 
-        'invoice_date' // Invoice date from the tally 
+        'invoice_date', // Invoice date from the tally 
+        'deleted_at',
+        'admin_remark'
     ];
 
     protected $appends = ['invoice', 'username'];
