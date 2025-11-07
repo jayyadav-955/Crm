@@ -13,7 +13,7 @@ export default function Modal({ title, children, propclass }) {
 
     return (
         <Dialog open={openModal} onOpenChange={setOpenModal}>
-            <DialogContent className={propclass ?? "sm:max-w-[500px]"}>
+            <DialogContent className={propclass ?? "sm:max-w-[500px]"} onInteractOutside={(e) => e.preventDefault()} >
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription className="hidden"></DialogDescription>

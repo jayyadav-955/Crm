@@ -7,6 +7,7 @@ import {
     Building2,
     Calendar,
     ChartBarBigIcon,
+    FileText,
     Headset,
     LayoutGrid,
     LucideThermometerSnowflake,
@@ -106,6 +107,18 @@ export function AppSidebar() {
             ],
             permission: hasAnyPermission(['list-payment', 'approve-payment']),
         }
+        ,{
+            title: 'New Requirements',
+            href: route('newsales.index'),
+            icon: ChartBarBigIcon,
+            // permission: hasAnyPermission(['new-Lead', 'create-lead-targate', 'edit-lead-target', 'delete-lead-targets']),
+        },
+           ,{
+            title: 'Newreport',
+            href: route('Newreport.report'),
+            icon: FileText,
+            // permission: hasAnyPermission(['new-Lead', 'create-lead-targate', 'edit-lead-target', 'delete-lead-targets']),
+        },
     ];
     const footerNavItems = [
         {
@@ -119,7 +132,7 @@ export function AppSidebar() {
     return (
         // <Sidebar collapsible="icon">
         <Sidebar>
-            <div className="flex h-full flex-col justify-between text-sm">
+            <div className="flex h-full flex-col justify-between text-sm bg-gray-100">
                 {/* Header */}
                 <div className="divide-y-1 divide-gray-700">
                     <div className="h-16 flex items-center justify-center">
@@ -138,7 +151,7 @@ export function AppSidebar() {
                             </button> 
                         </div> */}
 
-                        <div className="space-y-4 font-extrabold text-gray-400">
+                        <div className="space-y-4 font-extrabold text-black-400">
                             {mainNavItems.map((item, index) => {
                                 const { title, icon: Icon, submenu, permission = true } = item;
                                 return (permission && <div key={index}>

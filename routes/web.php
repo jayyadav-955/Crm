@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\BankController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Newcompanyoverview;
+use App\Http\Controllers\Newreport;
+use App\Http\Controllers\NewSalesCrm;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\BusinesstypeController;
 use App\Http\Controllers\CategoryController;
@@ -117,6 +120,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('/ticket-source', TicketSourceController::class);
     Route::resource('ticket-help-topic', TicketHelpTopicController::class);
 
+
+
     // Target
     $extendedResource('target', TargetController::class);
 
@@ -173,6 +178,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/{automation}', [StageAutomationController::class, 'update'])->name('update');
         Route::delete('/{automation}', [StageAutomationController::class, 'destroy'])->name('destroy');
     });
+       Route::get('/newSales', [NewSalesCrm::class, 'index'])->name('newsales.index');
+       Route::post('/newSales', [NewSalesCrm::class, 'store'])->name('newsales.store');
+       Route::get('/newSales/fetch', [NewSalesCrm::class, 'fetch'])->name('newsales.fetch');
+       Route::put('/newSales/update', [NewSalesCrm::class, 'update'])->name('newsales.update');
+
+       Route::get('/Newcompanyoverview/{id}', [Newcompanyoverview::class, 'index'])->name('Newcompanyoverview.index');
+       Route::post('/Newcompanyoverview/{company}/update', [Newcompanyoverview::class, 'Journyupdate'])->name('Newcompanyoverview.update');
+       Route::post('/Newcompanyoverview/{company}/companynotes', [Newcompanyoverview::class, 'companynotes'])->name('Newcompanyoverview.companynotes.store');
+       Route::delete('/Newcompanyoverview/{noteid}', [Newcompanyoverview::class, 'destroy'])->name('Newcompanyoverview.companynotes.destroy');
+       Route::put('/Newcompanyoverview/{noteid}', [Newcompanyoverview::class, 'notesupdate'])->name('Newcompanyoverview.companynotes.update');
+
+
+
+      Route::post('/Newcompanyoverview/{company}', [Newcompanyoverview::class, 'storeMeeting'])->name('Newcompanyoverview.meetings.store');
+      Route::delete('/Newcompanyoverview/meetings/{meeting}', [Newcompanyoverview::class, 'deletemeeting'])->name('Newcompanyoverview.meetings.deletemeeting');
+    Route::get('/Newreport', [Newreport::class, 'index'])->name('Newreport.report');
+    Route::get('/Newreport/{companyId}', [Newreport::class, 'notesdata'])->name('Newreport.notesdata');
+
+
     // Automation
 });
 
